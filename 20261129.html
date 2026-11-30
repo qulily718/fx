@@ -338,24 +338,32 @@
 
             <div class="question-card">
                 <div class="original-question">
-                    <strong>📝 讲解2：还是直线路径法</strong>
-                    <span class="method-title">方法：令 \(y=kx\)</span>
+                    <strong>📝 讲解2：极坐标代换法（也可直线法）</strong>
+                    <span class="method-title">方法一：极坐标　·　方法二：令 \(y=kx\)</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 再练一遍：</strong>
-                    很多分式题，分子分母次数差不多时，直接令 \(y=kx\) 就够了，不必急着上极坐标。
+                    <strong>📖 记住：</strong>
+                    分子、分母是<strong>同次齐次</strong>时，极坐标和直线法往往都能用，结论一样。<br>
+                    · <b>极坐标：</b>令 \(x=r\cos\theta,\; y=r\sin\theta\)。若 \(r\) 消掉、只剩 \(\theta\)，说明随方向变 → 不存在。<br>
+                    · <b>直线法：</b>令 \(y=kx\)。若结果依赖 \(k\) → 不存在。
                 </div>
                 <div class="combined-block">
                     <h4>✍️ 例题拆解</h4>
                     <div class="practice-question">
                         <strong>例题：</strong> 讨论 \( f(x,y)=\dfrac{x^2-y^2}{x^2+y^2} \) 当 \( (x,y)\to(0,0) \) 时极限是否存在。
                     </div>
-                    <p><strong>💡 步骤：</strong></p>
+                    <p><strong>💡 方法一（极坐标）：</strong></p>
+                    <ol>
+                        <li>令 \( x=r\cos\theta,\; y=r\sin\theta \)，代入：
+                        \[ f=\dfrac{r^2\cos^2\theta-r^2\sin^2\theta}{r^2\cos^2\theta+r^2\sin^2\theta}=\cos 2\theta. \]</li>
+                        <li>\(r\) 消掉，只剩 \(\theta\)：例如 \(\theta=0\) 得 \(1\)，\(\theta=\pi/4\) 得 \(0\)。</li>
+                    </ol>
+                    <p><strong>💡 方法二（直线路径）：</strong></p>
                     <ol>
                         <li>令 \( y=kx \)：\[ f(x,kx)=\dfrac{x^2-k^2x^2}{x^2+k^2x^2}=\dfrac{1-k^2}{1+k^2}. \]</li>
-                        <li>结果只含 \(k\)：例如 \(k=0\) 时是 \(1\)，\(k=1\) 时是 \(0\)。</li>
-                        <li><span class="highlight">结论：</span>极限<span class="highlight">不存在</span>。</li>
+                        <li>结果依赖 \(k\)：例如 \(k=0\) 得 \(1\)，\(k=1\) 得 \(0\)。</li>
                     </ol>
+                    <p><span class="highlight">结论：</span>两种方法都说明极限<span class="highlight">不存在</span>。做作业时任选一种写清楚即可。</p>
                 </div>
             </div>
 
