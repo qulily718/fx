@@ -47,43 +47,120 @@
             font-size: 1.1em;
         }
 
-        .top-nav-menu {
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
             background: none;
-            border: 1px solid rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,255,255,0.35);
             color: var(--nav-text);
             padding: 6px 12px;
             border-radius: 4px;
             font-size: 0.9em;
             cursor: pointer;
             outline: none;
+            white-space: nowrap;
         }
 
-        /* 下拉菜单面板 (点击菜单按钮出现) */
-        .dropdown-menu {
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
             display: none;
             position: absolute;
-            top: 100%;
-            left: 0;
-            width: 100%;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
             background: #fff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            border-top: 1px solid #eee;
-        }
-        .dropdown-menu.show { display: block; }
-        
-        .dropdown-item {
-            padding: 15px;
-            border-bottom: 1px solid #eee;
             color: #333;
-            font-size: 1em;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
             cursor: pointer;
         }
-        .dropdown-item.active {
-            background-color: #e3f2fd;
-            color: var(--accent-color);
-            font-weight: bold;
-            border-left: 4px solid var(--accent-color);
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.current {
+            outline: 2px solid #e74c3c;
+            outline-offset: -2px;
         }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
 
         /* === 主内容区 === */
         .main-content {
@@ -93,10 +170,10 @@
         }
 
         .content-section {
-            display: none;
+            display: block;
             animation: fadeIn 0.3s;
+            margin-bottom: 28px;
         }
-        .content-section.active { display: block; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -192,16 +269,12 @@
 </head>
 <body>
 
-    <!-- 顶部导航 (替代左侧菜单) -->
+    <!-- 顶部导航 -->
     <header class="top-nav">
         <div class="top-nav-title">数分复习</div>
-        <button class="top-nav-menu" id="menu-toggle">章节目录 ☰</button>
-        
-        <!-- 下拉菜单面板 -->
-        <div class="dropdown-menu" id="dropdown-menu">
-            <div class="dropdown-item active" data-target="sec-11-2">11.2 多元函数的极限</div>
-            <div class="dropdown-item" data-target="sec-12-1">12.1 可微性判断</div>
-            <div class="dropdown-item" data-target="sec-12-2">12.2 条件极值</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle">2026-11-30 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
         </div>
     </header>
 
@@ -209,7 +282,7 @@
     <main class="main-content">
         
         <!-- 内容块 1：对应 11.2 多元函数的极限 -->
-        <div id="sec-11-2" class="content-section active">
+        <div id="sec-11-2" class="content-section">
             
             <!-- 最上方：今日练习题置顶 (4题) -->
             <div class="today-practice-box">
@@ -368,65 +441,182 @@
 
     <!-- JavaScript 交互逻辑 -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // 1. 顶部菜单折叠/展开
-            const menuToggle = document.getElementById('menu-toggle');
-            const dropdownMenu = document.getElementById('dropdown-menu');
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
 
-            menuToggle.addEventListener('click', function(e) {
-                dropdownMenu.classList.toggle('show');
-            });
+            function pad(n) { return String(n).padStart(2, '0'); }
 
-            // 点击外部关闭菜单
-            document.addEventListener('click', function(e) {
-                if (!menuToggle.contains(e.target) && !dropdownMenu.contains(e.target)) {
-                    dropdownMenu.classList.remove('show');
-                }
-            });
+            function currentKey() {
+                var m = (location.pathname.split('/').pop() || '').match(/^(\d{8})\.html$/i);
+                return m ? m[1] : null;
+            }
 
-            // 2. 菜单点击切换内容
-            const menuItems = document.querySelectorAll('.dropdown-item');
-            const sections = document.querySelectorAll('.content-section');
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
 
-            menuItems.forEach(item => {
-                item.addEventListener('click', function() {
-                    // 移除 active
-                    menuItems.forEach(m => m.classList.remove('active'));
-                    sections.forEach(s => s.classList.remove('active'));
+            function fileOf(key) { return key + '.html'; }
 
-                    // 添加 active
-                    this.classList.add('active');
-                    const targetId = this.getAttribute('data-target');
-                    const targetSection = document.getElementById(targetId);
-                    if (targetSection) {
-                        targetSection.classList.add('active');
-                        window.scrollTo(0, 0); // 切换章节后回到顶部
+            var pageKey = currentKey();
+            if (pageKey) {
+                toggle.textContent = formatLabel(pageKey) + ' ▾';
+                available[pageKey] = true;
+            }
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch('days.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return loadDaysManifest().then(function () {
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!available[key]) tasks.push(checkExists(key));
                     }
-                    
-                    // 关闭菜单
-                    dropdownMenu.classList.remove('show');
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (r) { return r === 'fail'; });
+                        if (allFailed || !Object.keys(available).length) return loadFromGitHub();
+                    });
                 });
+            }
+
+            function renderPanel() {
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ' + (enabled ? 'enabled' : 'disabled');
+                    if (key === pageKey) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                panel.innerHTML =
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="on"></i>有内容</span>' +
+                    '<span><i class="off"></i>无内容</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.cal-day.enabled').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) showMonth();
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
             });
         });
 
-        // 3. 底部日志打卡功能
         function addLog() {
-            const input = document.getElementById('log-input');
-            const text = input.value.trim();
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
             if (text === '') return;
-
-            // 手机端简单提示一下即可
-            alert("✅ 打卡成功：\n" + text);
-            
-            // 清空输入框
+            alert('✅ 打卡成功：\n' + text);
             input.value = '';
         }
 
-        // 回车键监听
         function handleLogEnter(e) {
-            if (e.key === 'Enter') {
-                addLog();
-            }
+            if (e.key === 'Enter') addLog();
         }
     </script>
 </body>

@@ -5,54 +5,366 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>数分复习</title>
     <style>
+        :root {
+            --bg: #f4f7f6;
+            --text: #333;
+            --accent: #3498db;
+            --nav: #2c3e50;
+            --muted: #95a5a6;
+            --disabled-bg: #eef1f0;
+            --today-ring: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            background: #f4f7f6;
-            color: #333;
+            padding: 24px 16px;
         }
-        .box {
+
+        .panel {
+            width: 100%;
+            max-width: 380px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 28px rgba(44, 62, 80, 0.12);
+            overflow: hidden;
+        }
+
+        .panel-head {
+            background: var(--nav);
+            color: #ecf0f1;
+            padding: 18px 20px 14px;
+        }
+
+        .panel-head h1 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .panel-head p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            line-height: 1.5;
+        }
+
+        .cal { padding: 16px 18px 20px; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .cal-nav h2 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .cal-nav button {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--nav);
+            font-size: 1.1rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .dow {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 6px;
             text-align: center;
-            padding: 24px;
-            max-width: 420px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
         }
-        a { color: #3498db; }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--text);
+        }
+
+        .day.empty { visibility: hidden; }
+
+        .day.disabled {
+            background: var(--disabled-bg);
+            color: var(--muted);
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .day.enabled {
+            background: #fff;
+            border: 1px solid #d6eaf8;
+            color: var(--accent);
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(52, 152, 219, 0.12);
+        }
+
+        .day.enabled:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .day.today {
+            outline: 2px solid var(--today-ring);
+            outline-offset: -2px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 14px;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        .dot.on { background: #d6eaf8; border: 1px solid var(--accent); }
+        .dot.off { background: var(--disabled-bg); }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .hint {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+            padding: 0 18px 16px;
+        }
     </style>
 </head>
 <body>
-    <div class="box" id="status">正在打开今日复习…</div>
+    <div class="panel" id="app">
+        <div class="loading" id="boot">正在打开今日复习…</div>
+    </div>
+
     <script>
         (function () {
-            var now = new Date();
-            var y = now.getFullYear();
-            var m = String(now.getMonth() + 1).padStart(2, "0");
-            var d = String(now.getDate()).padStart(2, "0");
-            var file = y + m + d + ".html";
-            var label = y + "-" + m + "-" + d;
+            var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+            var available = {};
+            var view = new Date();
+            view.setDate(1);
+            view.setHours(0, 0, 0, 0);
 
-            function showMissing() {
-                document.getElementById("status").innerHTML =
-                    "<p>今天是 <strong>" + label + "</strong></p>" +
-                    "<p>还没有对应页面：<code>" + file + "</code></p>" +
-                    "<p>请新建该文件后刷新本页。</p>";
+            function pad(n) { return String(n).padStart(2, "0"); }
+
+            function ymd(date) {
+                return date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate());
             }
 
-            fetch(file, { method: "HEAD" })
-                .then(function (res) {
-                    if (res.ok) {
-                        location.replace(file);
-                    } else {
-                        showMissing();
+            function todayStr() { return ymd(new Date()); }
+
+            function fileOf(key) { return key + ".html"; }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + "-" + key.slice(4, 6) + "-" + key.slice(6);
+            }
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, "");
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch("days.json", { cache: "no-store" })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+
+            function loadFromGitHub() {
+                return fetch("https://api.github.com/repos/qulily718/fx/contents/")
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                // 用 GET：不少环境对 HEAD 会误返回 404
+                return fetch(fileOf(key), { method: "GET", cache: "no-store" })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? "ok" : "missing";
+                    })
+                    .catch(function () { return "fail"; });
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return loadDaysManifest().then(function () {
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!available[key]) tasks.push(checkExists(key));
                     }
-                })
-                .catch(function () {
-                    // file:// 等环境可能无法 HEAD，直接跳转
-                    location.replace(file);
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (r) { return r === "fail"; });
+                        if (allFailed || !Object.keys(available).length) return loadFromGitHub();
+                    });
                 });
+            }
+
+            function renderCalendar() {
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+                var today = todayStr();
+
+                var dowHtml = WEEK.map(function (w) {
+                    return "<div>" + w + "</div>";
+                }).join("");
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = "day " + (enabled ? "enabled" : "disabled");
+                    if (key === today) cls += " today";
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-file="' +
+                            fileOf(key) + '">' + day + "</button>"
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + "</button>"
+                        );
+                    }
+                }
+
+                var app = document.getElementById("app");
+                app.innerHTML =
+                    '<div class="panel-head">' +
+                    "<h1>数分复习</h1>" +
+                    "<p>今天（" + formatLabel(today) +
+                    "）还没有对应页面，请选择有内容的日期。</p>" +
+                    "</div>" +
+                    '<div class="cal">' +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="prev" aria-label="上个月">‹</button>' +
+                    "<h2>" + year + "年" + (month + 1) + "月</h2>" +
+                    '<button type="button" id="next" aria-label="下个月">›</button>' +
+                    "</div>" +
+                    '<div class="dow">' + dowHtml + "</div>" +
+                    '<div class="days">' + cells.join("") + "</div>" +
+                    '<div class="legend">' +
+                    '<span><i class="dot on"></i>有内容</span>' +
+                    '<span><i class="dot off"></i>无内容</span>' +
+                    "</div>" +
+                    "</div>" +
+                    '<p class="hint">红色描边为今天</p>';
+
+                document.getElementById("prev").onclick = function () {
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById("next").onclick = function () {
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                app.querySelectorAll(".day.enabled").forEach(function (btn) {
+                    btn.onclick = function () {
+                        location.href = btn.getAttribute("data-file");
+                    };
+                });
+            }
+
+            function showMonth() {
+                var boot = document.getElementById("boot");
+                if (boot) boot.textContent = "正在加载日历…";
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderCalendar);
+            }
+
+            function wantCalendarOnly() {
+                return /(?:\?|&)calendar=1(?:&|$)/.test(location.search) ||
+                    location.hash === "#calendar";
+            }
+
+            function openTodayOrCalendar() {
+                // 从 404 进来：只显示日历，绝不跳到可能不存在的日期页
+                if (wantCalendarOnly()) {
+                    if (location.search || location.hash) {
+                        history.replaceState(null, "", "index.html");
+                    }
+                    return showMonth();
+                }
+
+                var file = fileOf(todayStr());
+
+                // 仅当确认当天文件存在时才跳转；否则显示日历（不要落到 File not found）
+                return fetch(file, { method: "GET", cache: "no-store" })
+                    .then(function (res) {
+                        if (res.ok) {
+                            location.replace(file);
+                            return;
+                        }
+                        return showMonth();
+                    })
+                    .catch(function () {
+                        return loadFromGitHub().then(showMonth);
+                    });
+            }
+
+            openTodayOrCalendar();
         })();
     </script>
 </body>
