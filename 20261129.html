@@ -289,151 +289,127 @@
         <!-- 内容块 1：对应 11.2 多元函数的极限 -->
         <div id="sec-11-2" class="content-section">
             
-            <!-- 最上方：今日练习题置顶 (4题) -->
+            <!-- 置顶：学校作业（孩子自己做；家长用学校答案批改） -->
             <div class="today-practice-box">
-                <h2>🔥 今日练习题 (共 4 题)</h2>
+                <h2>🔥 今日练习题（共 4 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先看懂下方讲解里的方法，再回来独立完成这四题。</p>
                 
                 <div class="today-question-item">
-                    <strong>题1（直线法）：</strong> 讨论 \( f(x,y) = \frac{x^2 + y}{x - y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <strong>题1：</strong> 讨论 \( f(x,y) = \frac{x-y}{x+y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
                 </div>
                 <div class="today-question-item">
-                    <strong>题2（极坐标）：</strong> 讨论 \( f(x,y) = \frac{x^2 y}{x^4 + y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <strong>题2：</strong> 讨论 \( f(x,y) = \frac{xy}{x^2+y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
                 </div>
                 <div class="today-question-item">
-                    <strong>题3（分段函数）：</strong> 设 \( f(x,y) = \begin{cases} 2x, & 0 < y < x \\ 0, & \text{其它点} \end{cases} \)，判断当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <strong>题3：</strong> 设 \( f(x,y) = \begin{cases} 1, & 0 < y < x^2 \\ 0, & \text{其它点} \end{cases} \)，判断当 \( (x,y) \to (0,0) \) 时的极限是否存在。
                 </div>
                 <div class="today-question-item">
-                    <strong>题4（不等式放缩）：</strong> 判断 \( f(x,y) = \frac{x^2 y^4}{x^4 + y^4} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <strong>题4：</strong> 判断 \( f(x,y) = \frac{x^3 y^3}{x^4 + y^8} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
                 </div>
             </div>
 
-            <!-- 题库解析 -->
-            <h1>11.2 题库解析</h1>
+            <!-- 类似题讲解：只教方法，不提学校答案 -->
+            <h1>11.2 思路讲解（先看这里）</h1>
             
-            <!-- 第一题解析 -->
             <div class="question-card">
                 <div class="original-question">
-                    <strong>📝 练习题1：</strong> 讨论 \( f(x,y) = \frac{x-y}{x+y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
-                    <span class="method-title">方法：直线路径法</span>
+                    <strong>📝 讲解1：直线路径法</strong>
+                    <span class="method-title">方法：令 \(y=kx\)</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 知识点复习：</strong> <b>直线路径法（证明极限不存在）</b><br>
-                    如果二元函数在一点处的极限存在，那么无论点沿什么路径趋近于该点，极限值都必须相等。因此，只要找到两条不同的直线路径（通常令 \(y = kx\)），代入后算出的极限值依赖于参数 \(k\)，即可断定极限不存在。
+                    <strong>📖 记住一句话：</strong>
+                    如果极限存在，那么<strong>沿着任何路径</strong>趋近，得到的极限值都必须一样。
+                    所以：令 \(y=kx\) 代入后，如果结果还含有 \(k\)（跟着斜率变），就可以断定极限<strong>不存在</strong>。
                 </div>
                 <div class="combined-block">
-                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <h4>✍️ 例题拆解</h4>
                     <div class="practice-question">
-                        <strong>相似训练：</strong> 判断 \( f(x,y) = \frac{x^2 + y}{x - y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                        <strong>例题：</strong> 讨论 \( f(x,y)=\dfrac{x^2+y}{x-y} \) 当 \( (x,y)\to(0,0) \) 时极限是否存在。
                     </div>
-                    <p><strong>💡 拆解步骤：</strong></p>
+                    <p><strong>💡 步骤：</strong></p>
                     <ol>
-                        <li>让点沿直线 \( y = kx \) 趋于原点，代入原式：\[ f(x, kx) = \frac{x^2 + kx}{x - kx} = \frac{x(x + k)}{x(1 - k)} = \frac{x + k}{1 - k} \]</li>
-                        <li>当 \( x \to 0 \) 时，极限值为 \( \frac{k}{1-k} \)（注意 \(k \neq 1\)）。</li>
-                        <li>观察结果：极限值依赖于斜率 \( k \)。</li>
-                        <li><span class="highlight">结论：</span>沿不同路径极限不同，因此极限<span class="highlight">不存在</span>。</li>
+                        <li>令 \( y=kx \)（注意 \(k\neq 1\)，否则分母为 0），代入：\[ f(x,kx)=\dfrac{x^2+kx}{x-kx}=\dfrac{x+k}{1-k}. \]</li>
+                        <li>再让 \(x\to 0\)：得到 \(\dfrac{k}{1-k}\)。</li>
+                        <li>这个值跟着 \(k\) 变：例如 \(k=0\) 时是 \(0\)，\(k=2\) 时是 \(-2\)。</li>
+                        <li><span class="highlight">结论：</span>不同直线得到不同极限，所以极限<span class="highlight">不存在</span>。</li>
                     </ol>
                 </div>
             </div>
 
-            <!-- 第二题解析 -->
             <div class="question-card">
                 <div class="original-question">
-                    <strong>📝 练习题2：</strong> 讨论 \( f(x,y) = \frac{xy}{x^2+y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
-                    <span class="method-title">方法：极坐标代换法</span>
+                    <strong>📝 讲解2：还是直线路径法</strong>
+                    <span class="method-title">方法：令 \(y=kx\)</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 知识点复习：</strong> <b>极坐标代换法（齐次式）</b><br>
-                    当被积函数分子分母是关于 \(x, y\) 的同次齐次多项式时，令 \(x = r\cos\theta, y = r\sin\theta\)。若化简后结果仅与角度 \(\theta\) 有关，说明极限随趋近方向变化，从而极限不存在。
+                    <strong>📖 再练一遍：</strong>
+                    很多分式题，分子分母次数差不多时，直接令 \(y=kx\) 就够了，不必急着上极坐标。
                 </div>
                 <div class="combined-block">
-                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <h4>✍️ 例题拆解</h4>
                     <div class="practice-question">
-                        <strong>相似训练：</strong> 判断 \( f(x,y) = \frac{x^2 y}{x^4 + y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                        <strong>例题：</strong> 讨论 \( f(x,y)=\dfrac{x^2-y^2}{x^2+y^2} \) 当 \( (x,y)\to(0,0) \) 时极限是否存在。
                     </div>
-                    <p><strong>💡 拆解步骤：</strong></p>
+                    <p><strong>💡 步骤：</strong></p>
                     <ol>
-                        <li>令 \( x = r\cos\theta, y = r\sin\theta \)，代入得：\[ f(r, \theta) = \frac{r^3\cos^2\theta\sin\theta}{r^4\cos^4\theta + r^2\sin^2\theta} = \frac{r\cos^2\theta\sin\theta}{r^2\cos^4\theta + \sin^2\theta} \]</li>
-                        <li>当 \( r \to 0 \) 时，分母中 \( \sin^2\theta \) 占主导（如果 \( \sin\theta \neq 0 \)），极限为 0。但如果 \( \sin\theta = 0 \)（即沿x轴），函数恒为0。</li>
-                        <li><strong>极坐标失效：</strong> 因为不论 \(\theta\) 取何值（除了 \(\sin\theta=0\)），结果都趋于0。这说明极限很可能是0。此时需寻找特殊路径测试。</li>
-                        <li>取路径 \( y = kx^2 \)（注意这是抛物线），代入：\[ f(x, kx^2) = \frac{x^2(kx^2)}{x^4 + (kx^2)^2} = \frac{kx^4}{x^4(1 + k^2)} = \frac{k}{1 + k^2} \]</li>
-                        <li>发现极限依赖于 \( k \)（如 \(k=1\) 极限为 \(1/2\)；\(k=0\) 极限为 0）。</li>
-                        <li><span class="highlight">结论：</span>沿不同抛物线路径极限不同，因此极限<span class="highlight">不存在</span>。</li>
+                        <li>令 \( y=kx \)：\[ f(x,kx)=\dfrac{x^2-k^2x^2}{x^2+k^2x^2}=\dfrac{1-k^2}{1+k^2}. \]</li>
+                        <li>结果只含 \(k\)：例如 \(k=0\) 时是 \(1\)，\(k=1\) 时是 \(0\)。</li>
+                        <li><span class="highlight">结论：</span>极限<span class="highlight">不存在</span>。</li>
                     </ol>
                 </div>
             </div>
 
-            <!-- 第三题解析 (新增) -->
             <div class="question-card">
                 <div class="original-question">
-                    <strong>📝 练习题3：</strong> 讨论 \( f(x,y) = \begin{cases} 1, & 0 < y < x^2 \\ 0, & \text{其它点} \end{cases} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
-                    <span class="method-title">方法：分段函数特殊路径</span>
+                    <strong>📝 讲解3：分段函数要找“特殊曲线”</strong>
+                    <span class="method-title">方法：夹层内一条路径 + 夹层外一条路径</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 知识点复习：</strong> <b>分段函数与特殊曲线路径</b><br>
-                    对于分段函数，不能仅仅依赖直线 \(y=kx\)（往往会落入“其它点”区域而算得0）。必须观察定义域的非零区域（如 \(0 < y < x^2\)），寻找能够满足该不等式的曲线路径（如抛物线 \(y = x^2/2\)）进行代入。
+                    <strong>📖 记住一句话：</strong>
+                    分段函数若在某个“夹层”里取值特殊，只试直线 \(y=kx\) 往往全落在夹层外，看不出差别。
+                    正确做法：选一条<strong>钻进夹层</strong>的曲线，再选一条夹层外的路径（常用坐标轴），两边极限不同 → 不存在。
                 </div>
                 <div class="combined-block">
-                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <h4>✍️ 例题拆解</h4>
                     <div class="practice-question">
-                        <strong>相似训练：</strong> 设 \( f(x,y) = \begin{cases} 2x, & 0 < y < x \\ 0, & \text{其它点} \end{cases} \)，判断当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                        <strong>例题：</strong> 设 \( f(x,y)=\begin{cases}1, & 0 \lt y \lt 2x^2 \\ 0, & \text{其它点}\end{cases} \)，判断 \( (x,y)\to(0,0) \) 时极限是否存在。
                     </div>
-                    <p><strong>💡 拆解步骤：</strong></p>
+                    <p><strong>💡 步骤：</strong></p>
                     <ol>
-                        <li>观察定义域：在夹层区域 \( 0 < y < x \) 内，函数值为 \( 2x \)；其它区域为 0。</li>
-                        <li>找路径1：令点沿直线 \( y = \frac{x}{2} \) 趋于原点（此时 \(0 < x/2 < x\) 成立，点落在夹层内）。代入得 \( f(x, x/2) = 2x \)。当 \( x \to 0 \) 时，极限为 0。</li>
-                        <li>找路径2：令点沿 y 轴（\( x=0 \)）趋于原点。此时 \( x=0 \)，不满足 \( 0 < y < x \)，函数值为 0。极限仍为 0。</li>
-                        <li><strong>换个思路：</strong>既然非零区域是 \( 0 < y < x \)，我们取夹层内最典型的线：令 \( y = x^2 \)（假设 \(x>0\) 且很小，则 \(0 < x^2 < x\) 成立）。代入得 \( f(x, x^2) = 2x \)，当 \( x \to 0 \) 时，极限为 0。</li>
-                        <li><span class="highlight">结论：</span>在这个特殊的函数中，尽管路径不同，但只要点落在定义域 \(0 < y < x\) 内，函数值总是 \(2x\)，趋于0；沿其它区域也趋于0。所以此函数极限<span class="highlight">存在且为0</span>。（*注：这道题旨在训练你验证特殊路径时，不仅要知道怎么找路径，还要能正确得出结论。*）</li>
+                        <li>夹层是开口向上的抛物线区域 \(0 \lt y \lt 2x^2\)。取 \( y=x^2 \)（因为 \(0 \lt x^2 \lt 2x^2\)，落在夹层里）：此时 \(f=1\)，极限为 \(1\)。</li>
+                        <li>再沿 \(x\) 轴（\(y=0\)）：落在“其它点”，\(f=0\)，极限为 \(0\)。</li>
+                        <li><span class="highlight">结论：</span>两条路径结果不同，极限<span class="highlight">不存在</span>。</li>
                     </ol>
                 </div>
             </div>
 
-            <!-- 第四题解析 (新增) -->
             <div class="question-card">
                 <div class="original-question">
-                    <strong>📝 练习题4：</strong> 讨论 \( f(x,y) = \frac{x^3y^3}{x^4+y^8} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
-                    <span class="method-title">方法：均值不等式放缩</span>
+                    <strong>📝 讲解4：直线试探为 0 时，用不等式证明存在</strong>
+                    <span class="method-title">方法：平均值不等式 + 夹逼</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 知识点复习：</strong> <b>均值不等式放缩 + 夹逼定理</b><br>
-                    当直线法试探极限均为0时，不能妄下定论。需利用基本不等式（如 \(a^2+b^2 \ge 2ab\)）将分母缩小，从而放大整个分式的绝对值，若放大后的式子趋于0，则原极限存在且为0。
+                    <strong>📖 记住一句话：</strong>
+                    沿所有直线都得到 0，<strong>不能</strong>立刻说极限就是 0。
+                    要证明存在：用不等式放大 \(\lvert f\rvert\)，若放大后的上界仍趋于 0，再用夹逼定理。
                 </div>
                 <div class="combined-block">
-                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <h4>✍️ 例题拆解</h4>
                     <div class="practice-question">
-                        <strong>相似训练：</strong> 判断 \( f(x,y) = \frac{x^2 y^4}{x^4 + y^4} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                        <strong>例题：</strong> 判断 \( f(x,y)=\dfrac{x^2 y^4}{x^2+y^4} \) 当 \( (x,y)\to(0,0) \) 时极限是否存在。
                     </div>
-                    <p><strong>💡 拆解步骤：</strong></p>
+                    <p><strong>💡 步骤：</strong></p>
                     <ol>
-                        <li>先试探直线 \( y=kx \)，代入得 \( \frac{k^4 x^6}{x^4 + k^4 x^4} = \frac{k^4 x^2}{1+k^4} \to 0 \)。沿所有直线极限均为0，但不能直接下结论。</li>
-                        <li>需要用不等式放缩来证明其存在。利用均值不等式 \( a^2 + b^2 \ge 2ab \)（令 \( a = x^2, b = y^2 \)），得到 \( x^4 + y^4 \ge 2x^2 y^2 \)。</li>
-                        <li>对原式取绝对值并放缩：
-                        \[ |f(x,y)| = \frac{|x^2 y^4|}{x^4 + y^4} \le \frac{|x^2 y^4|}{2x^2 y^2} = \frac{1}{2}|y^2| \]
-                        </li>
-                        <li>因为 \( |y^2| \to 0 \)，由夹逼定理，原极限存在且为 <span class="highlight">0</span>。</li>
+                        <li>先试直线 \(y=kx\)：得到 \(\dfrac{k^4 x^4}{x^2+k^4 x^4}=\dfrac{k^4 x^2}{1+k^4 x^2}\to 0\)。沿直线都是 0，但还不够。</li>
+                        <li>注意分母两项次数不同（\(x^2\) 与 \(y^4\)）。用平均值不等式 \(a^2+b^2\ge 2ab\)（令 \(a=\lvert x\rvert,\,b=y^2\)）：\[ x^2+y^4 \ge 2\lvert x\rvert\, y^2. \]</li>
+                        <li>当 \(x\neq 0\) 且 \(y\neq 0\) 时，放缩如下：
+                        \[ \lvert f\rvert=\dfrac{x^2 y^4}{x^2+y^4}\le\dfrac{x^2 y^4}{2\lvert x\rvert\, y^2}=\dfrac12 \lvert x\rvert\, y^2=\dfrac12 \lvert x y^2\rvert. \]
+                        而当 \(x=0\) 或 \(y=0\)（且不同时为 0）时，分子为 0、分母不为 0，故 \(f=0\)。在 \((0,0)\) 点本身函数无定义，但这不影响极限讨论。因此在原点附近（去掉原点）总有 \(0\le\lvert f\rvert\le\tfrac12 \lvert xy^2\rvert\)。</li>
+                        <li>\((x,y)\to(0,0)\) 时上界 \(\tfrac12\lvert xy^2\rvert\to 0\)，由夹逼定理：极限<span class="highlight">存在且为 0</span>。</li>
                     </ol>
                 </div>
             </div>
             
-        </div>
-
-        <!-- 占位内容区 -->
-        <div id="sec-12-1" class="content-section">
-            <div class="today-practice-box">
-                <h2>🔥 今日练习题 (共 0 题)</h2>
-                <p style="color: #666; font-size: 0.9em;">今日尚未布置题目。</p>
-            </div>
-            <h1>12.1 可微性判断</h1>
-            <p>内容待添加...</p>
-        </div>
-        
-        <div id="sec-12-2" class="content-section">
-            <div class="today-practice-box">
-                <h2>🔥 今日练习题 (共 0 题)</h2>
-                <p style="color: #666; font-size: 0.9em;">今日尚未布置题目。</p>
-            </div>
-            <h1>12.2 条件极值</h1>
-            <p>内容待添加...</p>
         </div>
 
     </main>
