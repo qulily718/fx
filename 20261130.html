@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-11-30</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .top-nav-menu {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* 下拉菜单面板 (点击菜单按钮出现) */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-top: 1px solid #eee;
+        }
+        .dropdown-menu.show { display: block; }
+        
+        .dropdown-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .dropdown-item.active {
+            background-color: #e3f2fd;
+            color: var(--accent-color);
+            font-weight: bold;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 (替代左侧菜单) -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <button class="top-nav-menu" id="menu-toggle">章节目录 ☰</button>
+        
+        <!-- 下拉菜单面板 -->
+        <div class="dropdown-menu" id="dropdown-menu">
+            <div class="dropdown-item active" data-target="sec-11-2">11.2 多元函数的极限</div>
+            <div class="dropdown-item" data-target="sec-12-1">12.1 可微性判断</div>
+            <div class="dropdown-item" data-target="sec-12-2">12.2 条件极值</div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        
+        <!-- 内容块 1：对应 11.2 多元函数的极限 -->
+        <div id="sec-11-2" class="content-section active">
+            
+            <!-- 最上方：今日练习题置顶 (4题) -->
+            <div class="today-practice-box">
+                <h2>🔥 今日练习题 (共 4 题)</h2>
+                
+                <div class="today-question-item">
+                    <strong>题1（直线法）：</strong> 讨论 \( f(x,y) = \frac{x^2 + y}{x - y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（极坐标）：</strong> 讨论 \( f(x,y) = \frac{x^2 y}{x^4 + y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                </div>
+                <div class="today-question-item">
+                    <strong>题3（分段函数）：</strong> 设 \( f(x,y) = \begin{cases} 2x, & 0 < y < x \\ 0, & \text{其它点} \end{cases} \)，判断当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                </div>
+                <div class="today-question-item">
+                    <strong>题4（不等式放缩）：</strong> 判断 \( f(x,y) = \frac{x^2 y^4}{x^4 + y^4} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                </div>
+            </div>
+
+            <!-- 题库解析 -->
+            <h1>11.2 题库解析</h1>
+            
+            <!-- 第一题解析 -->
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 练习题1：</strong> 讨论 \( f(x,y) = \frac{x-y}{x+y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <span class="method-title">方法：直线路径法</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点复习：</strong> <b>直线路径法（证明极限不存在）</b><br>
+                    如果二元函数在一点处的极限存在，那么无论点沿什么路径趋近于该点，极限值都必须相等。因此，只要找到两条不同的直线路径（通常令 \(y = kx\)），代入后算出的极限值依赖于参数 \(k\)，即可断定极限不存在。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <div class="practice-question">
+                        <strong>相似训练：</strong> 判断 \( f(x,y) = \frac{x^2 + y}{x - y} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    </div>
+                    <p><strong>💡 拆解步骤：</strong></p>
+                    <ol>
+                        <li>让点沿直线 \( y = kx \) 趋于原点，代入原式：\[ f(x, kx) = \frac{x^2 + kx}{x - kx} = \frac{x(x + k)}{x(1 - k)} = \frac{x + k}{1 - k} \]</li>
+                        <li>当 \( x \to 0 \) 时，极限值为 \( \frac{k}{1-k} \)（注意 \(k \neq 1\)）。</li>
+                        <li>观察结果：极限值依赖于斜率 \( k \)。</li>
+                        <li><span class="highlight">结论：</span>沿不同路径极限不同，因此极限<span class="highlight">不存在</span>。</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- 第二题解析 -->
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 练习题2：</strong> 讨论 \( f(x,y) = \frac{xy}{x^2+y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <span class="method-title">方法：极坐标代换法</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点复习：</strong> <b>极坐标代换法（齐次式）</b><br>
+                    当被积函数分子分母是关于 \(x, y\) 的同次齐次多项式时，令 \(x = r\cos\theta, y = r\sin\theta\)。若化简后结果仅与角度 \(\theta\) 有关，说明极限随趋近方向变化，从而极限不存在。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <div class="practice-question">
+                        <strong>相似训练：</strong> 判断 \( f(x,y) = \frac{x^2 y}{x^4 + y^2} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    </div>
+                    <p><strong>💡 拆解步骤：</strong></p>
+                    <ol>
+                        <li>令 \( x = r\cos\theta, y = r\sin\theta \)，代入得：\[ f(r, \theta) = \frac{r^3\cos^2\theta\sin\theta}{r^4\cos^4\theta + r^2\sin^2\theta} = \frac{r\cos^2\theta\sin\theta}{r^2\cos^4\theta + \sin^2\theta} \]</li>
+                        <li>当 \( r \to 0 \) 时，分母中 \( \sin^2\theta \) 占主导（如果 \( \sin\theta \neq 0 \)），极限为 0。但如果 \( \sin\theta = 0 \)（即沿x轴），函数恒为0。</li>
+                        <li><strong>极坐标失效：</strong> 因为不论 \(\theta\) 取何值（除了 \(\sin\theta=0\)），结果都趋于0。这说明极限很可能是0。此时需寻找特殊路径测试。</li>
+                        <li>取路径 \( y = kx^2 \)（注意这是抛物线），代入：\[ f(x, kx^2) = \frac{x^2(kx^2)}{x^4 + (kx^2)^2} = \frac{kx^4}{x^4(1 + k^2)} = \frac{k}{1 + k^2} \]</li>
+                        <li>发现极限依赖于 \( k \)（如 \(k=1\) 极限为 \(1/2\)；\(k=0\) 极限为 0）。</li>
+                        <li><span class="highlight">结论：</span>沿不同抛物线路径极限不同，因此极限<span class="highlight">不存在</span>。</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- 第三题解析 (新增) -->
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 练习题3：</strong> 讨论 \( f(x,y) = \begin{cases} 1, & 0 < y < x^2 \\ 0, & \text{其它点} \end{cases} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <span class="method-title">方法：分段函数特殊路径</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点复习：</strong> <b>分段函数与特殊曲线路径</b><br>
+                    对于分段函数，不能仅仅依赖直线 \(y=kx\)（往往会落入“其它点”区域而算得0）。必须观察定义域的非零区域（如 \(0 < y < x^2\)），寻找能够满足该不等式的曲线路径（如抛物线 \(y = x^2/2\)）进行代入。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <div class="practice-question">
+                        <strong>相似训练：</strong> 设 \( f(x,y) = \begin{cases} 2x, & 0 < y < x \\ 0, & \text{其它点} \end{cases} \)，判断当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    </div>
+                    <p><strong>💡 拆解步骤：</strong></p>
+                    <ol>
+                        <li>观察定义域：在夹层区域 \( 0 < y < x \) 内，函数值为 \( 2x \)；其它区域为 0。</li>
+                        <li>找路径1：令点沿直线 \( y = \frac{x}{2} \) 趋于原点（此时 \(0 < x/2 < x\) 成立，点落在夹层内）。代入得 \( f(x, x/2) = 2x \)。当 \( x \to 0 \) 时，极限为 0。</li>
+                        <li>找路径2：令点沿 y 轴（\( x=0 \)）趋于原点。此时 \( x=0 \)，不满足 \( 0 < y < x \)，函数值为 0。极限仍为 0。</li>
+                        <li><strong>换个思路：</strong>既然非零区域是 \( 0 < y < x \)，我们取夹层内最典型的线：令 \( y = x^2 \)（假设 \(x>0\) 且很小，则 \(0 < x^2 < x\) 成立）。代入得 \( f(x, x^2) = 2x \)，当 \( x \to 0 \) 时，极限为 0。</li>
+                        <li><span class="highlight">结论：</span>在这个特殊的函数中，尽管路径不同，但只要点落在定义域 \(0 < y < x\) 内，函数值总是 \(2x\)，趋于0；沿其它区域也趋于0。所以此函数极限<span class="highlight">存在且为0</span>。（*注：这道题旨在训练你验证特殊路径时，不仅要知道怎么找路径，还要能正确得出结论。*）</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- 第四题解析 (新增) -->
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 练习题4：</strong> 讨论 \( f(x,y) = \frac{x^3y^3}{x^4+y^8} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    <span class="method-title">方法：均值不等式放缩</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点复习：</strong> <b>均值不等式放缩 + 夹逼定理</b><br>
+                    当直线法试探极限均为0时，不能妄下定论。需利用基本不等式（如 \(a^2+b^2 \ge 2ab\)）将分母缩小，从而放大整个分式的绝对值，若放大后的式子趋于0，则原极限存在且为0。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 相似训练题与思路拆解</h4>
+                    <div class="practice-question">
+                        <strong>相似训练：</strong> 判断 \( f(x,y) = \frac{x^2 y^4}{x^4 + y^4} \) 当 \( (x,y) \to (0,0) \) 时的极限是否存在。
+                    </div>
+                    <p><strong>💡 拆解步骤：</strong></p>
+                    <ol>
+                        <li>先试探直线 \( y=kx \)，代入得 \( \frac{k^4 x^6}{x^4 + k^4 x^4} = \frac{k^4 x^2}{1+k^4} \to 0 \)。沿所有直线极限均为0，但不能直接下结论。</li>
+                        <li>需要用不等式放缩来证明其存在。利用均值不等式 \( a^2 + b^2 \ge 2ab \)（令 \( a = x^2, b = y^2 \)），得到 \( x^4 + y^4 \ge 2x^2 y^2 \)。</li>
+                        <li>对原式取绝对值并放缩：
+                        \[ |f(x,y)| = \frac{|x^2 y^4|}{x^4 + y^4} \le \frac{|x^2 y^4|}{2x^2 y^2} = \frac{1}{2}|y^2| \]
+                        </li>
+                        <li>因为 \( |y^2| \to 0 \)，由夹逼定理，原极限存在且为 <span class="highlight">0</span>。</li>
+                    </ol>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- 占位内容区 -->
+        <div id="sec-12-1" class="content-section">
+            <div class="today-practice-box">
+                <h2>🔥 今日练习题 (共 0 题)</h2>
+                <p style="color: #666; font-size: 0.9em;">今日尚未布置题目。</p>
+            </div>
+            <h1>12.1 可微性判断</h1>
+            <p>内容待添加...</p>
+        </div>
+        
+        <div id="sec-12-2" class="content-section">
+            <div class="today-practice-box">
+                <h2>🔥 今日练习题 (共 0 题)</h2>
+                <p style="color: #666; font-size: 0.9em;">今日尚未布置题目。</p>
+            </div>
+            <h1>12.2 条件极值</h1>
+            <p>内容待添加...</p>
+        </div>
+
+    </main>
+
+    <!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. 顶部菜单折叠/展开
+            const menuToggle = document.getElementById('menu-toggle');
+            const dropdownMenu = document.getElementById('dropdown-menu');
+
+            menuToggle.addEventListener('click', function(e) {
+                dropdownMenu.classList.toggle('show');
+            });
+
+            // 点击外部关闭菜单
+            document.addEventListener('click', function(e) {
+                if (!menuToggle.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.classList.remove('show');
+                }
+            });
+
+            // 2. 菜单点击切换内容
+            const menuItems = document.querySelectorAll('.dropdown-item');
+            const sections = document.querySelectorAll('.content-section');
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // 移除 active
+                    menuItems.forEach(m => m.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+
+                    // 添加 active
+                    this.classList.add('active');
+                    const targetId = this.getAttribute('data-target');
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                        window.scrollTo(0, 0); // 切换章节后回到顶部
+                    }
+                    
+                    // 关闭菜单
+                    dropdownMenu.classList.remove('show');
+                });
+            });
+        });
+
+        // 3. 底部日志打卡功能
+        function addLog() {
+            const input = document.getElementById('log-input');
+            const text = input.value.trim();
+            if (text === '') return;
+
+            // 手机端简单提示一下即可
+            alert("✅ 打卡成功：\n" + text);
+            
+            // 清空输入框
+            input.value = '';
+        }
+
+        // 回车键监听
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') {
+                addLog();
+            }
+        }
+    </script>
+</body>
+</html>
