@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数分复习</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #f4f7f6;
+            color: #333;
+        }
+        .box {
+            text-align: center;
+            padding: 24px;
+            max-width: 420px;
+        }
+        a { color: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="box" id="status">正在打开今日复习…</div>
+    <script>
+        (function () {
+            var now = new Date();
+            var y = now.getFullYear();
+            var m = String(now.getMonth() + 1).padStart(2, "0");
+            var d = String(now.getDate()).padStart(2, "0");
+            var file = y + m + d + ".html";
+            var label = y + "-" + m + "-" + d;
+
+            function showMissing() {
+                document.getElementById("status").innerHTML =
+                    "<p>今天是 <strong>" + label + "</strong></p>" +
+                    "<p>还没有对应页面：<code>" + file + "</code></p>" +
+                    "<p>请新建该文件后刷新本页。</p>";
+            }
+
+            fetch(file, { method: "HEAD" })
+                .then(function (res) {
+                    if (res.ok) {
+                        location.replace(file);
+                    } else {
+                        showMissing();
+                    }
+                })
+                .catch(function () {
+                    // file:// 等环境可能无法 HEAD，直接跳转
+                    location.replace(file);
+                });
+        })();
+    </script>
+</body>
+</html>
