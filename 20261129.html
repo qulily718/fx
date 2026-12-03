@@ -433,6 +433,7 @@
         document.addEventListener('DOMContentLoaded', function () {
             var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
             var available = {};
+            var statusMap = {};
             var toggle = document.getElementById('date-toggle');
             var panel = document.getElementById('date-panel');
             var wrap = toggle.parentElement;
@@ -494,6 +495,19 @@
                     })
                     .catch(function () { return false; });
             }
+            function loadStatus() {
+                return fetch('status.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
 
             function loadFromGitHub() {
                 return fetch('https://api.github.com/repos/qulily718/fx/contents/')
@@ -518,7 +532,7 @@
 
             function probeMonth(year, monthIndex) {
                 var last = new Date(year, monthIndex + 1, 0).getDate();
-                return loadDaysManifest().then(function () {
+                return Promise.all([loadDaysManifest(), loadStatus()]).then(function () {
                     var tasks = [];
                     for (var d = 1; d <= last; d++) {
                         var key = year + pad(monthIndex + 1) + pad(d);
@@ -546,7 +560,12 @@
                 for (var day = 1; day <= daysInMonth; day++) {
                     var key = year + pad(month + 1) + pad(day);
                     var enabled = !!available[key];
-                    var cls = 'cal-day ' + (enabled ? 'enabled' : 'disabled');
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
                     if (pageKey && key === pageKey) cls += ' current';
                     if (enabled) {
                         cells.push(
@@ -568,9 +587,9 @@
                     '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
                     '<div class="cal-days">' + cells.join('') + '</div>' +
                     '<div class="cal-legend">' +
-                    '<span><i class="on"></i>有内容</span>' +
-                    '<span><i class="off"></i>无内容</span>' +
-                    '<span><i class="cur"></i>当前页</span>' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
                     '</div>';
 
                 document.getElementById('cal-prev').onclick = function (e) {
@@ -583,7 +602,7 @@
                     view.setMonth(view.getMonth() + 1);
                     showMonth();
                 };
-                panel.querySelectorAll('.cal-day.enabled').forEach(function (btn) {
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
                     btn.onclick = function () {
                         var key = btn.getAttribute('data-key');
                         if (key === pageKey) {

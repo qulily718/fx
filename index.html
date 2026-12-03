@@ -121,24 +121,29 @@
             opacity: 0.55;
         }
 
-        .day.enabled {
-            background: #fff;
-            border: 1px solid #d6eaf8;
-            color: var(--accent);
+        .day.done {
+            background: #27ae60;
+            border: 1px solid #1e8449;
+            color: #fff;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 1px 2px rgba(52, 152, 219, 0.12);
         }
 
-        .day.enabled:hover {
-            background: var(--accent);
+        .day.done:hover { background: #219150; }
+
+        .day.todo {
+            background: #e74c3c;
+            border: 1px solid #c0392b;
             color: #fff;
-            border-color: var(--accent);
+            font-weight: 600;
+            cursor: pointer;
         }
+
+        .day.todo:hover { background: #c0392b; }
 
         .day.today {
-            outline: 2px solid var(--today-ring);
-            outline-offset: -2px;
+            outline: 2px solid #2c3e50;
+            outline-offset: 1px;
         }
 
         .legend {
@@ -162,7 +167,8 @@
             border-radius: 3px;
         }
 
-        .dot.on { background: #d6eaf8; border: 1px solid var(--accent); }
+        .dot.done { background: #27ae60; }
+        .dot.todo { background: #e74c3c; }
         .dot.off { background: var(--disabled-bg); }
 
         .loading {
@@ -188,6 +194,7 @@
         (function () {
             var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
             var available = {};
+            var statusMap = {};
             var view = new Date();
             view.setDate(1);
             view.setHours(0, 0, 0, 0);
@@ -222,6 +229,20 @@
                     .catch(function () { return false; });
             }
 
+            function loadStatus() {
+                return fetch("status.json", { cache: "no-store" })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === "_") return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
             function loadFromGitHub() {
                 return fetch("https://api.github.com/repos/qulily718/fx/contents/")
                     .then(function (res) { return res.ok ? res.json() : []; })
@@ -246,7 +267,7 @@
 
             function probeMonth(year, monthIndex) {
                 var last = new Date(year, monthIndex + 1, 0).getDate();
-                return loadDaysManifest().then(function () {
+                return Promise.all([loadDaysManifest(), loadStatus()]).then(function () {
                     var tasks = [];
                     for (var d = 1; d <= last; d++) {
                         var key = year + pad(monthIndex + 1) + pad(d);
@@ -277,7 +298,12 @@
                 for (var day = 1; day <= daysInMonth; day++) {
                     var key = year + pad(month + 1) + pad(day);
                     var enabled = !!available[key];
-                    var cls = "day " + (enabled ? "enabled" : "disabled");
+                    var cls = "day ";
+                    if (enabled) {
+                        cls += statusMap[key] === true ? "done" : "todo";
+                    } else {
+                        cls += "disabled";
+                    }
                     if (key === today) cls += " today";
                     if (enabled) {
                         cells.push(
@@ -307,11 +333,12 @@
                     '<div class="dow">' + dowHtml + "</div>" +
                     '<div class="days">' + cells.join("") + "</div>" +
                     '<div class="legend">' +
-                    '<span><i class="dot on"></i>有内容</span>' +
-                    '<span><i class="dot off"></i>无内容</span>' +
+                    '<span><i class="dot done"></i>已完成</span>' +
+                    '<span><i class="dot todo"></i>未完成</span>' +
+                    '<span><i class="dot off"></i>无页面</span>' +
                     "</div>" +
                     "</div>" +
-                    '<p class="hint">红色描边为今天</p>';
+                    '<p class="hint">深色描边为今天；在 status.json 里改完成状态</p>';
 
                 document.getElementById("prev").onclick = function () {
                     view.setMonth(view.getMonth() - 1);
@@ -321,7 +348,7 @@
                     view.setMonth(view.getMonth() + 1);
                     showMonth();
                 };
-                app.querySelectorAll(".day.enabled").forEach(function (btn) {
+                app.querySelectorAll(".day.done, .day.todo").forEach(function (btn) {
                     btn.onclick = function () {
                         location.href = btn.getAttribute("data-file");
                     };

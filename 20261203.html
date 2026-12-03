@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261203">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-03</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261203">2026-12-03 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-03" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-03 练习题（共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先看懂下方讲解里的方法，再回来独立完成这两题。</p>
+
+                <div class="today-question-item">
+                    <strong>题1：</strong> 判断 \( f(x,y)=\dfrac{xy}{\sqrt{x^2+y^2}} \)（补充定义 \(f(0,0)=0\)）在点 \((0,0)\) 是否可微（用定义求极限）。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2：</strong> 若 \( u=\sin(x+y+z) \)，求 \( d^3u \)（高阶全微分）。
+                </div>
+            </div>
+
+            <h1>12.1 思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：用定义判断可微性</strong>
+                    <span class="method-title">方法：先求偏导 → 再检验余项极限是否为 0</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住定义：</strong>
+                    设 \(f(0,0)=0\)。若在 \((0,0)\) 可微，则存在常数 \(A,B\)，使得
+                    \[
+                    \lim_{(h,k)\to(0,0)}
+                    \frac{f(h,k)-f(0,0)-Ah-Bk}{\sqrt{h^2+k^2}}=0.
+                    \]
+                    通常先算偏导得候选 \(A=f_x(0,0),\; B=f_y(0,0)\)，再检验上式。<br>
+                    <span class="highlight">偏导存在 ≠ 可微</span>：偏导只保证沿坐标轴方向“像线性”，可微要求沿<strong>所有方向</strong>余项都足够小。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 设
+                        \[
+                        f(x,y)=
+                        \begin{cases}
+                        \dfrac{xy}{\sqrt{x^{2}+2y^{2}}}, & (x,y)\ne(0,0),\\
+                        0, & (x,y)=(0,0).
+                        \end{cases}
+                        \]
+                        判断 \(f\) 在 \((0,0)\) 是否可微。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>求偏导（候选线性部分）：</strong>
+                        沿坐标轴：\(f(h,0)=0\)，\(f(0,k)=0\)，故
+                        \[
+                        f_x(0,0)=\lim_{h\to 0}\frac{f(h,0)}{h}=0,\qquad
+                        f_y(0,0)=\lim_{k\to 0}\frac{f(0,k)}{k}=0.
+                        \]
+                        取 \(A=0,\; B=0\)，需要检验余项
+                        \[
+                        \lim_{(h,k)\to(0,0)}\frac{f(h,k)}{\sqrt{h^{2}+k^{2}}}
+                        =\lim_{(h,k)\to(0,0)}
+                        \frac{hk\big/\sqrt{h^{2}+2k^{2}}}{\sqrt{h^{2}+k^{2}}}
+                        =\lim_{(h,k)\to(0,0)}
+                        \frac{hk}{\sqrt{(h^{2}+2k^{2})(h^{2}+k^{2})}}.
+                        \]
+                        （注意：分母里的根号会再与外面的 \(\sqrt{h^{2}+k^{2}}\) 相乘，得到“两个根号之积”。）
+                        </li>
+                        <li><strong>用路径检验：</strong>令 \(k=h\)（\(h\to 0,\ h\neq 0\)），
+                        \[
+                        \frac{h\cdot h}{\sqrt{(h^{2}+2h^{2})(h^{2}+h^{2})}}
+                        =\frac{h^{2}}{\sqrt{3h^{2}\cdot 2h^{2}}}
+                        =\frac{h^{2}}{|h|^{2}\sqrt{6}}
+                        =\frac{1}{\sqrt{6}}\ne 0.
+                        \]
+                        沿这条直线余项趋于常数 \(\dfrac{1}{\sqrt{6}}\)，不是 \(0\)。
+                        </li>
+                        <li><span class="highlight">结论：</span>余项极限不为 \(0\)，故 \(f\) 在 \((0,0)\) <span class="highlight">不可微</span>。
+                        （尽管偏导存在！）</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题也是“分子 \(xy\)、分母带 \(\sqrt{\cdots}\)”的同型：余项同样会变成 \(\dfrac{hk}{\text{两个根号（或等价二次型）}}\)，再沿 \(k=h\) 看是否趋于 \(0\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：高阶全微分（复合到一层）</strong>
+                    <span class="method-title">方法：逐阶对函数系数求微分，微分符号本身的微分为零</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住：</strong>
+                    若 \(u=g(s)\)，且 \(s=x+y+z\)（一次式），则每次微分都会多乘一个 \((dx+dy+dz)\)，并按照 \(g\) 的导数依次变化。<br>
+                    计算时，对微分表达式中的函数系数继续求全微分；其中 \(dx,dy,dz\) 作为微分符号，其微分为零，即：
+                    \[ d(dx)=d(dy)=d(dz)=0. \]
+                    \(d^{n}u\) 是对 \(d^{n-1}u\) 再求一次全微分。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 若 \( u=\cos(x+y+z) \)，求 \( d^{3}u \)。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li>令 \( s=x+y+z \)，则 \( u=\cos s \)，且 \( ds=dx+dy+dz \)。</li>
+                        <li>一阶：
+                        \[ du=-\sin s\cdot ds=-\sin(x+y+z)\,(dx+dy+dz). \]
+                        </li>
+                        <li>二阶：对 \(du\) 再求全微分，其中 \(ds=dx+dy+dz\)，且 \(d(ds)=0\)。
+                        \[
+                        \begin{aligned}
+                        d^{2}u
+                        &=d(-\sin s\cdot ds)\\
+                        &=-\cos s\cdot ds\cdot ds\\
+                        &=-\cos s\,(ds)^{2}.
+                        \end{aligned}
+                        \]
+                        </li>
+                        <li>三阶：再对 \(d^{2}u\) 求全微分，
+                        \[
+                        \begin{aligned}
+                        d^{3}u
+                        &=d(-\cos s\,(ds)^{2})\\
+                        &=\sin s\cdot ds\cdot(ds)^{2}\\
+                        &=\sin s\,(ds)^{3}.
+                        \end{aligned}
+                        \]
+                        </li>
+                        <li><span class="highlight">结论：</span>
+                        \( d^{3}u=\sin(x+y+z)\,(dx+dy+dz)^{3} \)。
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">换成别的 \(g(x+y+z)\)（如正弦）时，步骤相同：一阶、二阶、三阶分别对应 \(g\) 的一阶、二阶、三阶导数，并依次多乘一个 \((dx+dy+dz)\)。</p>
+                    <div style="font-size:0.88em;color:#666;margin-top:12px;">
+                        <p><strong>练习提醒：</strong>今天作业题是 \(u=\sin(x+y+z)\)。令 \(s=x+y+z\)，则 \(ds=dx+dy+dz\)。</p>
+                        <p style="margin-top:8px;">正弦函数连续求导过程为：</p>
+                        <ul style="margin:8px 0 8px 18px;padding:0;">
+                            <li style="margin-bottom:8px;">一阶导数：\(u'=\cos s\)，所以
+                            \[ du=\cos s\cdot ds. \]
+                            </li>
+                            <li style="margin-bottom:8px;">二阶导数：\(u''=-\sin s\)，所以
+                            \[ d^{2}u=-\sin s\cdot(ds)^{2}. \]
+                            </li>
+                            <li style="margin-bottom:8px;">三阶导数：\(u'''=-\cos s\)，所以
+                            \[ d^{3}u=-\cos s\cdot(ds)^{3}. \]
+                            </li>
+                        </ul>
+                        <p>因此最终结果为：</p>
+                        \[ \boxed{d^{3}u=-\cos(x+y+z)\,(dx+dy+dz)^{3}} \]
+                        <p style="margin-top:8px;">注意区分正弦函数连续求导时的符号变化，不要把正弦和余弦的符号弄反。</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return key + '.html'; }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch('days.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch('status.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([loadDaysManifest(), loadStatus()]).then(function () {
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!available[key]) tasks.push(checkExists(key));
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (r) { return r === 'fail'; });
+                        if (allFailed || !Object.keys(available).length) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                panel.innerHTML =
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
