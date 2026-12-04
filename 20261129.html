@@ -546,17 +546,29 @@
                     .catch(function () { return 'fail'; });
             }
 
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
             function probeMonth(year, monthIndex) {
                 var last = new Date(year, monthIndex + 1, 0).getDate();
-                return Promise.all([loadDaysManifest(), loadStatus()]).then(function () {
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
                     var tasks = [];
                     for (var d = 1; d <= last; d++) {
                         var key = year + pad(monthIndex + 1) + pad(d);
-                        if (!available[key]) tasks.push(checkExists(key));
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
                     }
                     return Promise.all(tasks).then(function (results) {
-                        var allFailed = results.length && results.every(function (r) { return r === 'fail'; });
-                        if (allFailed || !Object.keys(available).length) return loadFromGitHub();
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
                     });
                 });
             }
