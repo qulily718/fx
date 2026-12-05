@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261205">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-05</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261205">2026-12-05 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-05" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-05 练习题（共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先看懂下方讲解里的方法，再回来独立完成这两题。</p>
+
+                <div class="today-question-item">
+                    <strong>题1：</strong> 求函数
+                    \[
+                    f(x,y,z)=x^{2}+2y^{2}+2z^{2}
+                    \]
+                    在约束条件
+                    \[
+                    x^{2}+y^{2}+z^{2}=1,\qquad 2x+y+z=0
+                    \]
+                    下的极值（写出拉格朗日函数，解方程组，再代回求 \(f\)）。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2：</strong> 设 \(x,y,z&gt;0\) 且 \(x+y+z=1\)。求
+                    \[
+                    f(x,y,z)=xy^{2}z^{3}
+                    \]
+                    的最大值，并由此写出相应的不等式。
+                </div>
+            </div>
+
+            <h1>12.1 思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：拉格朗日乘数法（单约束）</strong>
+                    <span class="method-title">方法：构造 \(L\) → 对每个变量求偏导 → 联立约束求解 → 代回求 \(f\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住模板：</strong>
+                    求 \(f(x,y,z)\) 在约束 \(g(x,y,z)=0\) 下的极值时，设
+                    \[
+                    L=f-\lambda g,
+                    \]
+                    然后解
+                    \[
+                    L_x=0,\quad L_y=0,\quad L_z=0,\quad g=0.
+                    \]
+                    得到候选点后，代回 \(f\) 计算函数值，并结合约束区域的边界情况及其他必要条件，判断并比较函数值，确定极值。<br>
+                    <span class="highlight">双约束</span>时多一个乘子：\(L=f-\lambda g-\mu h\)，方程多 \(L\) 对 \(\mu\) 对应的约束 \(h=0\)。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 求 \( f(x,y)=x^{2}+y^{2} \) 在约束 \( x+2y=1 \) 下的极值。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>构造：</strong>
+                        \[
+                        L(x,y,\lambda)=x^{2}+y^{2}-\lambda(x+2y-1).
+                        \]
+                        </li>
+                        <li><strong>求偏导：</strong>
+                        \[
+                        \begin{cases}
+                        L_x=2x-\lambda=0,\\
+                        L_y=2y-2\lambda=0,\\
+                        x+2y=1.
+                        \end{cases}
+                        \]
+                        </li>
+                        <li><strong>消元：</strong>由前两式得 \(\lambda=2x=y\)。代入约束：
+                        \[
+                        x+2(2x)=1\Rightarrow 5x=1\Rightarrow x=\dfrac15,\quad y=\dfrac25,\quad \lambda=\dfrac25.
+                        \]
+                        </li>
+                        <li><strong>代回：</strong>
+                        \[
+                        f\!\left(\dfrac15,\dfrac25\right)=\dfrac{1}{25}+\dfrac{4}{25}=\dfrac15.
+                        \]
+                        利用约束 \(x+2y=1\)，可得
+                        \[
+                        y=\dfrac{1-x}{2}.
+                        \]
+                        代入目标函数，转化为一元函数：
+                        \[
+                        f(x)=x^{2}+\dfrac{(1-x)^{2}}{4}.
+                        \]
+                        求导：
+                        \[
+                        f'(x)=\dfrac{5x-1}{2},\qquad f''(x)=\dfrac52&gt;0.
+                        \]
+                        由于二阶导数在整个实数范围内恒大于零，函数在 \(x=\dfrac15\) 处取得<span class="highlight">全局极小值</span>，对应 \(y=\dfrac25\)，极小值为
+                        \[
+                        f_{\min}=\dfrac15.
+                        \]
+                        从几何上看，\(x^{2}+y^{2}\) 表示点 \((x,y)\) 到原点的距离平方。因此，在直线 \(x+2y=1\) 上取得的最小值，就是原点到该直线的距离平方。
+                        </li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:16px;">
+                        <strong>进阶例题（带 \(z\)）：</strong> 求 \( f(x,y,z)=x^{2}+y^{2}+z^{2} \) 在约束 \( x+y+z=3 \) 下的极小值。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>构造：</strong> \( L(x,y,z,\lambda)=x^{2}+y^{2}+z^{2}-\lambda(x+y+z-3) \)。</li>
+                        <li><strong>求偏导：</strong>
+                        \( L_x=2x-\lambda=0 \)，
+                        \( L_y=2y-\lambda=0 \)，
+                        \( L_z=2z-\lambda=0 \)。
+                        </li>
+                        <li><strong>消元：</strong> 由偏导方程直接得出 \( x=y=z=\dfrac{\lambda}{2} \)。代入约束 \( x+y+z=3 \)，得到 \( 3x=3\Rightarrow x=1 \)，故 \( y=1,\; z=1 \)。</li>
+                        <li><strong>代回：</strong> \( f(1,1,1)=1^{2}+1^{2}+1^{2}=3 \)。（由几何意义知，这是原点到平面 \(x+y+z=3\) 的距离平方，为极小值）。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">这展示了带 \(z\) 的单约束题型：偏导通常是齐次的，能很快看出比例关系。</p>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 是双约束：先写出 \(L=f-\lambda g-\mu h\)，对 \(x,y,z,\lambda,\mu\) 全部求偏导，解出所有候选点后再比较 \(f\) 的值。方程组可能有多组解，别漏。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：用条件极值证不等式</strong>
+                    <span class="method-title">方法：在约束上求最大值 → 写成「\(f\le\) 最大值」</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住套路：</strong>
+                    要证某个乘积不等式时，常先固定约束（如 \(x+y+z=1\)），用拉格朗日求目标函数的最大值 \(M\)，再写
+                    \[
+                    f(x,y,z)\le M.
+                    \]
+                    若需要一般形式，再用齐次代换 \(x=\dfrac{a}{a+b+c}\) 等把约束「放大」回去。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 设 \(x,y&gt;0\) 且 \(x+y=1\)。求 \(f(x,y)=xy^{2}\) 的最大值，并写出不等式。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>构造：</strong>
+                        \[
+                        L=xy^{2}-\lambda(x+y-1).
+                        \]
+                        </li>
+                        <li><strong>求偏导（在 \(x,y&gt;0\) 内）：</strong>
+                        \[
+                        \begin{cases}
+                        L_x=y^{2}-\lambda=0,\\
+                        L_y=2xy-\lambda=0,\\
+                        x+y=1.
+                        \end{cases}
+                        \]
+                        </li>
+                        <li><strong>消元：</strong>由前两式 \(y^{2}=2xy\)。因 \(y&gt;0\)，得 \(y=2x\)。代入 \(x+y=1\)：
+                        \[
+                        x+2x=1\Rightarrow x=\dfrac13,\quad y=\dfrac23.
+                        \]
+                        </li>
+                        <li><strong>代回：</strong>
+                        \[
+                        f\!\left(\dfrac13,\dfrac23\right)=\dfrac13\cdot\left(\dfrac23\right)^{2}=\dfrac{4}{27}.
+                        \]
+                        这是约束线段上唯一内点候选，且端点 \(x\to0^+\) 或 \(y\to0^+\) 时 \(f\to0\)，故<span class="highlight">最大值为 \(\dfrac{4}{27}\)</span>。
+                        </li>
+                        <li><strong>写成不等式：</strong>当 \(x,y&gt;0,\;x+y=1\) 时，
+                        \[
+                        xy^{2}\le\dfrac{4}{27}.
+                        \]
+                        </li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:16px;">
+                        <strong>进阶例题（带 \(z\)）：</strong> 设 \( x,y,z&gt;0 \) 且 \( x+y+z=1 \)。求 \( f(x,y,z)=xyz \) 的最大值。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>构造：</strong> \( L=xyz-\lambda(x+y+z-1) \)。</li>
+                        <li><strong>求偏导：</strong>
+                        \( L_x=yz-\lambda=0 \)，
+                        \( L_y=xz-\lambda=0 \)，
+                        \( L_z=xy-\lambda=0 \)。
+                        </li>
+                        <li><strong>消元技巧（关键）：</strong>
+                        由偏导方程：
+                        \[
+                        yz=xz=xy.
+                        \]
+                        因为 \( x,y,z&gt;0 \)，可以逐步消元：
+                        \[
+                        yz=xz\Rightarrow y=x,
+                        \]
+                        \[
+                        xz=xy\Rightarrow z=y.
+                        \]
+                        因此：
+                        \[
+                        x=y=z.
+                        \]
+                        代入约束 \( x+y+z=1 \)，得到：
+                        \[
+                        x=y=z=\dfrac13.
+                        \]
+                        </li>
+                        <li><strong>代回：</strong>
+                        \[
+                        f\!\left(\dfrac{1}{3},\dfrac{1}{3},\dfrac{1}{3}\right)=\dfrac{1}{27}.
+                        \]
+                        为了判断该点是否取得全局最大值，可以考虑闭约束区域 \(x,y,z\ge 0,\; x+y+z=1\)。该区域闭且有界，函数 \(xyz\) 连续，因此一定能取得最大值。边界上至少有一个变量为零，所以 \(xyz=0\)；而内部唯一驻点为 \(\left(\dfrac{1}{3},\dfrac{1}{3},\dfrac{1}{3}\right)\)，函数值为 \(\dfrac{1}{27}\)。因此，该点取得<span class="highlight">全局最大值</span>。
+                        </li>
+                        <li><strong>写成不等式：</strong> \( xyz\le\dfrac{1}{27} \)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 就是在这道进阶例题的基础上增加了指数。偏导方程为：
+                    \[
+                    y^{2}z^{3}=2xyz^{3}=3xy^{2}z^{2}.
+                    \]
+                    由于 \(x,y,z&gt;0\)，两边同时除以 \(xyz^{2}\)，得到：
+                    \[
+                    \dfrac{yz}{x}=2z=3y.
+                    \]
+                    等价于：
+                    \[
+                    yz=2xz=3xy.
+                    \]
+                    于是：
+                    \[
+                    yz=2xz\Rightarrow y=2x,
+                    \]
+                    \[
+                    2xz=3xy\Rightarrow 2z=3y.
+                    \]
+                    因此：
+                    \[
+                    x:y:z=1:2:3.
+                    \]
+                    最后代入约束 \(x+y+z=1\)，即可求出三个变量的值。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return key + '.html'; }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch('days.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch('status.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                panel.innerHTML =
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
