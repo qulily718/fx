@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261207">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-07</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261207">2026-12-07 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-07" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-07 练习题（共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先画区域图，再写上下限。先看懂下方讲解，再独立完成。</p>
+
+                <div class="today-question-item">
+                    <strong>题1：</strong> 计算二重积分
+                    \[
+                    \iint_D \sin(x^{2})\,dx\,dy,
+                    \]
+                    其中 \(D\) 是由 \(y=0\)、\(x=\sqrt{\dfrac{\pi}{2}}\) 与 \(y=x\) 所围成的区域。
+                    （提示：先画图；若写成「先 \(x\) 后 \(y\)」会积不动，需要换序。）
+                </div>
+                <div class="today-question-item">
+                    <strong>题2：</strong> 改变下列累次积分的次序（习题 13.2 第 5(4)）：
+                    \[
+                    \int_{0}^{1}dy\int_{0}^{2y}f(x,y)\,dx
+                    +\int_{1}^{3}dy\int_{0}^{3-y}f(x,y)\,dx.
+                    \]
+                    要求：先画出两块区域，再写成一个（或尽量少的）累次积分。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：\(\sin(x^{2})\) 型积分为什么要换序</strong>
+                    <span class="method-title">方法：先画区域 → 判断哪种次序能积出来 → 必要时换序</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住：</strong>
+                    \(\sin(x^{2})\)、\(\cos(x^{2})\) 没有初等原函数。若内层对 \(x\) 积分，通常积不出来。<br>
+                    若区域允许写成「先 \(y\) 后 \(x\)」，且内层对 \(y\) 只是乘一个与 \(x\) 有关的长度，外面再对 \(x\) 用换元，就可能算出来。<br>
+                    <span class="highlight">硬性要求</span>：草稿纸先画区域图，再决定上下限。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 计算 \(\displaystyle\iint_D \cos(x^{2})\,dx\,dy\)，其中 \(D\) 由 \(y=0\)、\(x=1\)、\(y=x\) 围成。
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>画区域：</strong>
+                        \(D\) 是直角三角形：\(0\le y\le x\le 1\)。
+                        <div class="region-fig">
+                            <svg viewBox="0 0 300 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三角形区域 D：0≤y≤x≤1">
+                                <defs>
+                                    <marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                        <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                    </marker>
+                                </defs>
+                                <!-- axes -->
+                                <line x1="40" y1="220" x2="270" y2="220" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowA)"/>
+                                <line x1="40" y1="220" x2="40" y2="30" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowA)"/>
+                                <text x="278" y="224" font-size="14" fill="#2c3e50">x</text>
+                                <text x="28" y="28" font-size="14" fill="#2c3e50">y</text>
+                                <!-- ticks -->
+                                <line x1="190" y1="220" x2="190" y2="226" stroke="#2c3e50"/>
+                                <text x="186" y="242" font-size="12" fill="#555">1</text>
+                                <line x1="34" y1="70" x2="40" y2="70" stroke="#2c3e50"/>
+                                <text x="18" y="74" font-size="12" fill="#555">1</text>
+                                <text x="28" y="236" font-size="12" fill="#555">O</text>
+                                <!-- region D: (0,0)-(1,0)-(1,1) ; scale 150 -->
+                                <polygon points="40,220 190,220 190,70" fill="rgba(52,152,219,0.28)" stroke="#2980b9" stroke-width="2"/>
+                                <text x="145" y="175" font-size="16" fill="#1a5276" font-weight="700">D</text>
+                                <!-- y=x -->
+                                <line x1="40" y1="220" x2="190" y2="70" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                <text x="118" y="130" font-size="12" fill="#d35400">y=x</text>
+                                <!-- x=1 -->
+                                <text x="198" y="150" font-size="12" fill="#2980b9">x=1</text>
+                                <!-- y=0 -->
+                                <text x="100" y="214" font-size="12" fill="#2980b9">y=0</text>
+                                <!-- vertices -->
+                                <circle cx="40" cy="220" r="3" fill="#c0392b"/>
+                                <text x="46" y="216" font-size="11" fill="#c0392b">(0,0)</text>
+                                <circle cx="190" cy="220" r="3" fill="#c0392b"/>
+                                <text x="196" y="236" font-size="11" fill="#c0392b">(1,0)</text>
+                                <circle cx="190" cy="70" r="3" fill="#c0392b"/>
+                                <text x="196" y="66" font-size="11" fill="#c0392b">(1,1)</text>
+                            </svg>
+                            <div class="fig-cap">
+                                图1：例题区域 \(D=\{0\le y\le x\le 1\}\)。固定 \(y\)：\(y\le x\le 1\)（水平截线）；固定 \(x\)：\(0\le y\le x\)（竖直截线）。
+                            </div>
+                        </div>
+                        </li>
+                        <li><strong>若先 \(x\) 后 \(y\)（积不动）：</strong>
+                        固定 \(y\)，则 \(x\) 从 \(y\) 到 \(1\)，
+                        \[
+                        \int_{0}^{1}dy\int_{y}^{1}\cos(x^{2})\,dx.
+                        \]
+                        内层 \(\int\cos(x^{2})\,dx\) 没有初等原函数，算不下去。
+                        </li>
+                        <li><strong>换序：先 \(y\) 后 \(x\)：</strong>
+                        固定 \(x\)，则 \(y\) 从 \(0\) 到 \(x\)，
+                        \[
+                        \iint_D\cos(x^{2})\,dx\,dy
+                        =\int_{0}^{1}dx\int_{0}^{x}\cos(x^{2})\,dy
+                        =\int_{0}^{1}x\cos(x^{2})\,dx.
+                        \]
+                        </li>
+                        <li><strong>换元计算：</strong> 令 \(u=x^{2}\)，则 \(du=2x\,dx\)，
+                        \[
+                        \int_{0}^{1}x\cos(x^{2})\,dx
+                        =\dfrac12\int_{0}^{1}\cos u\,du
+                        =\dfrac12\sin u\Big|_{0}^{1}
+                        =\dfrac12\sin 1.
+                        \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 同型，只是被积函数换成 \(\sin(x^{2})\)，右边界换成 \(\sqrt{\pi/2}\)。换元后会出现 \(\sin(\pi/2)=1\)，答案会很干净。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：改变累次积分次序</strong>
+                    <span class="method-title">方法：由原累次积分还原区域 → 换一种投影方向重写上下限</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住三步：</strong>
+                    <ol style="margin:8px 0 0 18px;">
+                        <li>根据现有上下限，画出 \(D\)（或几块 \(D_i\)）。</li>
+                        <li>换一个方向描述同一个区域：原来「先 \(x\) 后 \(y\)」就改成「先 \(y\) 后 \(x\)」，或反过来。</li>
+                        <li>若原来是几块拼起来的，换序后可能合成一块，也可能仍要分成几块——以图为准。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 改变次序：
+                        \[
+                        I=\int_{0}^{1}dx\int_{0}^{x}f(x,y)\,dy.
+                        \]
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>还原区域：</strong>
+                        \(0\le x\le 1\)，对每个 \(x\) 有 \(0\le y\le x\)。
+                        即三角形 \(D=\{(x,y):0\le y\le x\le 1\}\)。
+                        </li>
+                        <li><strong>改成先 \(x\) 后 \(y\)：</strong>
+                        \(y\) 的范围是 \(0\le y\le 1\)；固定 \(y\) 后，\(x\) 从直线 \(x=y\) 走到 \(x=1\)，即 \(y\le x\le 1\)。
+                        \[
+                        I=\int_{0}^{1}dy\int_{y}^{1}f(x,y)\,dx.
+                        \]
+                        </li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:16px;">
+                        <strong>补充例题（换序后需分块）：</strong> 改变次序：
+                        \[
+                        \int_{0}^{1}dy\int_{0}^{2y}f(x,y)\,dx
+                        +\int_{1}^{2}dy\int_{0}^{2-y}f(x,y)\,dx.
+                        \]
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>第一块：</strong> \(0\le y\le 1\)，\(0\le x\le 2y\)，即直线 \(y=x/2\) 上方、直线 \(y=1\) 下方的区域。此时 \(x\) 最大可到 \(2\)。</li>
+                        <li><strong>第二块：</strong> \(1\le y\le 2\)，\(0\le x\le 2-y\)，即直线 \(y=2-x\) 下方、直线 \(y=1\) 上方的区域。此时 \(x\) 最大只到 \(1\)。</li>
+                        <li><strong>先画图再换序：</strong>
+                        <div class="region-fig">
+                            <svg viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="补充例题两块区域，换序后需在 x=1 分段">
+                                <defs>
+                                    <marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                        <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                    </marker>
+                                </defs>
+                                <!-- origin (50,250), scale 90 per unit -->
+                                <line x1="50" y1="250" x2="310" y2="250" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowB)"/>
+                                <line x1="50" y1="250" x2="50" y2="30" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowB)"/>
+                                <text x="318" y="254" font-size="14" fill="#2c3e50">x</text>
+                                <text x="38" y="28" font-size="14" fill="#2c3e50">y</text>
+                                <text x="38" y="266" font-size="12" fill="#555">O</text>
+                                <line x1="140" y1="250" x2="140" y2="256" stroke="#2c3e50"/>
+                                <text x="136" y="272" font-size="12" fill="#555">1</text>
+                                <line x1="230" y1="250" x2="230" y2="256" stroke="#2c3e50"/>
+                                <text x="226" y="272" font-size="12" fill="#555">2</text>
+                                <line x1="44" y1="160" x2="50" y2="160" stroke="#2c3e50"/>
+                                <text x="28" y="164" font-size="12" fill="#555">1</text>
+                                <line x1="44" y1="70" x2="50" y2="70" stroke="#2c3e50"/>
+                                <text x="28" y="74" font-size="12" fill="#555">2</text>
+                                <!-- D1: (0,0)-(0,1)-(2,1) -->
+                                <polygon points="50,250 50,160 230,160" fill="rgba(46,204,113,0.30)" stroke="#1e8449" stroke-width="1.8"/>
+                                <text x="95" y="195" font-size="13" fill="#145a32" font-weight="700">D₁</text>
+                                <!-- D2: (0,1)-(0,2)-(1,1) -->
+                                <polygon points="50,160 50,70 140,160" fill="rgba(241,196,15,0.35)" stroke="#b7950b" stroke-width="1.8"/>
+                                <text x="62" y="120" font-size="13" fill="#7d6608" font-weight="700">D₂</text>
+                                <!-- y=x/2 from (0,0) to (2,1) -->
+                                <line x1="50" y1="250" x2="230" y2="160" stroke="#27ae60" stroke-width="1.5"/>
+                                <text x="150" y="220" font-size="12" fill="#1e8449">y=x/2</text>
+                                <!-- y=2-x from (0,2) to (2,0) but region only to (1,1) -->
+                                <line x1="50" y1="70" x2="140" y2="160" stroke="#f39c12" stroke-width="1.5"/>
+                                <text x="70" y="95" font-size="12" fill="#b9770e">y=2−x</text>
+                                <!-- y=1 -->
+                                <line x1="50" y1="160" x2="230" y2="160" stroke="#8e44ad" stroke-width="1.2" stroke-dasharray="3 2"/>
+                                <text x="236" y="156" font-size="12" fill="#8e44ad">y=1</text>
+                                <!-- x=1 dashed divider -->
+                                <line x1="140" y1="250" x2="140" y2="70" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="5 3"/>
+                                <text x="146" y="55" font-size="12" fill="#c0392b">x=1（分段）</text>
+                                <!-- sample vertical chords -->
+                                <line x1="95" y1="228" x2="95" y2="115" stroke="#2980b9" stroke-width="2"/>
+                                <text x="98" y="155" font-size="10" fill="#2980b9">0≤x≤1</text>
+                                <line x1="185" y1="183" x2="185" y2="160" stroke="#16a085" stroke-width="2"/>
+                                <text x="188" y="178" font-size="10" fill="#16a085">1≤x≤2</text>
+                                <!-- vertices -->
+                                <circle cx="50" cy="250" r="3" fill="#c0392b"/>
+                                <text x="56" y="246" font-size="11" fill="#c0392b">(0,0)</text>
+                                <circle cx="50" cy="160" r="3" fill="#c0392b"/>
+                                <text x="56" y="156" font-size="11" fill="#c0392b">(0,1)</text>
+                                <circle cx="50" cy="70" r="3" fill="#c0392b"/>
+                                <text x="56" y="66" font-size="11" fill="#c0392b">(0,2)</text>
+                                <circle cx="230" cy="160" r="3" fill="#c0392b"/>
+                                <text x="200" y="148" font-size="11" fill="#c0392b">(2,1)</text>
+                                <circle cx="140" cy="160" r="3" fill="#c0392b"/>
+                            </svg>
+                            <div class="fig-cap">
+                                图2：绿色 \(D_1\)（\(0\le y\le 1,\ 0\le x\le 2y\)），黄色 \(D_2\)（\(1\le y\le 2,\ 0\le x\le 2-y\)）。虚线 \(x=1\) 两侧的竖直截线上下端点不同，因此换序后必须分段。
+                            </div>
+                        </div>
+                        </li>
+                        <li><strong>交界要当心：</strong> 两块在 \(y=1\) 相接。按 \(x\) 投影时，\(x=1\) 两侧的上下边界不一样，必须分段，不能合成一个积分。</li>
+                        <li><strong>当 \(0\le x\le 1\)：</strong> 下边界来自第一块 \(y=x/2\)，上边界来自第二块 \(y=2-x\)，所以 \(y\) 从 \(x/2\) 到 \(2-x\)。</li>
+                        <li><strong>当 \(1\le x\le 2\)：</strong> 只有第一块，\(y\) 从 \(x/2\) 到 \(1\)（第二块到不了 \(x&gt;1\)）。</li>
+                        <li><strong>因此换序后为：</strong>
+                        \[
+                        \int_{0}^{1}dx\int_{x/2}^{2-x}f(x,y)\,dy
+                        +\int_{1}^{2}dx\int_{x/2}^{1}f(x,y)\,dy.
+                        \]
+                        </li>
+                    </ol>
+                    <div class="region-note">
+                        <strong>对比记忆：</strong> 是否分段，不看原积分有几块，而看换序后固定外层变量时，内层上下限能否用同一组表达式写出来。本补充例题在 \(x=1\) 处上下边界发生变化，所以必须分段。
+                    </div>
+                    <p style="font-size:0.88em;color:#666;margin-top:10px;">作业题 2 也是「\(y=x/2\) + 另一条斜线」的两块结构，但第二块上界是 \(y=3-x\)，交点在 \((2,1)\)。见下方图3：换序后上下边界可统一写成 \(x/2\le y\le 3-x\)，因此不必分段。</p>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="练习题2两块区域，换序后不必分段">
+                            <defs>
+                                <marker id="arrowC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                </marker>
+                            </defs>
+                            <!-- origin (50,300), scale 70: x to 3 -> 260, y to 3 -> 90 -->
+                            <line x1="50" y1="300" x2="310" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowC)"/>
+                            <line x1="50" y1="300" x2="50" y2="40" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowC)"/>
+                            <text x="318" y="304" font-size="14" fill="#2c3e50">x</text>
+                            <text x="38" y="38" font-size="14" fill="#2c3e50">y</text>
+                            <text x="38" y="316" font-size="12" fill="#555">O</text>
+                            <line x1="120" y1="300" x2="120" y2="306" stroke="#2c3e50"/>
+                            <text x="116" y="322" font-size="12" fill="#555">1</text>
+                            <line x1="190" y1="300" x2="190" y2="306" stroke="#2c3e50"/>
+                            <text x="186" y="322" font-size="12" fill="#555">2</text>
+                            <line x1="260" y1="300" x2="260" y2="306" stroke="#2c3e50"/>
+                            <text x="256" y="322" font-size="12" fill="#555">3</text>
+                            <line x1="44" y1="230" x2="50" y2="230" stroke="#2c3e50"/>
+                            <text x="28" y="234" font-size="12" fill="#555">1</text>
+                            <line x1="44" y1="160" x2="50" y2="160" stroke="#2c3e50"/>
+                            <text x="28" y="164" font-size="12" fill="#555">2</text>
+                            <line x1="44" y1="90" x2="50" y2="90" stroke="#2c3e50"/>
+                            <text x="28" y="94" font-size="12" fill="#555">3</text>
+                            <!-- D1: (0,0)-(0,1)-(2,1) -->
+                            <polygon points="50,300 50,230 190,230" fill="rgba(52,152,219,0.28)" stroke="#2471a3" stroke-width="1.8"/>
+                            <text x="95" y="262" font-size="13" fill="#1a5276" font-weight="700">D₁</text>
+                            <!-- D2: (0,1)-(0,3)-(2,1) -->
+                            <polygon points="50,230 50,90 190,230" fill="rgba(155,89,182,0.28)" stroke="#8e44ad" stroke-width="1.8"/>
+                            <text x="70" y="170" font-size="13" fill="#6c3483" font-weight="700">D₂</text>
+                            <!-- y=x/2 -->
+                            <line x1="50" y1="300" x2="190" y2="230" stroke="#2980b9" stroke-width="1.5"/>
+                            <text x="120" y="280" font-size="12" fill="#1a5276">y=x/2</text>
+                            <!-- y=3-x from (0,3) to (3,0), region to (2,1) -->
+                            <line x1="50" y1="90" x2="190" y2="230" stroke="#8e44ad" stroke-width="1.5"/>
+                            <text x="100" y="130" font-size="12" fill="#6c3483">y=3−x</text>
+                            <!-- y=1 -->
+                            <line x1="50" y1="230" x2="190" y2="230" stroke="#e67e22" stroke-width="1.2" stroke-dasharray="3 2"/>
+                            <text x="196" y="226" font-size="12" fill="#d35400">y=1</text>
+                            <!-- sample vertical line at x=1: y from 0.5 to 2 -->
+                            <line x1="120" y1="265" x2="120" y2="160" stroke="#c0392b" stroke-width="2.2"/>
+                            <text x="124" y="200" font-size="11" fill="#c0392b">固定 x：y 从 x/2 到 3−x</text>
+                            <!-- vertices -->
+                            <circle cx="50" cy="300" r="3" fill="#c0392b"/>
+                            <text x="56" y="296" font-size="11" fill="#c0392b">(0,0)</text>
+                            <circle cx="50" cy="230" r="3" fill="#c0392b"/>
+                            <text x="56" y="226" font-size="11" fill="#c0392b">(0,1)</text>
+                            <circle cx="50" cy="90" r="3" fill="#c0392b"/>
+                            <text x="56" y="86" font-size="11" fill="#c0392b">(0,3)</text>
+                            <circle cx="190" cy="230" r="3" fill="#c0392b"/>
+                            <text x="196" y="246" font-size="11" fill="#c0392b">(2,1)</text>
+                        </svg>
+                        <div class="fig-cap">
+                            图3：今天练习题2。蓝色 \(D_1\)（\(0\le y\le 1,\ 0\le x\le 2y\)），紫色 \(D_2\)（\(1\le y\le 3,\ 0\le x\le 3-y\)）。在 \(y=1\) 处衔接后，对每个 \(0\le x\le 2\)，竖直截线都是从 \(y=x/2\) 到 \(y=3-x\)，因此换序后只需一个累次积分：
+                            \[
+                            \int_{0}^{2}dx\int_{x/2}^{3-x}f(x,y)\,dy.
+                            \]
+                        </div>
+                    </div>
+                    <div class="region-note">
+                        <strong>对比图2：</strong> 练习题2换序后上下边界可以统一描述，所以<strong>不需要分段</strong>；补充例题在 \(x=1\) 处上下边界变化，所以<strong>必须分段</strong>。
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return key + '.html'; }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch('days.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch('status.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                panel.innerHTML =
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
