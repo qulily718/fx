@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261208">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-08</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261208">2026-12-08 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-08" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-08 练习题（共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先画区域图，再选积分次序或坐标系。先看懂下方讲解，再独立完成。</p>
+
+                <div class="today-question-item">
+                    <strong>题1：</strong> 计算
+                    \[
+                    \iint_D (x^{2}+y^{2})\,dx\,dy,
+                    \]
+                    其中 \(D\) 是由直线 \(y=x\)、\(y=x+2\)、\(y=2\)、\(y=6\) 所围成的有界闭区域。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2：</strong> 用极坐标计算
+                    \[
+                    \iint_D \sqrt{x^{2}+y^{2}}\,dx\,dy,
+                    \]
+                    其中 \(D\) 是单位圆盘在第一象限的部分：\(x^{2}+y^{2}\le 1\)，\(x\ge 0\)，\(y\ge 0\)。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：斜线围成的区域——先选好积分次序</strong>
+                    <span class="method-title">方法：画图 → 比较「固定 \(x\)」与「固定 \(y\)」谁更省事</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住：</strong>
+                    两条平行斜线 \(y=x\)、\(y=x+a\) 被两条水平线截出的区域，通常<strong>固定 \(y\)，对 \(x\) 积分</strong>最干净：左右边界分别是 \(x=y-a\) 与 \(x=y\)，整段 \(y\) 上下限不变，不必分区。<br>
+                    若硬要固定 \(x\) 再对 \(y\) 积分，左右两端的竖直截线上下限会变，往往要拆成 2～3 块。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 计算 \(\displaystyle\iint_D (x+y)\,dx\,dy\)，其中 \(D\) 由 \(y=x\)、\(y=x+1\)、\(y=1\)、\(y=3\) 围成。
+                    </div>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="斜线区域：y=x 与 y=x+1，夹在 y=1 与 y=3 之间">
+                            <defs>
+                                <marker id="arrowD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                </marker>
+                            </defs>
+                            <!-- origin (120,250), scale 50 -->
+                            <line x1="40" y1="250" x2="310" y2="250" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowD)"/>
+                            <line x1="120" y1="280" x2="120" y2="40" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowD)"/>
+                            <text x="318" y="254" font-size="14" fill="#2c3e50">x</text>
+                            <text x="108" y="36" font-size="14" fill="#2c3e50">y</text>
+                            <text x="102" y="266" font-size="12" fill="#555">O</text>
+                            <!-- y ticks: 1->200, 2->150, 3->100 -->
+                            <line x1="114" y1="200" x2="120" y2="200" stroke="#2c3e50"/>
+                            <text x="98" y="204" font-size="12" fill="#555">1</text>
+                            <line x1="114" y1="100" x2="120" y2="100" stroke="#2c3e50"/>
+                            <text x="98" y="104" font-size="12" fill="#555">3</text>
+                            <!-- region: (0,1)-(0,3)-(2,3)-(0,1) wait vertices:
+                                 y=1: x from 0 to 1 → (0,1),(1,1)
+                                 y=3: x from 2 to 3 → (2,3),(3,3)
+                                 Actually: at y=1, x=y-1=0 to x=y=1
+                                 at y=3, x=2 to x=3
+                                 polygon: (0,1)-(1,1)-(3,3)-(2,3)
+                            -->
+                            <polygon points="120,200 170,200 270,100 220,100" fill="rgba(52,152,219,0.30)" stroke="#2471a3" stroke-width="2"/>
+                            <text x="180" y="155" font-size="16" fill="#1a5276" font-weight="700">D</text>
+                            <!-- y=x -->
+                            <line x1="120" y1="250" x2="270" y2="100" stroke="#e67e22" stroke-width="1.5"/>
+                            <text x="240" y="140" font-size="12" fill="#d35400">y=x</text>
+                            <!-- y=x+1 : through (0,1) and (2,3) -->
+                            <line x1="70" y1="250" x2="220" y2="100" stroke="#27ae60" stroke-width="1.5"/>
+                            <text x="130" y="120" font-size="12" fill="#1e8449">y=x+1</text>
+                            <!-- y=1, y=3 -->
+                            <line x1="70" y1="200" x2="200" y2="200" stroke="#8e44ad" stroke-width="1.2" stroke-dasharray="3 2"/>
+                            <line x1="180" y1="100" x2="290" y2="100" stroke="#8e44ad" stroke-width="1.2" stroke-dasharray="3 2"/>
+                            <text x="200" y="194" font-size="12" fill="#8e44ad">y=1</text>
+                            <text x="292" y="104" font-size="12" fill="#8e44ad">y=3</text>
+                            <!-- horizontal sample at y=2: x from 1 to 2 -->
+                            <line x1="170" y1="150" x2="220" y2="150" stroke="#c0392b" stroke-width="2.5"/>
+                            <text x="175" y="142" font-size="11" fill="#c0392b">固定 y：x 从 y−1 到 y</text>
+                            <circle cx="120" cy="200" r="3" fill="#c0392b"/>
+                            <text x="56" y="198" font-size="11" fill="#c0392b">(0,1)</text>
+                            <circle cx="170" cy="200" r="3" fill="#c0392b"/>
+                            <text x="174" y="216" font-size="11" fill="#c0392b">(1,1)</text>
+                            <circle cx="220" cy="100" r="3" fill="#c0392b"/>
+                            <text x="150" y="92" font-size="11" fill="#c0392b">(2,3)</text>
+                            <circle cx="270" cy="100" r="3" fill="#c0392b"/>
+                            <text x="274" y="92" font-size="11" fill="#c0392b">(3,3)</text>
+                        </svg>
+                        <div class="fig-cap">
+                            图1：例题区域。水平截线始终从左斜线 \(x=y-1\) 到右斜线 \(x=y\)，所以整段 \(1\le y\le 3\) 只需一个累次积分。
+                        </div>
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>定限：</strong> \(y\) 从 \(1\) 到 \(3\)；固定 \(y\) 时，\(x\) 从 \(y-1\) 到 \(y\)。
+                        \[
+                        \iint_D(x+y)\,dx\,dy
+                        =\int_{1}^{3}dy\int_{y-1}^{y}(x+y)\,dx.
+                        \]
+                        </li>
+                        <li><strong>内层：</strong>
+                        \[
+                        \int_{y-1}^{y}(x+y)\,dx
+                        =\Big[\dfrac{x^{2}}{2}+yx\Big]_{y-1}^{y}
+                        =\Big(\dfrac{y^{2}}{2}+y^{2}\Big)-\Big(\dfrac{(y-1)^{2}}{2}+y(y-1)\Big)
+                        =2y-\dfrac12.
+                        \]
+                        </li>
+                        <li><strong>外层：</strong>
+                        \[
+                        \int_{1}^{3}\Big(2y-\dfrac12\Big)\,dy
+                        =\Big[y^{2}-\dfrac{y}{2}\Big]_{1}^{3}
+                        =\Big(9-\dfrac32\Big)-\Big(1-\dfrac12\Big)
+                        =7.
+                        \]
+                        </li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:16px;">
+                        <strong>补充例题（同型，系数不同）：</strong> 计算
+                        \[
+                        \iint_D (x^{2}+y^{2})\,dx\,dy,
+                        \]
+                        其中 \(D\) 由 \(y=x\)、\(y=x+1\)、\(y=1\)、\(y=4\) 围成。
+                    </div>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 340 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="补充例题斜线区域：y=x 与 y=x+1，夹在 y=1 与 y=4 之间">
+                            <defs>
+                                <marker id="arrowF" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                </marker>
+                            </defs>
+                            <!-- origin (100,270), scale 40: y=1→230, y=4→110; x=0→100, x=4→260 -->
+                            <line x1="40" y1="270" x2="310" y2="270" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowF)"/>
+                            <line x1="100" y1="290" x2="100" y2="40" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowF)"/>
+                            <text x="318" y="274" font-size="14" fill="#2c3e50">x</text>
+                            <text x="88" y="36" font-size="14" fill="#2c3e50">y</text>
+                            <text x="82" y="286" font-size="12" fill="#555">O</text>
+                            <line x1="94" y1="230" x2="100" y2="230" stroke="#2c3e50"/>
+                            <text x="78" y="234" font-size="12" fill="#555">1</text>
+                            <line x1="94" y1="110" x2="100" y2="110" stroke="#2c3e50"/>
+                            <text x="78" y="114" font-size="12" fill="#555">4</text>
+                            <!-- region: (0,1)-(1,1)-(4,4)-(3,4) -->
+                            <polygon points="100,230 140,230 260,110 220,110" fill="rgba(52,152,219,0.30)" stroke="#2471a3" stroke-width="2"/>
+                            <text x="160" y="175" font-size="16" fill="#1a5276" font-weight="700">D</text>
+                            <!-- y=x -->
+                            <line x1="100" y1="270" x2="260" y2="110" stroke="#e67e22" stroke-width="1.5"/>
+                            <text x="230" y="150" font-size="12" fill="#d35400">y=x</text>
+                            <!-- y=x+1 -->
+                            <line x1="60" y1="270" x2="220" y2="110" stroke="#27ae60" stroke-width="1.5"/>
+                            <text x="120" y="140" font-size="12" fill="#1e8449">y=x+1</text>
+                            <line x1="60" y1="230" x2="170" y2="230" stroke="#8e44ad" stroke-width="1.2" stroke-dasharray="3 2"/>
+                            <line x1="180" y1="110" x2="290" y2="110" stroke="#8e44ad" stroke-width="1.2" stroke-dasharray="3 2"/>
+                            <text x="172" y="224" font-size="12" fill="#8e44ad">y=1</text>
+                            <text x="292" y="114" font-size="12" fill="#8e44ad">y=4</text>
+                            <line x1="140" y1="190" x2="180" y2="190" stroke="#c0392b" stroke-width="2.5"/>
+                            <text x="145" y="182" font-size="11" fill="#c0392b">固定 y：x 从 y−1 到 y</text>
+                            <circle cx="100" cy="230" r="3" fill="#c0392b"/>
+                            <text x="46" y="228" font-size="11" fill="#c0392b">(0,1)</text>
+                            <circle cx="140" cy="230" r="3" fill="#c0392b"/>
+                            <text x="144" y="246" font-size="11" fill="#c0392b">(1,1)</text>
+                            <circle cx="220" cy="110" r="3" fill="#c0392b"/>
+                            <text x="150" y="102" font-size="11" fill="#c0392b">(3,4)</text>
+                            <circle cx="260" cy="110" r="3" fill="#c0392b"/>
+                            <text x="264" y="102" font-size="11" fill="#c0392b">(4,4)</text>
+                        </svg>
+                        <div class="fig-cap">
+                            图1b：补充例题区域。水平截线仍从 \(x=y-1\) 到 \(x=y\)，只是 \(y\) 走到 \(4\)，被积函数换成 \(x^{2}+y^{2}\)。
+                        </div>
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>定限：</strong> \(y\) 从 \(1\) 到 \(4\)；固定 \(y\) 时，\(x\) 从 \(y-1\) 到 \(y\)。
+                        \[
+                        \iint_D(x^{2}+y^{2})\,dx\,dy
+                        =\int_{1}^{4}dy\int_{y-1}^{y}(x^{2}+y^{2})\,dx.
+                        \]
+                        </li>
+                        <li><strong>内层：</strong>
+                        \[
+                        \begin{aligned}
+                        \int_{y-1}^{y}(x^{2}+y^{2})\,dx
+                        &=\Big[\dfrac{x^{3}}{3}+y^{2}x\Big]_{y-1}^{y}\\
+                        &=\Big(\dfrac{y^{3}}{3}+y^{3}\Big)-\Big(\dfrac{(y-1)^{3}}{3}+y^{2}(y-1)\Big)\\
+                        &=\dfrac{4y^{3}}{3}-\dfrac{(y-1)^{3}}{3}-y^{3}+y^{2}\\
+                        &=2y^{2}-y+\dfrac13.
+                        \end{aligned}
+                        \]
+                        </li>
+                        <li><strong>外层：</strong>
+                        \[
+                        \begin{aligned}
+                        \int_{1}^{4}\Big(2y^{2}-y+\dfrac13\Big)\,dy
+                        &=\Big[\dfrac{2}{3}y^{3}-\dfrac{1}{2}y^{2}+\dfrac{1}{3}y\Big]_{1}^{4}\\
+                        &=\Big(\dfrac{128}{3}-8+\dfrac{4}{3}\Big)-\Big(\dfrac{2}{3}-\dfrac{1}{2}+\dfrac{1}{3}\Big)\\
+                        &=36-\dfrac12=\dfrac{71}{2}.
+                        \end{aligned}
+                        \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 只是把斜线间距改成 \(2\)、水平线改成 \(y=2\) 与 \(y=6\)。套路不变：固定 \(y\)，\(x\) 从 \(y-2\) 到 \(y\)，再算 \(x^{2}+y^{2}\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：极坐标计算二重积分</strong>
+                    <span class="method-title">方法：\(x=r\cos\theta,\; y=r\sin\theta,\; dxdy=r\,dr\,d\theta\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 记住：</strong>
+                    遇到 \(x^{2}+y^{2}\)、\(\sqrt{x^{2}+y^{2}}\)、圆盘 / 扇形区域，优先极坐标。<br>
+                    \[
+                    x^{2}+y^{2}=r^{2},\qquad
+                    dx\,dy=r\,dr\,d\theta.
+                    \]
+                    第一象限扇形通常取 \(\theta\in[0,\pi/2]\)，\(r\) 从 \(0\) 到半径。
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 用极坐标计算 \(\displaystyle\iint_D (x^{2}+y^{2})\,dx\,dy\)，其中 \(D:\; x^{2}+y^{2}\le 1\)（整个单位圆盘）。
+                    </div>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单位圆盘极坐标">
+                            <defs>
+                                <marker id="arrowE" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                </marker>
+                            </defs>
+                            <line x1="30" y1="150" x2="280" y2="150" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowE)"/>
+                            <line x1="150" y1="270" x2="150" y2="30" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowE)"/>
+                            <text x="286" y="154" font-size="14" fill="#2c3e50">x</text>
+                            <text x="138" y="28" font-size="14" fill="#2c3e50">y</text>
+                            <circle cx="150" cy="150" r="90" fill="rgba(46,204,113,0.25)" stroke="#1e8449" stroke-width="2"/>
+                            <text x="165" y="120" font-size="14" fill="#145a32" font-weight="700">D</text>
+                            <!-- ray -->
+                            <line x1="150" y1="150" x2="228" y2="95" stroke="#e74c3c" stroke-width="1.5"/>
+                            <text x="210" y="100" font-size="12" fill="#c0392b">r</text>
+                            <path d="M180,150 A30,30 0 0,0 171,129" fill="none" stroke="#8e44ad" stroke-width="1.5"/>
+                            <text x="188" y="140" font-size="12" fill="#8e44ad">θ</text>
+                            <text x="40" y="280" font-size="12" fill="#555">x²+y²≤1，θ: 0→2π，r: 0→1</text>
+                        </svg>
+                        <div class="fig-cap">
+                            图2：单位圆盘。极坐标下 \(x^{2}+y^{2}=r^{2}\)，面积元多一个 \(r\)。
+                        </div>
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>换元：</strong>
+                        \[
+                        \iint_D(x^{2}+y^{2})\,dx\,dy
+                        =\int_{0}^{2\pi}d\theta\int_{0}^{1} r^{2}\cdot r\,dr
+                        =\int_{0}^{2\pi}d\theta\int_{0}^{1} r^{3}\,dr.
+                        \]
+                        </li>
+                        <li><strong>计算：</strong>
+                        \[
+                        \int_{0}^{1}r^{3}\,dr=\dfrac14,\qquad
+                        \int_{0}^{2\pi}\dfrac14\,d\theta=\dfrac{\pi}{2}.
+                        \]
+                        </li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:16px;">
+                        <strong>补充例题（同型，系数不同）：</strong> 用极坐标计算
+                        \[
+                        \iint_D \sqrt{x^{2}+y^{2}}\,dx\,dy,
+                        \]
+                        其中 \(D:\; x^{2}+y^{2}\le 4\)，\(x\ge 0\)，\(y\ge 0\)（半径为 \(2\) 的四分之一圆盘）。
+                    </div>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="半径为2的第一象限四分之一圆盘">
+                            <defs>
+                                <marker id="arrowG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+                                </marker>
+                            </defs>
+                            <line x1="40" y1="240" x2="280" y2="240" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowG)"/>
+                            <line x1="60" y1="260" x2="60" y2="40" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrowG)"/>
+                            <text x="286" y="244" font-size="14" fill="#2c3e50">x</text>
+                            <text x="48" y="38" font-size="14" fill="#2c3e50">y</text>
+                            <text x="42" y="256" font-size="12" fill="#555">O</text>
+                            <!-- quarter disk radius 90 px for r=2 -->
+                            <path d="M60,240 L150,240 A90,90 0 0,0 60,150 Z" fill="rgba(46,204,113,0.28)" stroke="#1e8449" stroke-width="2"/>
+                            <text x="95" y="200" font-size="14" fill="#145a32" font-weight="700">D</text>
+                            <line x1="60" y1="240" x2="124" y2="176" stroke="#e74c3c" stroke-width="1.5"/>
+                            <text x="118" y="188" font-size="12" fill="#c0392b">r</text>
+                            <path d="M90,240 A30,30 0 0,0 81,213" fill="none" stroke="#8e44ad" stroke-width="1.5"/>
+                            <text x="98" y="228" font-size="12" fill="#8e44ad">θ</text>
+                            <line x1="150" y1="240" x2="150" y2="246" stroke="#2c3e50"/>
+                            <text x="142" y="262" font-size="12" fill="#555">2</text>
+                            <line x1="54" y1="150" x2="60" y2="150" stroke="#2c3e50"/>
+                            <text x="38" y="154" font-size="12" fill="#555">2</text>
+                            <text x="40" y="285" font-size="12" fill="#555">x²+y²≤4，第一象限：θ: 0→π/2，r: 0→2</text>
+                        </svg>
+                        <div class="fig-cap">
+                            图2b：半径为 \(2\) 的四分之一圆盘。与作业同型，只是半径从 \(1\) 换成 \(2\)。
+                        </div>
+                    </div>
+                    <p><strong>💡 步骤：</strong></p>
+                    <ol>
+                        <li><strong>换元：</strong> \(\sqrt{x^{2}+y^{2}}=r\)，面积元 \(dxdy=r\,dr\,d\theta\)。第一象限取 \(\theta\in[0,\pi/2]\)，半径到 \(2\) 故 \(r\in[0,2]\)。
+                        \[
+                        \iint_D\sqrt{x^{2}+y^{2}}\,dx\,dy
+                        =\int_{0}^{\pi/2}d\theta\int_{0}^{2} r\cdot r\,dr
+                        =\int_{0}^{\pi/2}d\theta\int_{0}^{2} r^{2}\,dr.
+                        \]
+                        </li>
+                        <li><strong>先算内层：</strong>
+                        \[
+                        \int_{0}^{2}r^{2}\,dr=\Big[\dfrac{r^{3}}{3}\Big]_{0}^{2}=\dfrac{8}{3}.
+                        \]
+                        </li>
+                        <li><strong>再算外层：</strong>
+                        \[
+                        \int_{0}^{\pi/2}\dfrac{8}{3}\,d\theta
+                        =\dfrac{8}{3}\cdot\dfrac{\pi}{2}
+                        =\dfrac{4\pi}{3}.
+                        \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 同型，只是半径改成 \(1\)。\(\theta\) 仍是 \(0\) 到 \(\pi/2\)，内层变成 \(\int_{0}^{1}r^{2}\,dr\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return key + '.html'; }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch('days.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch('status.json', { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                panel.innerHTML =
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
