@@ -336,7 +336,7 @@
 
             <div class="today-practice-box">
                 <h2>🔥 2026-12-09 练习题（共 2 题）</h2>
-                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先把区域说清楚，再写上下限。先看懂下方讲解，再独立完成。</p>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先看下方知识点，再看例题。区域和图画完，再写上下限。</p>
 
                 <div class="today-question-item">
                     <strong>题1：</strong> 改变积分次序。把
@@ -362,13 +362,13 @@
                     <span class="method-title">方法：先用不等式写出区域 → 再按新次序从里到外定限</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 记住：</strong>
-                    「先 \(x\)、再 \(y\)、最后 \(z\)」写成
-                    \[
-                    \int dz\int dy\int f\,dx.
-                    \]
-                    最外层是 \(z\) 的总范围，中间是固定 \(z\) 后 \(y\) 的范围，最里层是固定 \(z,y\) 后 \(x\) 的范围。<br>
-                    若某条边界在中途换表达式，就要把外层变量分段，不能硬合成一段。
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>「先 \(x\)、再 \(y\)、最后 \(z\)」写成 \(\displaystyle\int\mathrm{d}z\int\mathrm{d}y\int f\,\mathrm{d}x\)。最外层是 \(z\) 的总范围，中间是固定 \(z\) 后 \(y\) 的范围，最里面是固定 \(z,y\) 后 \(x\) 的范围。</li>
+                        <li>先把原来的上下限翻译成不等式。底面投影是 \(0\le y\le x\le 1\) 时，\(x\) 的下限是 \(y\)，不是 \(0\)。</li>
+                        <li>固定 \(z,y\) 后，\(x\) 的上限取两个候选值中较小的一个：投影的右边界 \(1\)，以及由顶面解出的 \(x\)。令这两个候选值相等，求出候选分界点；再检查它是否落在当前 \(y\) 的允许范围内，并判断在哪些 \(z\) 范围内需要分段。</li>
+                        <li>顶面在整个底面投影区域内都不低于底面 \(z=0\)，只说明 \(z\) 的下限仍是 \(0\)。它不表示 \(x\) 的两个上限永远不用比较。</li>
+                    </ol>
                 </div>
                 <div class="combined-block">
                     <h4>✍️ 例题拆解</h4>
@@ -487,19 +487,22 @@
                     <span class="method-title">方法：先线性换元化成单位球 → 再球坐标</span>
                 </div>
                 <div class="knowledge-review">
-                    <strong>📖 记住：</strong>
-                    球坐标（单位球）：
-                    \[
-                    \begin{aligned}
-                    x&=\rho\sin\varphi\cos\theta,\\
-                    y&=\rho\sin\varphi\sin\theta,\\
-                    z&=\rho\cos\varphi,
-                    \end{aligned}
-                    \qquad
-                    dx\,dy\,dz=\rho^{2}\sin\varphi\,d\rho\,d\varphi\,d\theta.
-                    \]
-                    \(\theta\in[0,2\pi]\)，\(\varphi\in[0,\pi]\)，\(\rho\) 从 \(0\) 到半径。<br>
-                    若方程是 \(x^{2}/a^{2}+y^{2}/b^{2}+z^{2}/c^{2}\le 1\)，先令 \(x=au,\;y=bv,\;z=cw\)，雅可比是 \(|abc|\)，区域变成 \(u^{2}+v^{2}+w^{2}\le 1\)。
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>椭球先化成标准形 \(\dfrac{x^{2}}{a^{2}}+\dfrac{y^{2}}{b^{2}}+\dfrac{z^{2}}{c^{2}}\le 1\)。令 \(x=au\)，\(y=bv\)，\(z=cw\)，雅可比是 \(|abc|\)，区域变成单位球 \(u^{2}+v^{2}+w^{2}\le 1\)。\(a,b,c\) 从这一步读出来，不能沿用另一道题的数。</li>
+                        <li>根号里的二次型要一起换。换完一般是常数乘 \(\rho\)，这个常数由 \(a,b,c\) 决定，不要默认它等于 \(\rho\)。</li>
+                        <li>单位球再用球坐标
+                        \[
+                        \begin{aligned}
+                        u&=\rho\sin\varphi\cos\theta,\\
+                        v&=\rho\sin\varphi\sin\theta,\\
+                        w&=\rho\cos\varphi,
+                        \end{aligned}
+                        \qquad
+                        \mathrm{d}u\,\mathrm{d}v\,\mathrm{d}w=\rho^{2}\sin\varphi\,\mathrm{d}\rho\,\mathrm{d}\varphi\,\mathrm{d}\theta.
+                        \]
+                        \(\theta\in[0,2\pi]\)，\(\varphi\in[0,\pi]\)，\(\rho\) 从 \(0\) 到 \(1\)。角度部分是 \(4\pi\)，径向再单独积分。</li>
+                    </ol>
                 </div>
                 <div class="combined-block">
                     <h4>✍️ 例题拆解</h4>
