@@ -190,11 +190,13 @@
         <div class="loading" id="boot">正在打开今日复习…</div>
     </div>
 
+    <script src="courses.js"></script>
     <script>
         (function () {
             var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
             var available = {};
             var statusMap = {};
+            var course = window.fxCourseFromLocation();
             var view = new Date();
             view.setDate(1);
             view.setHours(0, 0, 0, 0);
@@ -207,7 +209,7 @@
 
             function todayStr() { return ymd(new Date()); }
 
-            function fileOf(key) { return key + ".html"; }
+            function fileOf(key) { return window.fxCourseFile(course, key); }
 
             function formatLabel(key) {
                 return key.slice(0, 4) + "-" + key.slice(4, 6) + "-" + key.slice(6);
@@ -219,7 +221,8 @@
             }
 
             function loadDaysManifest() {
-                return fetch("days.json", { cache: "no-store" })
+                available = {};
+                return fetch(window.fxCourseDaysUrl(course), { cache: "no-store" })
                     .then(function (res) { return res.ok ? res.json() : null; })
                     .then(function (list) {
                         if (!Array.isArray(list)) return false;
@@ -230,7 +233,7 @@
             }
 
             function loadStatus() {
-                return fetch("status.json", { cache: "no-store" })
+                return fetch(window.fxCourseStatusUrl(course), { cache: "no-store" })
                     .then(function (res) { return res.ok ? res.json() : {}; })
                     .then(function (obj) {
                         statusMap = {};
@@ -265,19 +268,30 @@
                     .catch(function () { return "fail"; });
             }
 
-            function probeMonth(year, monthIndex) {
-                var last = new Date(year, monthIndex + 1, 0).getDate();
-                return Promise.all([loadDaysManifest(), loadStatus()]).then(function () {
-                    var tasks = [];
-                    for (var d = 1; d <= last; d++) {
-                        var key = year + pad(monthIndex + 1) + pad(d);
-                        if (!available[key]) tasks.push(checkExists(key));
-                    }
-                    return Promise.all(tasks).then(function (results) {
-                        var allFailed = results.length && results.every(function (r) { return r === "fail"; });
-                        if (allFailed || !Object.keys(available).length) return loadFromGitHub();
-                    });
+            function probeMonth() {
+                return Promise.all([loadDaysManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return;
+                    if (course.id !== "fx") return;
+                    return loadFromGitHub();
                 });
+            }
+
+            function courseBar() {
+                return '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? " is-on" : "";
+                    return '<button type="button" class="fx-course' + on + '" data-course="' +
+                        c.id + '">' + c.name + "</button>";
+                }).join("") + "</div>";
+            }
+
+            function selectCourse(id) {
+                course = window.fxCourseById(id);
+                var now = new Date();
+                view = new Date(now.getFullYear(), now.getMonth(), 1);
+                view.setHours(0, 0, 0, 0);
+                var url = course.id === "fx" ? "index.html" : "index.html?course=" + course.id;
+                history.replaceState(null, "", url);
+                return showMonth();
             }
 
             function renderCalendar() {
@@ -317,14 +331,21 @@
                     }
                 }
 
+                var todayHas = !!available[today];
+                var sub = todayHas
+                    ? "今天是 " + formatLabel(today) + "，点今天进入这一课。"
+                    : "今天（" + formatLabel(today) + "）还没有这一课的页面，请选择有内容的日期。";
+
+                document.title = course.name + "复习";
+
                 var app = document.getElementById("app");
                 app.innerHTML =
                     '<div class="panel-head">' +
-                    "<h1>数分复习</h1>" +
-                    "<p>今天（" + formatLabel(today) +
-                    "）还没有对应页面，请选择有内容的日期。</p>" +
+                    "<h1>" + course.name + "复习</h1>" +
+                    "<p>" + sub + "</p>" +
                     "</div>" +
                     '<div class="cal">' +
+                    courseBar() +
                     '<div class="cal-nav">' +
                     '<button type="button" id="prev" aria-label="上个月">‹</button>' +
                     "<h2>" + year + "年" + (month + 1) + "月</h2>" +
@@ -338,8 +359,13 @@
                     '<span><i class="dot off"></i>无页面</span>' +
                     "</div>" +
                     "</div>" +
-                    '<p class="hint">深色描边为今天；在 status.json 里改完成状态</p>';
+                    '<p class="hint">先选课程，再看该课程的日历。深色描边为今天。</p>';
 
+                app.querySelectorAll(".fx-course").forEach(function (btn) {
+                    btn.onclick = function () {
+                        selectCourse(btn.getAttribute("data-course"));
+                    };
+                });
                 document.getElementById("prev").onclick = function () {
                     view.setMonth(view.getMonth() - 1);
                     showMonth();
@@ -367,14 +393,17 @@
             }
 
             function openTodayOrCalendar() {
-                // 从 404 进来：只显示日历，绝不跳到可能不存在的日期页
-                if (wantCalendarOnly()) {
-                    if (location.search || location.hash) {
-                        history.replaceState(null, "", "index.html");
+                // 从 404 进来，或地址里已经指定课程：只显示该课程的日历，不跳进日期页
+                if (wantCalendarOnly() || /[?&]course=(fx|ode|dm)\b/.test(location.search)) {
+                    course = window.fxCourseFromLocation();
+                    if (location.hash === "#calendar" || /(?:\?|&)calendar=1(?:&|$)/.test(location.search)) {
+                        var url = course.id === "fx" ? "index.html" : "index.html?course=" + course.id;
+                        history.replaceState(null, "", url);
                     }
                     return showMonth();
                 }
 
+                course = window.fxCourseById("fx");
                 var file = fileOf(todayStr());
 
                 // 仅当确认当天文件存在时才跳转；否则显示日历（不要落到 File not found）

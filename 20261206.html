@@ -474,11 +474,14 @@
     </div>
 
     <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
             var available = {};
             var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
             var toggle = document.getElementById('date-toggle');
             var panel = document.getElementById('date-panel');
             var wrap = toggle.parentElement;
@@ -504,14 +507,14 @@
                 return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
             }
 
-            function fileOf(key) { return key + '.html'; }
+            function fileOf(key) { return window.fxCourseFile(course, key); }
 
             function syncToggleLabel(key) {
                 if (!key) return;
                 toggle.setAttribute('data-page-date', key);
                 document.documentElement.setAttribute('data-page-date', key);
                 toggle.textContent = formatLabel(key) + ' ▾';
-                available[key] = true;
+                if (course.id === pageCourse.id) available[key] = true;
             }
 
             var pageKey = currentKey();
@@ -531,7 +534,7 @@
             }
 
             function loadDaysManifest() {
-                return fetch('days.json', { cache: 'no-store' })
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
                     .then(function (res) { return res.ok ? res.json() : null; })
                     .then(function (list) {
                         if (!Array.isArray(list)) return false;
@@ -541,7 +544,7 @@
                     .catch(function () { return false; });
             }
             function loadStatus() {
-                return fetch('status.json', { cache: 'no-store' })
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
                     .then(function (res) { return res.ok ? res.json() : {}; })
                     .then(function (obj) {
                         statusMap = {};
@@ -623,7 +626,7 @@
                     } else {
                         cls += 'disabled';
                     }
-                    if (pageKey && key === pageKey) cls += ' current';
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
                     if (enabled) {
                         cells.push(
                             '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
@@ -635,7 +638,13 @@
                     }
                 }
 
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
                 panel.innerHTML =
+                    courseButtons +
                     '<div class="cal-nav">' +
                     '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
                     '<h3>' + year + '年' + (month + 1) + '月</h3>' +
@@ -659,10 +668,22 @@
                     view.setMonth(view.getMonth() + 1);
                     showMonth();
                 };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
                 panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
                     btn.onclick = function () {
                         var key = btn.getAttribute('data-key');
-                        if (key === pageKey) {
+                        if (course.id === pageCourse.id && key === pageKey) {
                             panel.classList.remove('show');
                             return;
                         }
