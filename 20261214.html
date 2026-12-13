@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261214">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-14</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261214">2026-12-14 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-14" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-14 练习题（共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先看下方知识点，再看例题。第一型曲面积分对面积，没有法向。封闭或分段曲面要拆开各块分别算，再相加。</p>
+
+                <div class="today-question-item">
+                    <strong>题1：</strong> 求第一型曲面积分
+                    \[
+                    \iint_{\Sigma}(x^{2}+y^{2})\,dS,
+                    \]
+                    其中 \(\Sigma\) 是区域 \(\{(x,y,z)\mid \sqrt{x^{2}+y^{2}}\le z\le 1\}\) 的边界。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2：</strong> 求
+                    \[
+                    \iint_{\Sigma} z\,dS,
+                    \]
+                    其中 \(\Sigma\) 是柱面 \(x^{2}+y^{2}=1\) 介于平面 \(z=0\) 与 \(z=1\) 之间的部分。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：第一型曲面积分（图 \(z=f(x,y)\) 与分段曲面）</strong>
+                    <span class="method-title">方法：投影到 \(xy\) 平面；多块曲面分别积分再相加</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>第一型曲面积分对面积，没有法向。曲面写成 \(z=z(x,y)\)、\((x,y)\in D\) 时
+                            \[
+                            \iint_{\Sigma}f\,dS=\iint_D f\bigl(x,y,z(x,y)\bigr)\sqrt{1+z_x^{2}+z_y^{2}}\,dx\,dy.
+                            \]
+                            \(f\equiv 1\) 就是曲面面积。</li>
+                        <li>锥面 \(z=\sqrt{x^{2}+y^{2}}\)：在锥面顶点以外，\(z_x=\dfrac{x}{z}\)，\(z_y=\dfrac{y}{z}\)，故 \(1+z_x^{2}+z_y^{2}=2\)，\(\sqrt{1+z_x^{2}+z_y^{2}}=\sqrt{2}\)。锥面顶点处偏导数不存在，但顶点是单个点，不影响曲面积分的计算。平面 \(z=1\) 上因子是 \(1\)。</li>
+                        <li>区域边界若由侧壁和顶盖拼成，必须拆开两块分别算，最后相加。被积函数在曲面上先尽量化简，再进极坐标。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与题 1 同型）：</strong> 求 \(\displaystyle\iint_{\Sigma}1\,dS\)，其中 \(\Sigma\) 是区域 \(\{(x,y,z)\mid \sqrt{x^{2}+y^{2}}\le z\le 1\}\) 的边界（即求该封闭曲面的面积）。
+                    </div>
+                    <ol>
+                        <li>边界由锥面侧壁 \(\Sigma_1:z=\sqrt{x^{2}+y^{2}}\)（\(x^{2}+y^{2}\le 1\)）与顶盖 \(\Sigma_2:z=1\)（\(x^{2}+y^{2}\le 1\)）组成。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 340 260" role="img" aria-label="锥面加顶盖边界示意图">
+                                    <defs>
+                                        <marker id="arr-1214" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                            <path d="M0,0 L6,3 L0,6 z" fill="#555"/>
+                                        </marker>
+                                    </defs>
+                                    <ellipse cx="170" cy="70" rx="90" ry="22" fill="rgba(52,152,219,0.22)" stroke="#1f618d" stroke-width="2"/>
+                                    <path d="M80,70 L170,200 L260,70" fill="rgba(231,76,60,0.12)" stroke="#c0392b" stroke-width="2"/>
+                                    <ellipse cx="170" cy="200" rx="8" ry="3" fill="#c0392b"/>
+                                    <line x1="50" y1="200" x2="310" y2="200" stroke="#555" marker-end="url(#arr-1214)"/>
+                                    <line x1="170" y1="230" x2="170" y2="30" stroke="#555" marker-end="url(#arr-1214)"/>
+                                    <text x="312" y="214" font-size="13">x,y</text>
+                                    <text x="178" y="28" font-size="13">z</text>
+                                    <text x="210" y="58" font-size="13" fill="#1f618d">Σ₂: z=1</text>
+                                    <text x="230" y="140" font-size="13" fill="#c0392b">Σ₁: z=√(x²+y²)</text>
+                                    <text x="158" y="218" font-size="12">O</text>
+                                    <text x="92" y="48" font-size="12" fill="#1f618d">x²+y²≤1</text>
+                                </svg>
+                                <div class="fig-cap">区域像一个「圆锥冰淇淋」：侧壁是锥面 \(\Sigma_1\)，顶盖是圆盘 \(\Sigma_2:z=1\)。两块都投影到 \(xy\) 平面上的单位圆盘，分别算完再相加。</div>
+                            </div>
+                        </li>
+                        <li>在 \(\Sigma_1\) 上，\(\sqrt{1+z_x^{2}+z_y^{2}}=\sqrt{2}\)。用极坐标：
+                            \[
+                            \iint_{\Sigma_1}dS=\iint_D\sqrt{2}\,dx\,dy=\int_0^{2\pi}\int_0^1\sqrt{2}\,r\,dr\,d\theta=\pi\sqrt{2}.
+                            \]</li>
+                        <li>在 \(\Sigma_2\) 上，\(dS=dx\,dy\)，投影仍是单位圆盘，面积为 \(\pi\)。</li>
+                        <li>合计 \(\pi\sqrt{2}+\pi=\pi(1+\sqrt{2})\)。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>补充例题（与题 1 同型，被积函数变化）：</strong> 求 \(\displaystyle\iint_{\Sigma}z\,dS\)，其中 \(\Sigma\) 是同一区域的边界。
+                    </div>
+                    <ol>
+                        <li>仍拆成 \(\Sigma_1\)（锥面）与 \(\Sigma_2\)（顶盖）。几何与上例相同，被积函数换成 \(z\)。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 340 260" role="img" aria-label="补充例题锥面加顶盖示意图">
+                                    <defs>
+                                        <marker id="arr-1214c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                            <path d="M0,0 L6,3 L0,6 z" fill="#555"/>
+                                        </marker>
+                                    </defs>
+                                    <ellipse cx="170" cy="70" rx="90" ry="22" fill="rgba(52,152,219,0.22)" stroke="#1f618d" stroke-width="2"/>
+                                    <path d="M80,70 L170,200 L260,70" fill="rgba(231,76,60,0.12)" stroke="#c0392b" stroke-width="2"/>
+                                    <ellipse cx="170" cy="200" rx="8" ry="3" fill="#c0392b"/>
+                                    <line x1="50" y1="200" x2="310" y2="200" stroke="#555" marker-end="url(#arr-1214c)"/>
+                                    <line x1="170" y1="230" x2="170" y2="30" stroke="#555" marker-end="url(#arr-1214c)"/>
+                                    <text x="312" y="214" font-size="13">x,y</text>
+                                    <text x="178" y="28" font-size="13">z</text>
+                                    <text x="210" y="58" font-size="13" fill="#1f618d">Σ₂ 上 z=1</text>
+                                    <text x="222" y="140" font-size="13" fill="#c0392b">Σ₁ 上 z=r</text>
+                                    <text x="100" y="120" font-size="12" fill="#2c3e50">被积函数 z</text>
+                                </svg>
+                                <div class="fig-cap">同一边界：锥面上 \(z=r\)，顶盖上 \(z=1\)。先在曲面上化简被积函数，再分别积分。</div>
+                            </div>
+                        </li>
+                        <li>在 \(\Sigma_1\) 上 \(z=r\)，因子 \(\sqrt{2}\)：
+                            \[
+                            \iint_{\Sigma_1}z\,dS=\int_0^{2\pi}\int_0^1 r\cdot\sqrt{2}\,r\,dr\,d\theta=2\pi\sqrt{2}\int_0^1 r^{2}\,dr=\frac{2\pi\sqrt{2}}{3}.
+                            \]</li>
+                        <li>在 \(\Sigma_2\) 上 \(z=1\)：\(\displaystyle\iint_{\Sigma_2}z\,dS=\iint_D 1\,dx\,dy=\pi\)。</li>
+                        <li>合计 \(\dfrac{2\pi\sqrt{2}}{3}+\pi\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 的被积函数是 \(x^{2}+y^{2}\)。锥面上它等于 \(r^{2}\)，顶盖上也等于 \(r^{2}\)。两块都要用极坐标，不要只算其中一块，也不要套用补充例题里乘 \(z=r\) 的结果。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：第一型曲面积分（柱面参数）</strong>
+                    <span class="method-title">方法：\(x=\cos t\)，\(y=\sin t\)，面积元 \(dS=dt\,dz\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>柱面 \(x^{2}+y^{2}=R^{2}\)：令 \(x=R\cos t\)，\(y=R\sin t\)，\(z=z\)。当 \(R=1\) 时，\(dS=dt\,dz\)（\(t\) 转一圈、\(z\) 沿柱高）。</li>
+                        <li>在单位柱面上 \(x^{2}+y^{2}=1\)，被积函数里的 \(x^{2}+y^{2}\) 直接换成 \(1\)。</li>
+                        <li>参数范围：\(t\in[0,2\pi]\)，\(z\) 从下底到上底。第一型没有方向，参数区间取成正向即可。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与题 2 同型）：</strong> 求 \(\displaystyle\iint_{\Sigma}(x^{2}+y^{2})\,dS\)，其中 \(\Sigma\) 是柱面 \(x^{2}+y^{2}=1\) 介于 \(z=0\) 与 \(z=1\) 之间的部分。
+                    </div>
+                    <ol>
+                        <li>令 \(x=\cos t\)，\(y=\sin t\)，\(z=z\)，\(t\in[0,2\pi]\)，\(z\in[0,1]\)，则 \(dS=dt\,dz\)。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 300 260" role="img" aria-label="柱面示意图">
+                                    <defs>
+                                        <marker id="arr-1214b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                            <path d="M0,0 L6,3 L0,6 z" fill="#555"/>
+                                        </marker>
+                                    </defs>
+                                    <ellipse cx="150" cy="55" rx="55" ry="16" fill="none" stroke="#1f618d" stroke-width="2"/>
+                                    <ellipse cx="150" cy="200" rx="55" ry="16" fill="rgba(52,152,219,0.15)" stroke="#1f618d" stroke-width="2"/>
+                                    <line x1="95" y1="55" x2="95" y2="200" stroke="#c0392b" stroke-width="2"/>
+                                    <line x1="205" y1="55" x2="205" y2="200" stroke="#c0392b" stroke-width="2"/>
+                                    <path d="M95,55 Q150,70 205,55" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                    <path d="M95,200 Q150,215 205,200" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+                                    <line x1="40" y1="200" x2="270" y2="200" stroke="#555" marker-end="url(#arr-1214b)"/>
+                                    <line x1="150" y1="230" x2="150" y2="25" stroke="#555" marker-end="url(#arr-1214b)"/>
+                                    <text x="272" y="214" font-size="13">x,y</text>
+                                    <text x="158" y="22" font-size="13">z</text>
+                                    <text x="212" y="48" font-size="12" fill="#1f618d">z=1</text>
+                                    <text x="212" y="218" font-size="12" fill="#1f618d">z=0</text>
+                                    <text x="216" y="130" font-size="13" fill="#c0392b">x²+y²=1</text>
+                                    <text x="118" y="140" font-size="12" fill="#2c3e50">Σ</text>
+                                </svg>
+                                <div class="fig-cap">单位柱面夹在 \(z=0\) 与 \(z=1\) 之间。参数 \(t\) 绕圆周转一圈，\(z\) 沿竖直方向从 0 到 1，面积元是 \(dt\,dz\)。</div>
+                            </div>
+                        </li>
+                        <li>曲面上 \(x^{2}+y^{2}=1\)，所以
+                            \[
+                            \iint_{\Sigma}(x^{2}+y^{2})\,dS=\int_0^1\int_0^{2\pi}1\,dt\,dz=2\pi.
+                            \]
+                            这正好是这段柱面的侧面积。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>补充例题（与题 2 同型，被积函数变化）：</strong> 求 \(\displaystyle\iint_{\Sigma}z^{2}\,dS\)，其中 \(\Sigma\) 仍是柱面 \(x^{2}+y^{2}=1\) 介于 \(z=0\) 与 \(z=1\) 之间的部分。
+                    </div>
+                    <ol>
+                        <li>几何与上例相同，仍用 \(x=\cos t\)，\(y=\sin t\)，\(dS=dt\,dz\)；被积函数换成 \(z^{2}\)，与 \(t\) 无关。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 300 260" role="img" aria-label="补充例题柱面示意图">
+                                    <defs>
+                                        <marker id="arr-1214d" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                            <path d="M0,0 L6,3 L0,6 z" fill="#555"/>
+                                        </marker>
+                                    </defs>
+                                    <ellipse cx="150" cy="55" rx="55" ry="16" fill="none" stroke="#1f618d" stroke-width="2"/>
+                                    <ellipse cx="150" cy="200" rx="55" ry="16" fill="rgba(52,152,219,0.15)" stroke="#1f618d" stroke-width="2"/>
+                                    <line x1="95" y1="55" x2="95" y2="200" stroke="#c0392b" stroke-width="2"/>
+                                    <line x1="205" y1="55" x2="205" y2="200" stroke="#c0392b" stroke-width="2"/>
+                                    <path d="M95,55 Q150,70 205,55" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                    <path d="M95,200 Q150,215 205,200" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+                                    <line x1="40" y1="200" x2="270" y2="200" stroke="#555" marker-end="url(#arr-1214d)"/>
+                                    <line x1="150" y1="230" x2="150" y2="25" stroke="#555" marker-end="url(#arr-1214d)"/>
+                                    <text x="272" y="214" font-size="13">x,y</text>
+                                    <text x="158" y="22" font-size="13">z</text>
+                                    <text x="212" y="48" font-size="12" fill="#1f618d">z=1</text>
+                                    <text x="212" y="218" font-size="12" fill="#1f618d">z=0</text>
+                                    <text x="216" y="130" font-size="13" fill="#c0392b">x²+y²=1</text>
+                                    <text x="100" y="128" font-size="12" fill="#2c3e50">被积函数 z²</text>
+                                </svg>
+                                <div class="fig-cap">同一段柱面。积分变成 \(\displaystyle\int_0^1\int_0^{2\pi}z^{2}\,dt\,dz\)，先对 \(t\) 积出 \(2\pi\)，再对 \(z\) 积 \(z^{2}\)。</div>
+                            </div>
+                        </li>
+                        <li>
+                            \[
+                            \iint_{\Sigma}z^{2}\,dS=\int_0^1\int_0^{2\pi}z^{2}\,dt\,dz=2\pi\int_0^1 z^{2}\,dz=\frac{2\pi}{3}.
+                            \]</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 的被积函数是 \(z\)，不是 \(z^{2}\)。参数化和面积元与例题相同，对 \(z\) 积分时幂次不同。不要直接套用 \(\dfrac{2\pi}{3}\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
