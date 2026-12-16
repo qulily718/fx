@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261217">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离散复习 - 2026-12-17</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+        /* === 四种命题变换可视化图解 === */
+        .prop4-box {
+            margin: 10px 0 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5dde0;
+            border-radius: 8px;
+        }
+        .prop4-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.98em;
+        }
+        .prop4-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-card {
+            width: 100%;
+            max-width: 280px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cfd8dc;
+            background: #f8fafb;
+            text-align: center;
+        }
+        .prop4-card.is-orig {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .prop4-card.is-contra {
+            background: #e8f8f5;
+            border-color: #27ae60;
+        }
+        .prop4-card-head {
+            font-weight: 700;
+            font-size: 0.92em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .prop4-card.is-orig .prop4-card-head { color: #1565c0; }
+        .prop4-card.is-contra .prop4-card-head { color: #1e8449; }
+        .prop4-formula {
+            font-size: 1.05em;
+            margin: 4px 0;
+            color: #111;
+        }
+        .prop4-desc {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.45;
+        }
+        .prop4-mid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-mid .prop4-card {
+            max-width: none;
+        }
+        .prop4-eq-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #8e44ad;
+            background: #f5eef8;
+            border: 1px dashed #9b59b6;
+            border-radius: 999px;
+            padding: 4px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .prop4-arrows {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #607d8b;
+            padding: 0 18px;
+        }
+        .prop4-equiv-notes {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f4f9f4;
+            border-left: 3px solid #27ae60;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .prop4-memo {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #fff8e1;
+            border-left: 3px solid #f39c12;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #444;
+            line-height: 1.6;
+        }
+        .prop4-memo ul {
+            margin: 4px 0 6px 1.2em;
+            padding: 0;
+        }
+        .prop4-memo li {
+            margin-bottom: 3px;
+        }
+        @media (max-width: 560px) {
+            .prop4-mid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .prop4-arrows {
+                justify-content: space-around;
+                padding: 0 6px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">离散复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261217">2026-12-17 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-17" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-17 练习题（Day B4 · 等价关系与相容，共 3 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">等价关系 = 自反 + 对称 + 传递；相容关系 = 自反 + 对称（<strong>不要</strong>求传递）。证明题逐条写定义；写等价类时按余数或代表元列清元素并<strong>数清个数</strong>。有限集上划分与等价关系一一对应。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（模拟卷第五大题精神）：</strong> 在 \(A=\{1,2,\ldots,100\}\) 上定义 \(x\,R\,y\) 当且仅当 \(3\mid(x-y)\)。证明 \(R\) 是等价关系；写出全部等价类（用代表元 \([1]\)、\([2]\)、\([3]\) 等表示），并分别计算各类的元素个数。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（划分 ↔ 等价 + 相容运算）：</strong> 说明：在有限集合上，<strong>划分的个数 = 等价关系的个数</strong>。用这一结论判断：模拟卷中有说法认为二者「不相等」——该判断对还是错？请说明理由。另按期末卷精神回答：若 \(R_{1},R_{2}\) 都是同一集合上的相容关系，它们的<strong>并</strong>、<strong>交</strong>、<strong>差</strong>、<strong>复合</strong> \(R_{1}\circ R_{2}\) 中，哪些一定仍是相容关系？哪些不一定？
+                </div>
+                <div class="today-question-item">
+                    <strong>题3（相容但非等价）：</strong> 在集合 \(\{1,2,3\}\) 上给出一个关系：它<strong>相容</strong>但<strong>不是</strong>等价关系（需说明缺了哪一条等价性质）。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：模 \(3\) 同余是等价关系（对应题 1）</strong>
+                    <span class="method-title">方法：自反/对称/传递逐条证；等价类 = 余数类；用 \(1+3k\) 型数个数</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>等价关系</strong>：自反（\(\forall x,\ x\,R\,x\)）、对称（\(x\,R\,y\Rightarrow y\,R\,x\)）、传递（\(x\,R\,y,\ y\,R\,z\Rightarrow x\,R\,z\)）。</li>
+                        <li>\(x\,R\,y\iff 3\mid(x-y)\) 即整数模 \(3\) 同余，记 \(x\equiv y\pmod{3}\)。这是等价关系的标准范例。</li>
+                        <li>等价类 \([a]=\{x\in A\mid x\,R\,a\}\)。模 \(3\) 时恰有三个类，由 \(a\bmod 3\in\{0,1,2\}\) 决定；代表元常取 \(1,2,3\) 或 \(0,1,2\)。</li>
+                        <li>数类大小：形如 \(r+3k\) 且 \(1\le r+3k\le N\) 的 \(k\) 个数，用「最小元 + 步长 \(3\)」数清，不要用「约 \(\dfrac{N}{3}\)」糊弄。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型，缩小到 \(\{1,\ldots,6\}\)）：</strong> 在 \(A=\{1,2,3,4,5,6\}\) 上定义 \(x\,R\,y\iff 3\mid(x-y)\)。证明 \(R\) 是等价关系；写出全部等价类并算各类元素个数。
+                    </div>
+                    <ol>
+                        <li><strong>自反</strong>：任取 \(x\in A\)，\(x-x=0=3\cdot 0\)，故 \(3\mid(x-x)\)，即 \(x\,R\,x\)。</li>
+                        <li><strong>对称</strong>：若 \(x\,R\,y\)，则存在整数 \(k\) 使 \(x-y=3k\)，于是 \(y-x=3(-k)\)，故 \(3\mid(y-x)\)，即 \(y\,R\,x\)。</li>
+                        <li><strong>传递</strong>：若 \(x\,R\,y\)、\(y\,R\,z\)，则 \(x-y=3k_{1}\)、\(y-z=3k_{2}\)。相加得 \(x-z=3(k_{1}+k_{2})\)，故 \(x\,R\,z\)。</li>
+                        <li><strong>等价类</strong>（按余数）：
+                            \[
+                            [1]=\{1,4\},\quad [2]=\{2,5\},\quad [3]=\{3,6\}
+                            \]
+                            （\([3]\) 也可写成余 \(0\) 类）。三类两两不交，并为 \(A\)。</li>
+                        <li><strong>计数模板</strong>（示范写法，供作业放大到 \(N=100\)）：余 \(1\) 的元素形如 \(1+3k\)，且 \(1\le 1+3k\le 6\Rightarrow 0\le k\le 1\)，共 \(2\) 个。余 \(2\)：\(2+3k\le 6\Rightarrow k=0,1\)，共 \(2\) 个。余 \(0\)：\(3+3k\le 6\Rightarrow k=0,1\)，共 \(2\) 个。故 \(|[1]|=|[2]|=|[3]|=2\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：证明三条照上例展开写；\(A=\{1,\ldots,100\}\) 时仍用「\(r+3k\le 100\)」分别求 \(k\) 的范围——注意 \(100\div 3\) 的余数，三类个数<strong>不一定相同</strong>，不要照抄例题的 \(2\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：划分 ↔ 等价；相容运算（对应题 2）</strong>
+                    <span class="method-title">方法：划分 \(\leftrightarrow\) 等价双射；判断题说「不相等」即错；并/交仍相容，差/复合未必</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>有限集 \(X\)：给出一种划分（两两不交、并为 \(X\)）等价于给一个等价关系「同属一块则有关系」。故<strong>划分数 = 等价关系数</strong>。</li>
+                        <li>模拟卷若说两者「不相等」，与上述结论矛盾，该说法<strong>错误</strong>（不必背选项序号，抓逻辑即可）。</li>
+                        <li><strong>相容关系</strong>：自反 + 对称（教材 3-11）。不要求传递。</li>
+                        <li>若 \(R_{1},R_{2}\) 都相容：<strong>并</strong>、<strong>交</strong>仍自反、仍对称 \(\Rightarrow\) 仍相容。<strong>差</strong> \(R_{1}-R_{2}\) 可不自反；<strong>复合</strong> \(R_{1}\circ R_{2}\) 可不对称 \(\Rightarrow\) 差、复合<strong>不一定</strong>相容。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题 A（划分 ↔ 等价）：</strong> 集合 \(X=\{1,2,3\}\) 共有多少种划分？说明与等价关系个数相同。
+                    </div>
+                    <ol>
+                        <li>枚举全部划分：
+                            <ul style="margin:4px 0 0 1.1em;">
+                                <li>1 块：\(\{\{1,2,3\}\}\)</li>
+                                <li>2 块：\(\{\{1\},\{2,3\}\}\)、\(\{\{2\},\{1,3\}\}\)、\(\{\{3\},\{1,2\}\}\)</li>
+                                <li>3 块：\(\{\{1\},\{2\},\{3\}\}\)</li>
+                            </ul>
+                            共 \(1+3+1=5\) 种。</li>
+                        <li>对应规则：同属一块则 \(x\,R\,y\)（并补上自反）。例如划分 \(\{\{1\},\{2,3\}\}\) 给出 \(R=\mathrm{id}\cup\{(2,3),(3,2)\}\)。不同划分对应不同 \(R\)，故等价关系也恰有 \(5\) 个。<strong>划分数 = 等价关系数</strong>。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>例题 B（相容的并 / 交 / 差 / 复合）：</strong> 在 \(X=\{a,b\}\) 上设
+                        \[
+                        R_{1}=\bigl\{(a,a),(b,b),(a,b),(b,a)\bigr\},\qquad
+                        R_{2}=\bigl\{(a,a),(b,b)\bigr\}
+                        \]
+                        （二者都是相容关系：\(R_{1}\) 是全关系，\(R_{2}\) 是恒等）。分别讨论 \(R_{1}\cup R_{2}\)、\(R_{1}\cap R_{2}\)、\(R_{1}-R_{2}\)、\(R_{1}\circ R_{2}\)。
+                    </div>
+                    <ol>
+                        <li><strong>并</strong>：\(R_{1}\cup R_{2}=R_{1}\)。仍自反、对称 \(\Rightarrow\) 仍相容。</li>
+                        <li><strong>交</strong>：\(R_{1}\cap R_{2}=R_{2}\)。仍自反、对称 \(\Rightarrow\) 仍相容。一般地，两相容关系的交保留对角线与对称对。</li>
+                        <li><strong>差（反例）</strong>：\(R_{1}-R_{2}=\{(a,b),(b,a)\}\)。对角线 \((a,a),(b,b)\) 被减掉，<strong>不自反</strong> \(\Rightarrow\) 不是相容关系。</li>
+                        <li><strong>复合（对称可丢）</strong>：另取 \(X=\{1,2,3\}\)，
+                            \[
+                            S=\{(1,1),(2,2),(3,3),(1,2),(2,1)\},\quad
+                            T=\{(1,1),(2,2),(3,3),(2,3),(3,2)\}
+                            \]
+                            （皆自反、对称，故相容）。复合约定：\((x,z)\in S\circ T\iff\exists y,\ (x,y)\in T,\ (y,z)\in S\)（先 \(T\) 后 \(S\)）。
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>\((3,2)\in T\) 且 \((2,1)\in S\) \(\Rightarrow\) \((3,1)\in S\circ T\)。</li>
+                                <li>\((1,3)\notin S\circ T\)：不存在 \(y\) 使 \((1,y)\in T\) 且 \((y,3)\in S\)（从 \(1\) 出发在 \(T\) 中只能到 \(1\)；而 \((1,3)\notin S\)）。</li>
+                                <li>完整结果：
+                                    \[
+                                    S\circ T=\{(1,1),(1,2),(2,1),(2,2),(2,3),(3,1),(3,2),(3,3)\}.
+                                    \]
+                                    含对角线故仍自反；但有 \((3,1)\) 无 \((1,3)\)，<strong>不对称</strong> \(\Rightarrow\) 不是相容关系。故复合<strong>不一定</strong>相容。
+                                </li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：第一部分用「一一对应」说明「划分数 ≠ 等价关系数」的说法错；第二部分结论是<strong>并、交一定相容；差、复合不一定</strong>——差/复合请仿例题 B 写清反例或理由，不要只圈选项。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解3：相容但非等价（对应题 3）</strong>
+                    <span class="method-title">方法：自反 + 对称成立；找出破坏传递的三元组</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>等价关系 \(\Rightarrow\) 相容；相容 \(\not\Rightarrow\) 等价（可能缺传递）。</li>
+                        <li>构造时常取「链」\(1\sim 2\sim 3\) 但故意不设 \(1\sim 3\)，在对称闭包下破坏传递。</li>
+                        <li>写答案时要<strong>列出</strong>关系的有序对（或清晰规则），并点明验证的是哪一条性质失败。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题：</strong> 在 \(\{1,2,3\}\) 上令
+                        \[
+                        R=\{(1,1),(2,2),(3,3),(1,2),(2,1),(2,3),(3,2)\}.
+                        \]
+                        证明 \(R\) 相容但不是等价关系。
+                    </div>
+                    <ol>
+                        <li><strong>自反</strong>：对角线 \((1,1),(2,2),(3,3)\) 均在 \(R\) 中。</li>
+                        <li><strong>对称</strong>：非对角有序对成对出现——有 \((1,2)\) 就有 \((2,1)\)，有 \((2,3)\) 就有 \((3,2)\)；无其它非对角对。故对称。</li>
+                        <li>自反 + 对称 \(\Rightarrow\) <strong>相容</strong>。</li>
+                        <li><strong>不传递</strong>：\(1\,R\,2\) 且 \(2\,R\,3\)，但 \((1,3)\notin R\)（同样 \((3,1)\notin R\)）。故不是等价关系；缺的是<strong>传递性</strong>。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 3 可仿照本例（也可自造关系）：必须<strong>列出</strong>有序对，并分条写自反、对称、以及哪一条链破坏传递。不要只写「缺传递」四个字。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

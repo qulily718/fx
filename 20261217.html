@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261217">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-17</title>
+    
+    <!-- 引入 MathJax 用于渲染公式（斯托克斯用旋度，不需 \oiint 宏） -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261217">2026-12-17 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-17" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-17 练习题（Day C5 · 斯托克斯，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">空间闭路曲线积分：先写成 \(\mathbf{F}=(P,Q,R)\)，计算旋度 \(\nabla\times\mathbf{F}\)；再选以 \(L\) 为边界的曲面 \(\Sigma\)，用<strong>右手法则</strong>定法向，化为曲面积分或投影到坐标平面。平面三角形、水平圆盘是最常用的 \(\Sigma\)。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（20171 四-(7) 原题）：</strong> 计算
+                    \[
+                    \int_L (y+z-3)\,\mathrm{d}x+(z+x-3)\,\mathrm{d}y+(x+y-3)\,\mathrm{d}z,
+                    \]
+                    其中 \(L\) 是从 \((0,0,3)\) 到 \((0,3,0)\) 再到 \((3,0,0)\) 再回到 \((0,0,3)\) 的三角形闭路。取 \(\Sigma\) 为该三角形所在平面 \(x+y+z=3\) 上、\(x,y,z\ge 0\) 的部分；用斯托克斯公式，法向由右手法则与 \(L\) 的定向一致。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（水平圆 · 斯托克斯）：</strong> 计算
+                    \[
+                    \int_L (-y)\,\mathrm{d}x+x\,\mathrm{d}y+z\,\mathrm{d}z,
+                    \]
+                    其中 \(L\) 为圆 \(x^{2}+y^{2}=1\)、\(z=0\)，从 \(+z\) 轴正向看去为<strong>逆时针</strong>定向。取 \(\Sigma\) 为圆盘 \(x^{2}+y^{2}\le 1\)、\(z=0\)，法向取向上（与 \(\mathbf{k}\) 同向），用斯托克斯公式。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：平面三角形 · 斯托克斯（对应题 1）</strong>
+                    <span class="method-title">方法：\(\mathbf{F}=(P,Q,R)\) → 旋度；由顶点顺序用叉积定正法向（勿预先假定朝上）；再投影或直接用零旋度</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>斯托克斯公式：若 \(L\) 是定向曲面 \(\Sigma\) 的正向边界，则
+                            \[
+                            \int_L P\,\mathrm{d}x+Q\,\mathrm{d}y+R\,\mathrm{d}z
+                            =\iint_\Sigma (\nabla\times\mathbf{F})\cdot\mathbf{n}\,\mathrm{d}S,
+                            \]
+                            其中 \(\mathbf{F}=(P,Q,R)\)，\(\nabla\times\mathbf{F}=\bigl(R_y-Q_z,\;P_z-R_x,\;Q_x-P_y\bigr)\)。</li>
+                        <li><strong>右手法则</strong>：四指沿 \(L\) 的定向弯曲，拇指指向 \(\Sigma\) 的正法向。走向或法向反了，积分变号。</li>
+                        <li><strong>正法向由边界顶点的实际行进顺序决定，不能预先假定朝上。</strong>取相继两边向量 \(\mathbf{a},\mathbf{b}\)，叉积 \(\mathbf{a}\times\mathbf{b}\) 给出与定向一致的法向 \(\mathbf{N}\)（可再单位化）。平面 \(x+y+z=c\) 上 \(\mathbf{N}\) 只可能平行于 \((1,1,1)\) 或 \((-1,-1,-1)\)，符号看顺序。
+                            <ul style="margin:6px 0 0 1.2em;">
+                                <li>第一例题顺序 \((1,0,0)\to(0,1,0)\to(0,0,1)\)：\((-1,1,0)\times(-1,0,1)=(1,1,1)\)，法向<strong>朝上</strong>。</li>
+                                <li>作业原题顺序 \((0,0,3)\to(0,3,0)\to(3,0,0)\)：\((0,3,-3)\times(3,0,-3)=(-9,-9,-9)\)，法向平行于 \((-1,-1,-1)\)，<strong>朝下</strong>。切勿照搬「朝上」。</li>
+                            </ul>
+                        </li>
+                        <li>投影到 \(xy\)：若 \(\mathbf{N}=(N_{x},N_{y},N_{z})\) 与曲面定向一致且 \(N_{z}\neq 0\)，则
+                            \[
+                            \iint_\Sigma (\nabla\times\mathbf{F})\cdot\mathbf{n}\,\mathrm{d}S
+                            =\iint_D (\nabla\times\mathbf{F})\cdot\frac{\mathbf{N}}{|N_{z}|}\,\mathrm{d}x\,\mathrm{d}y,
+                            \]
+                            其中 \(\mathbf{N}\) <strong>必须保留实际方向</strong>（含正负），不能为投影擅自改号；分母用 \(|N_{z}|\)。仅当 \(N_{z}\gt 0\) 时，才与旧写法 \(\mathbf{N}/N_{z}\) 相同。</li>
+                        <li><strong>先算旋度</strong>：若 \(\nabla\times\mathbf{F}=\mathbf{0}\)，则闭路积分直接为 \(0\)，不必再投影，也<strong>不必纠结法向朝上还是朝下</strong>。作业原题场 \(\mathbf{F}=(y+z-3,\,z+x-3,\,x+y-3)\) 的旋度恰为零，故积分直接为 \(0\)（尽管其正法向朝下）。旋度非零时再走投影与面积。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型几何，换被积式，练非零旋度）：</strong> 计算 \(\displaystyle\int_L y\,\mathrm{d}x+z\,\mathrm{d}y+x\,\mathrm{d}z\)，\(L\) 为顶点 \((1,0,0)\)、\((0,1,0)\)、\((0,0,1)\) 的三角形，走向 \((1,0,0)\to(0,1,0)\to(0,0,1)\to(1,0,0)\)；\(\Sigma\) 为平面 \(x+y+z=1\) 上该三角形，法向与右手法则一致。（作业原题的被积式不同，不要照抄本例结果。）
+                    </div>
+                    <ol>
+                        <li>\(\mathbf{F}=(y,z,x)\)。旋度 \(\nabla\times\mathbf{F}=(1-0,\,1-0,\,1-0)=(1,1,1)\)。</li>
+                        <li>由顶点顺序：\((-1,1,0)\times(-1,0,1)=(1,1,1)\)，故 \(\mathbf{N}=(1,1,1)\)（朝上），与右手法则一致。</li>
+                        <li>投影区域 \(D\)：\(x\ge 0,\ y\ge 0,\ x+y\le 1\)，面积 \(\dfrac{1}{2}\)。</li>
+                        <li>\(\displaystyle\int_L=\iint_D (1,1,1)\cdot\frac{(1,1,1)}{|1|}\,\mathrm{d}x\,\mathrm{d}y=\iint_D 3\,\mathrm{d}x\,\mathrm{d}y=3\cdot\frac{1}{2}=\frac{3}{2}\)。</li>
+                    </ol>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 320 240" role="img" aria-label="平面 x+y+z=1 上的第一卦限三角形">
+                            <defs>
+                                <marker id="arr-1217a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L6,3 L0,6 z" fill="#555"/>
+                                </marker>
+                            </defs>
+                            <line x1="50" y1="200" x2="280" y2="200" stroke="#555" marker-end="url(#arr-1217a)"/>
+                            <line x1="50" y1="200" x2="50" y2="40" stroke="#555" marker-end="url(#arr-1217a)"/>
+                            <polygon points="50,200 260,200 50,40" fill="rgba(52,152,219,0.25)" stroke="#2980b9" stroke-width="2"/>
+                            <text x="265" y="215" font-size="11">x</text>
+                            <text x="38" y="48" font-size="11">z</text>
+                            <text x="130" y="218" font-size="10" fill="#c0392b">(1,0,0)</text>
+                            <text x="38" y="115" font-size="10" fill="#c0392b">(0,0,1)</text>
+                            <text x="200" y="195" font-size="10" fill="#666">y 轴朝屏内</text>
+                        </svg>
+                        <div class="fig-cap">第一卦限内平面 \(x+y+z=1\) 上的三角形（在 \(xz\) 截面示意）。上例练「旋度非零 → 投影」；下面补充例更接近作业原题的被积式。</div>
+                    </div>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>补充例题（与作业同型，缩小常数）：</strong> 计算
+                        \[
+                        \int_L (y+z-1)\,\mathrm{d}x+(z+x-1)\,\mathrm{d}y+(x+y-1)\,\mathrm{d}z,
+                        \]
+                        其中 \(L\) 是从 \((0,0,1)\) 到 \((0,1,0)\) 再到 \((1,0,0)\) 再回到 \((0,0,1)\) 的三角形闭路；\(\Sigma\) 为平面 \(x+y+z=1\) 上该三角形。
+                    </div>
+                    <ol>
+                        <li>\(\mathbf{F}=(y+z-1,\,z+x-1,\,x+y-1)\)。算旋度：
+                            \[
+                            \nabla\times\mathbf{F}=\bigl(1-1,\;1-1,\;1-1\bigr)=\mathbf{0}.
+                            \]
+                        </li>
+                        <li>由斯托克斯，\(\displaystyle\int_L=\iint_\Sigma \mathbf{0}\cdot\mathbf{n}\,\mathrm{d}S=0\)。不必再选法向、也不必投影。</li>
+                        <li>即使本例（以及作业原题）按顶点顺序得到的正法向朝下，由于旋度为零，也不影响最终结果为 \(0\)。</li>
+                        <li>对照：上例场不同，旋度非零，才需要投影算面积；本补充例与作业原题是同一类被积式（常数从 \(1\) 换成 \(3\)、顶点从 \(1\) 换成 \(3\)）。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:14px;">作业题 1 是 20171 原题：常数与顶点均为 \(3\)，走向 \((0,0,3)\to(0,3,0)\to(3,0,0)\to(0,0,3)\)（正法向朝下）。步骤跟补充例一样——先算 \(\nabla\times\mathbf{F}\)；为零则直接得 \(0\)，不要照抄第一道例题的朝上法向或 \(\dfrac{3}{2}\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：水平圆盘 · 斯托克斯（对应题 2）</strong>
+                    <span class="method-title">方法：\(\nabla\times\mathbf{F}\) 的 \(z\) 分量；圆盘法向向上 → \(\iint_D (\mathrm{curl}\,\mathbf{F})_z\,\mathrm{d}x\,\mathrm{d}y\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>圆 \(L\) 在 \(z=0\)、从 \(+z\) 看去逆时针 ⇒ 右手法则给出圆盘 \(\Sigma\) 的<strong>向上</strong>法向 \(\mathbf{n}=\mathbf{k}\)。</li>
+                        <li>此时 \(\displaystyle\int_L P\,\mathrm{d}x+Q\,\mathrm{d}y+R\,\mathrm{d}z=\iint_{x^{2}+y^{2}\le r^{2}} (Q_x-P_y)\,\mathrm{d}x\,\mathrm{d}y\)（即旋度的 \(z\) 分量。由旋度公式，\((\nabla\times\mathbf{F})_{z}=Q_{x}-P_{y}\)，因此水平圆盘、向上法向时，只需对这一分量积分）。</li>
+                        <li>若场中含 \(z\,\mathrm{d}z\) 项，仍须先写出完整旋度；再看哪些分量在水平圆盘（法向 \(\mathbf{k}\)）上真正进入积分。不要未算旋度就丢掉某一项。</li>
+                        <li>当 \((\mathrm{curl}\,\mathbf{F})_z\) 为常数 \(c\) 时，圆盘积分 \(=c\cdot\pi r^{2}\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型，改半径、去掉 \(z\) 分量）：</strong> 计算 \(\displaystyle\int_L (-y)\,\mathrm{d}x+x\,\mathrm{d}y\)，\(L\) 为 \(x^{2}+y^{2}=4\)、\(z=0\)，从 \(+z\) 看去逆时针；\(\Sigma\) 为圆盘 \(x^{2}+y^{2}\le 4\)、\(z=0\)，法向向上。（场为 \(\mathbf{F}=(-y,x,0)\)。）
+                    </div>
+                    <ol>
+                        <li>\(\mathbf{F}=(-y,x,0)\)，\(\nabla\times\mathbf{F}=(0,0,2)\)。</li>
+                        <li>圆盘向上：\(\displaystyle\int_L=\iint_{x^{2}+y^{2}\le 4} 2\,\mathrm{d}x\,\mathrm{d}y=2\cdot\pi\cdot 2^{2}=8\pi\)。</li>
+                    </ol>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 280 200" role="img" aria-label="圆盘 x²+y²≤4, z=0">
+                            <ellipse cx="140" cy="110" rx="95" ry="40" fill="rgba(46,204,113,0.2)" stroke="#27ae60" stroke-width="2"/>
+                            <path d="M235,110 A95,40 0 0,0 45,110" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#arr-1217b)"/>
+                            <defs><marker id="arr-1217b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#c0392b"/></marker></defs>
+                            <text x="148" y="55" font-size="11" fill="#27ae60">Σ 向上</text>
+                            <text x="175" y="95" font-size="11" fill="#c0392b">L 逆时针</text>
+                        </svg>
+                        <div class="fig-cap">水平圆盘：法向与 \(\mathbf{k}\) 同向；边界走向与右手法则一致时，曲面积分等于圆盘上乘 \((\mathrm{curl}\,\mathbf{F})_z\) 的二重积分。上例无 \(z\,\mathrm{d}z\)；下面补充例补上该项，与作业同型。</div>
+                    </div>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>补充例题（与作业同型，改半径）：</strong> 计算
+                        \[
+                        \int_L (-y)\,\mathrm{d}x+x\,\mathrm{d}y+z\,\mathrm{d}z,
+                        \]
+                        其中 \(L\) 为圆 \(x^{2}+y^{2}=4\)、\(z=0\)，从 \(+z\) 看去逆时针；\(\Sigma\) 为圆盘 \(x^{2}+y^{2}\le 4\)、\(z=0\)，法向向上。
+                    </div>
+                    <ol>
+                        <li>\(\mathbf{F}=(-y,x,z)\)。完整旋度：
+                            \[
+                            \nabla\times\mathbf{F}=\bigl(0-0,\;0-0,\;1-(-1)\bigr)=(0,0,2).
+                            \]
+                            \(z\,\mathrm{d}z\) 进入 \(R=z\)，但不改变旋度的 \(z\) 分量；仍须先写出 \(\nabla\times\mathbf{F}\) 再下结论。
+                        </li>
+                        <li>圆盘向上：\(\displaystyle\int_L=\iint_{x^{2}+y^{2}\le 4} 2\,\mathrm{d}x\,\mathrm{d}y=2\cdot\pi\cdot 2^{2}=8\pi\)。</li>
+                        <li>对照：与上例同半径、同数值，是因为 \((\mathrm{curl}\,\mathbf{F})_z\) 同为 \(2\)；作业题把半径换成 \(1\)，步骤完全一样。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:14px;">作业题 2：场与补充例相同，半径改为 \(1\)。先算 \(\nabla\times\mathbf{F}\) 再乘圆盘面积；不要照抄补充例的 \(8\pi\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
