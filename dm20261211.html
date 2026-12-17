@@ -242,6 +242,108 @@
         .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
         .highlight { color: #c0392b; font-weight: bold; }
 
+        /* === 作业标准写法（页末参考） === */
+        .standard-writeup {
+            background: #f4f0fb;
+            border: 2px solid #9b59b6;
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin: 28px 0 12px;
+            box-shadow: 0 3px 10px rgba(155, 89, 182, 0.12);
+        }
+        .standard-writeup h2 {
+            color: #8e44ad;
+            font-size: 1.12em;
+            margin: 0 0 10px;
+            border-bottom: 1px dashed #c39bd3;
+            padding-bottom: 8px;
+        }
+        .standard-writeup ol.proof-steps {
+            margin: 0;
+            padding-left: 1.35em;
+        }
+        .standard-writeup ol.proof-steps > li {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(7.5em, max-content);
+            column-gap: 12px;
+            align-items: center;
+            margin: 0;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e0d4ef;
+        }
+        .standard-writeup ol.proof-steps > li:last-child {
+            border-bottom: none;
+        }
+        .standard-writeup .proof-eq {
+            min-width: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .standard-writeup .proof-eq mjx-container,
+        .standard-writeup .proof-eq .MathJax {
+            margin: 0.12em 0 !important;
+            display: inline-block !important;
+            text-align: left !important;
+        }
+        .standard-writeup .step-law {
+            margin: 0;
+            text-align: right;
+            font-size: 0.84em;
+            line-height: 1.4;
+            color: #6c3483;
+            white-space: normal;
+        }
+        .standard-writeup .step-note {
+            font-size: 0.88em;
+            color: #555;
+            margin: 12px 0 0;
+            line-height: 1.55;
+        }
+        .standard-writeup .hw-gap {
+            background: #fff7ed;
+            border: 1px solid #f0c36d;
+            border-left: 4px solid #e67e22;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin: 0 0 12px;
+            font-size: 0.9em;
+            color: #5d4e37;
+            line-height: 1.55;
+        }
+        .standard-writeup .hw-gap h3 {
+            margin: 0 0 6px;
+            font-size: 0.98em;
+            color: #c0392b;
+        }
+        .standard-writeup .hw-gap ul {
+            margin: 0;
+            padding-left: 1.2em;
+        }
+        .standard-writeup .hw-gap li {
+            margin-bottom: 4px;
+        }
+        .standard-writeup .hw-gap .ok {
+            color: #1e8449;
+        }
+        .standard-writeup .step-gap {
+            grid-column: 1 / -1;
+            margin: 2px 0 0;
+            font-size: 0.82em;
+            color: #c0392b;
+            line-height: 1.4;
+        }
+        @media (max-width: 640px) {
+            .standard-writeup ol.proof-steps > li {
+                grid-template-columns: 1fr;
+                row-gap: 2px;
+                padding: 8px 0;
+            }
+            .standard-writeup .step-law {
+                text-align: left;
+                padding-left: 2px;
+            }
+        }
+
         .region-fig {
             margin: 12px 0 14px;
             background: #fff;
@@ -692,8 +794,79 @@
                             <p style="text-align:right;margin:0;">依据：零律（\(X\lor 0=X\)）</p>
                         </li>
                     </ol>
-                    <p style="font-size:0.88em;color:#666;margin-top:8px;">右边 \((A\land\neg B)\lor(\neg A\land B)\) 就是 \(A\nleftrightarrow B\)（异或）的展开形式。</p>
+                    <p style="font-size:0.88em;color:#666;margin-top:8px;">右边 \((A\land\neg B)\lor(\neg A\land B)\) 就是 \(A\nleftrightarrow B\)（异或）的展开形式。页末另有<strong>题2标准写法</strong>区，可对照自己的作业步骤与命名。</p>
                 </div>
+            </div>
+
+            <div class="standard-writeup" id="hw2-standard">
+                <h2>📌 题2标准写法（作业参考）</h2>
+                <div class="hw-gap">
+                    <h3>对照本次作业：哪些不足</h3>
+                    <ul>
+                        <li class="ok"><strong>对的地方：</strong>等价链终点正确，式子本身能推到 \((A\land\neg B)\lor(\neg A\land B)\)。</li>
+                        <li><strong>不足① 步骤命名不全：</strong>作业要求每步右边写出等价式名称；你写得很少或写不全，按规范要扣书写分。</li>
+                        <li><strong>不足② 第 2、3 步被合成：</strong>你直接写成 \((A\lor B)\land(\neg B\lor\neg A)\)，跳过了 \(\neg\neg A\) 这一层；若合成一步，右边必须同时写「蕴含等值 + 双重否定」。</li>
+                        <li><strong>不足③ 互补 / 零律未拆开：</strong>分配后应先标出 \(A\land\neg A=0\)、\(B\land\neg B=0\)（互补律），再去掉 \(0\)（零律）；你往往一步跳到最终式，依据名缺失。</li>
+                        <li><strong>不足④ 缺收尾说明：</strong>题目要求最后点明右边即 \(A\nleftrightarrow B\)（异或）的展开，作业里没有写。</li>
+                    </ul>
+                </div>
+                <p style="font-size:0.92em;color:#555;margin:0 0 10px;">
+                    证明 \(\neg A\leftrightarrow B\;\Leftrightarrow\;(A\land\neg B)\lor(\neg A\land B)\)。
+                    每一步只用一条命名等价式，名称写在右边。
+                </p>
+                <ol class="proof-steps">
+                    <li>
+                        <div class="proof-eq">\[
+                        \neg A\leftrightarrow B
+                        \;\Leftrightarrow\;
+                        (\neg A\to B)\land(B\to\neg A)
+                        \]</div>
+                        <div class="step-law">依据：双条件定义</div>
+                    </li>
+                    <li>
+                        <div class="proof-eq">\[
+                        \Leftrightarrow\;
+                        (\neg\neg A\lor B)\land(\neg B\lor\neg A)
+                        \]</div>
+                        <div class="step-law">依据：蕴含等值式 \(P\to Q\Leftrightarrow\neg P\lor Q\)</div>
+                        <div class="step-gap">你常漏这一步中间式，或没写「蕴含等值式」这个名称。</div>
+                    </li>
+                    <li>
+                        <div class="proof-eq">\[
+                        \Leftrightarrow\;
+                        (A\lor B)\land(\neg B\lor\neg A)
+                        \]</div>
+                        <div class="step-law">依据：双重否定 \(\neg\neg A\Leftrightarrow A\)</div>
+                        <div class="step-gap">你把本步并进上一步时，请补写「双重否定」。</div>
+                    </li>
+                    <li>
+                        <div class="proof-eq">\[
+                        \Leftrightarrow\;
+                        (A\land\neg B)\lor(A\land\neg A)
+                        \lor(B\land\neg B)\lor(B\land\neg A)
+                        \]</div>
+                        <div class="step-law">依据：分配律</div>
+                    </li>
+                    <li>
+                        <div class="proof-eq">\[
+                        \Leftrightarrow\;
+                        (A\land\neg B)\lor 0\lor 0\lor(\neg A\land B)
+                        \]</div>
+                        <div class="step-law">依据：互补律（\(A\land\neg A\Leftrightarrow 0\)，\(B\land\neg B\Leftrightarrow 0\)）</div>
+                        <div class="step-gap">你常省略写成 \(0\) 的这一行，直接删矛盾项。</div>
+                    </li>
+                    <li>
+                        <div class="proof-eq">\[
+                        \Leftrightarrow\;
+                        (A\land\neg B)\lor(\neg A\land B)
+                        \]</div>
+                        <div class="step-law">依据：零律（\(X\lor 0\Leftrightarrow X\)）</div>
+                    </li>
+                </ol>
+                <p class="step-note">
+                    <strong>收尾说明（作业漏写）：</strong>右边 \((A\land\neg B)\lor(\neg A\land B)\) 就是 \(A\nleftrightarrow B\)（异或 / \(A\nabla B\)）的展开形式。
+                    下次写完最后一行，记得补这一句。
+                </p>
             </div>
 
         </div>
