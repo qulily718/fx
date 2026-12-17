@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261218">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-18</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261218">2026-12-18 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-18" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-18 练习题（Day D1 · 含参积分连续性，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">含参积分先确定参数的<strong>定义范围</strong>，再在定义范围内证明连续性。若积分存在反常点，先检查收敛性；证明连续性时，可利用与参数无关的可积控制函数和<strong>控制收敛定理</strong>。积分限含参时用<strong>莱布尼茨公式</strong>，注意变限项和被积函数对参数的偏导。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（2022 第 7 题原题）：</strong> 设
+                    \[
+                    F(y)=\int_0^{\pi}\frac{\sin x}{x^{2}+y^{2}}\,\mathrm{d}x.
+                    \]
+                    确定 \(F(y)\) 的连续范围。（提示：先看 \(y=0\) 时积分是否仍收敛；\(y\neq 0\) 时利用控制收敛定理证明连续性。）
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（变限 + 被积含参）：</strong> 令
+                    \[
+                    F(y)=\int_0^{y^{2}} \sin(y+x)\,\mathrm{d}x,\qquad y\in\mathbb{R}.
+                    \]
+                    求 \(F'(y)\)，并尽量化简到初等函数形式核对。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：控制收敛 · 含参积分的连续性（对应题 1）</strong>
+                    <span class="method-title">方法：先检查 \(y=0\) 时积分是否收敛；再对 \(y\neq 0\)，在参数局部邻域内寻找与 \(y\) 无关的可积控制函数，利用控制收敛定理证明连续性</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>定义域 / 收敛</strong>：含参积分 \(F(y)=\int_a^b f(x,y)\,\mathrm{d}x\) 只在「对每个固定 \(y\)，关于 \(x\) 的积分收敛」的那些 \(y\) 上才有意义。作业型 \(\sin x/(x^{2}+y^{2})\)：先单独检查 \(y=0\) 与 \(y\neq 0\)。注意：当 \(y\neq 0\) 时分母 \(\ge y^{2}\gt 0\)，在 \([0,\pi]\) 上是<strong>正常定积分</strong>，不要误当成反常积分再谈「一致收敛」。</li>
+                        <li><strong>控制收敛定理</strong>：若对参数序列 \(y_{n}\to y_{0}\)，被积函数 \(f(x,y_{n})\) 对几乎处处的 \(x\) 收敛到 \(f(x,y_{0})\)，且存在可积函数 \(g(x)\ge 0\)，使得在所考虑的参数邻域内 \(\lvert f(x,y)\rvert\le g(x)\)，则可交换极限与积分号：
+                            \[
+                            \lim_{n\to\infty}\int_a^b f(x,y_{n})\,\mathrm{d}x
+                            =\int_a^b f(x,y_{0})\,\mathrm{d}x.
+                            \]
+                            因此，在被积函数关于参数连续且满足上述控制条件时，含参积分关于参数连续。</li>
+                        <li><strong>典型控制</strong>：任取 \(y_{0}\neq 0\)，在其邻域内可取 \(\delta=\lvert y_{0}\rvert/2\)，使邻域内 \(\lvert y\rvert\gt\delta\)，从而 \(\bigl|\sin x/(x^{2}+y^{2})\bigr|\le 1/\delta^{2}\)，右端与参数无关且在 \([0,\pi]\) 可积。</li>
+                        <li>对每个 \(y_{0}\neq 0\) 用控制收敛证明连续后，再并成 \((-\infty,0)\cup(0,\infty)\)；\(y=0\) 是否纳入，取决于该点积分是否收敛。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与作业同型，换分子）：</strong> 设 \(G(y)=\displaystyle\int_0^{\pi}\frac{\cos x}{x^{2}+y^{2}}\,\mathrm{d}x\)。讨论 \(G\) 在何处连续；并说明 \(y=0\) 时积分是否作为反常积分收敛。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：检查 \(y=0\) 是否有定义</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>若形式地写 \(G(0)=\displaystyle\int_0^{\pi}\dfrac{\cos x}{x^{2}}\,\mathrm{d}x\)，唯一可疑点是 \(x\to 0^{+}\)（\(x=\pi\) 处 \(\cos\pi/ \pi^{2}\) 正常）。</li>
+                                <li>极限比较：\(\displaystyle\lim_{x\to 0^{+}}\frac{\cos x/x^{2}}{1/x^{2}}=\lim_{x\to 0^{+}}\cos x=1\in(0,\infty)\)。故 \(\int_0^{\delta}\dfrac{\cos x}{x^{2}}\,\mathrm{d}x\) 与 \(\int_0^{\delta}x^{-2}\,\mathrm{d}x\) 同敛散。</li>
+                                <li>\(\displaystyle\int_0^{\delta}x^{-2}\,\mathrm{d}x=\lim_{\varepsilon\to 0^{+}}\bigl[-x^{-1}\bigr]_{\varepsilon}^{\delta}=+\infty\) <strong>发散</strong>。因此 \(y=0\) 时积分不收敛，\(G(0)\) <strong>无定义</strong>，更谈不上在 \(0\) 连续。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第二步：对 \(|y|\ge\delta\gt 0\) 找控制函数</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>固定 \(\delta\gt 0\)。当 \(|y|\ge\delta\) 时，对一切 \(x\in[0,\pi]\) 有 \(x^{2}+y^{2}\ge y^{2}\ge\delta^{2}\gt 0\)。</li>
+                                <li>于是
+                                    \[
+                                    \Bigl|\frac{\cos x}{x^{2}+y^{2}}\Bigr|
+                                    =\frac{|\cos x|}{x^{2}+y^{2}}
+                                    \le\frac{1}{x^{2}+y^{2}}
+                                    \le\frac{1}{y^{2}}
+                                    \le\frac{1}{\delta^{2}}.
+                                    \]
+                                </li>
+                                <li>取 \(g(x)=\dfrac{1}{\delta^{2}}\)（常数）。则 \(\displaystyle\int_0^{\pi}g(x)\,\mathrm{d}x=\dfrac{\pi}{\delta^{2}}\lt\infty\)，且 \(g\) <strong>与 \(y\) 无关</strong>。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第三步：在任意非零参数点附近使用控制</strong>：任取 \(y_{0}\neq 0\)，令 \(\delta=\lvert y_{0}\rvert/2\gt 0\)。当参数满足 \(\lvert y-y_{0}\rvert\lt\delta\) 时，有
+                            \[
+                            \lvert y\rvert\ge\lvert y_{0}\rvert-\lvert y-y_{0}\rvert\gt\delta.
+                            \]
+                            因此（同第二步的不等式链）
+                            \[
+                            \Bigl|\frac{\cos x}{x^{2}+y^{2}}\Bigr|\le\frac{1}{\delta^{2}}=g(x),
+                            \]
+                            其中 \(g(x)=1/\delta^{2}\) 在 \([0,\pi]\) 上可积，且与参数 \(y\) 无关。这里是正常定积分上的控制，不要说成反常积分一致收敛。
+                        </li>
+                        <li><strong>第四步：被积对参数连续</strong>：在上述局部邻域 \(\lvert y-y_{0}\rvert\lt\delta\) 内，分母 \(x^{2}+y^{2}\ge\delta^{2}\gt 0\)，故 \(f(x,y)=\cos x/(x^{2}+y^{2})\) 作为二元函数连续（从而对每个固定 \(x\) 关于 \(y\) 连续）。</li>
+                        <li><strong>第五步：由控制收敛得该点连续</strong>：对任意满足 \(y_{n}\to y_{0}\) 的参数序列（不妨设最终落在上述邻域内），被积函数受到同一个可积函数 \(g\) 控制，且对每个固定的 \(x\)，有 \(f(x,y_{n})\to f(x,y_{0})\)。由控制收敛定理，
+                            \[
+                            \lim_{n\to\infty}G(y_{n})=G(y_{0}),
+                            \]
+                            即 \(G\) 在任意 \(y_{0}\neq 0\) 处连续。
+                        </li>
+                        <li><strong>第六步：结论</strong>：由于 \(y_{0}\neq 0\) 任意，且 \(y=0\) 时积分发散，所以 \(G\) 的连续范围为 \(\mathbb{R}\setminus\{0\}\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:14px;">作业题 1（分子 \(\sin x\)）步骤完全仿上：<strong>（1）</strong> \(y=0\) 时对 \(\sin x/x^{2}\) 做极限比较（注意 \(\sim 1/x\)，与本例 \(1/x^{2}\) 不同，需自己算极限）；<strong>（2）–（5）</strong> 对任意 \(y_{0}\neq 0\) 取局部邻域写控制函数并用控制收敛。不要照抄本例「\(\sim 1/x^{2}\)」或把 \(y=0\) 算进连续范围。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：莱布尼茨公式 · 变限与被积含参（对应题 2）</strong>
+                    <span class="method-title">方法：\(\dfrac{\mathrm{d}}{\mathrm{d}y}\int_{a(y)}^{b(y)}f(x,y)\,\mathrm{d}x=f(b,y)b'(y)-f(a,y)a'(y)+\int_{a(y)}^{b(y)}f_{y}(x,y)\,\mathrm{d}x\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>积分限是 \(y\) 的函数时，求导多两项边界：上限代入乘 \(b'(y)\)，减去下限代入乘 \(a'(y)\)。</li>
+                        <li>第三项是<strong>固定积分限、只对 \(f\) 中的 \(y\) 求偏导</strong>再积分；不要把 \(\partial/\partial y\) 误作用到 \(x\) 上限 \(y^{2}\) 上。</li>
+                        <li>上限若为 \(y^{2}\)，则 \(b'(y)=2y\)（链式法则）；被积含 \(y\) 时务必先写出 \(f_{y}\)，再积分。</li>
+                        <li>算完可用<strong>先积后导</strong>把 \(H(y)\) 写闭式再求导，核对莱布尼茨三项是否一致。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题 1（练公式三项 · 上限为 \(y\)）：</strong> 令 \(H(y)=\displaystyle\int_0^{y} \cos(x+y)\,\mathrm{d}x\)，求 \(H'(y)\)。
+                    </div>
+                    <ol>
+                        <li><strong>认清角色</strong>：被积 \(f(x,y)=\cos(x+y)\)（对固定 \(y\)，关于 \(x\) 积分）；下限 \(a(y)=0\)，上限 \(b(y)=y\)。</li>
+                        <li><strong>预先算导数</strong>：\(a'(y)=0\)，\(b'(y)=1\)；偏导 \(f_{y}(x,y)=-\sin(x+y)\)（把 \(x\) 当常数）。</li>
+                        <li><strong>套莱布尼茨</strong>（三项）：
+                            \[
+                            H'(y)=\underbrace{f\bigl(b(y),y\bigr)\,b'(y)}_{\text{上限项}}-\underbrace{f\bigl(a(y),y\bigr)\,a'(y)}_{\text{下限项}}+\underbrace{\int_{a(y)}^{b(y)}f_{y}(x,y)\,\mathrm{d}x}_{\text{积分号内偏导}}.
+                            \]
+                            代入得
+                            \[
+                            H'(y)=\cos(y+y)\cdot 1-\cos(0+y)\cdot 0+\int_0^{y}\bigl(-\sin(x+y)\bigr)\,\mathrm{d}x
+                            =\cos(2y)-\int_0^{y}\sin(x+y)\,\mathrm{d}x.
+                            \]
+                        </li>
+                        <li><strong>算积分项</strong>：令 \(u=x+y\)，\(\mathrm{d}u=\mathrm{d}x\)；\(x:0\to y\) 时 \(u:y\to 2y\)。
+                            \[
+                            \int_0^{y}\sin(x+y)\,\mathrm{d}x=\int_{y}^{2y}\sin u\,\mathrm{d}u=\bigl[-\cos u\bigr]_{y}^{2y}=-\cos(2y)+\cos y.
+                            \]
+                        </li>
+                        <li><strong>合并</strong>：
+                            \[
+                            H'(y)=\cos(2y)-\bigl(-\cos(2y)+\cos y\bigr)=2\cos(2y)-\cos y.
+                            \]
+                        </li>
+                        <li><strong>核对（先积再导）</strong>：\(H(y)=\bigl[\sin(x+y)\bigr]_{x=0}^{y}=\sin(2y)-\sin y\)，两边对 \(y\) 求导得 \(2\cos(2y)-\cos y\)，与上一致。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>例题 2（与作业同型 · 上限 \(y^{2}\)）：</strong> 令 \(K(y)=\displaystyle\int_0^{y^{2}} \cos(y+x)\,\mathrm{d}x\)，求 \(K'(y)\)。
+                    </div>
+                    <ol>
+                        <li><strong>认清角色</strong>：\(f(x,y)=\cos(y+x)\)，\(a(y)=0\)，\(b(y)=y^{2}\)。（与作业同型：上限二次、被积同时含 \(y\)；作业把 \(\cos\) 换成 \(\sin\)。）</li>
+                        <li><strong>预先算导数</strong>：\(a'=0\)，\(b'(y)=2y\)；\(f_{y}(x,y)=-\sin(y+x)\)。</li>
+                        <li><strong>套莱布尼茨</strong>：
+                            \[
+                            K'(y)=f(y^{2},y)\cdot 2y-f(0,y)\cdot 0+\int_0^{y^{2}}f_{y}(x,y)\,\mathrm{d}x
+                            =2y\cos(y+y^{2})+\int_0^{y^{2}}\bigl(-\sin(y+x)\bigr)\,\mathrm{d}x.
+                            \]
+                            注意：上限项里的 \(f(y^{2},y)\) 是把 \(x=y^{2}\) <strong>代入后再</strong>乘 \(2y\)，不要写成 \(\cos(y+x)\) 还留着 \(x\)。
+                        </li>
+                        <li><strong>算积分项</strong>：
+                            \[
+                            \int_0^{y^{2}}\sin(y+x)\,\mathrm{d}x=\bigl[-\cos(y+x)\bigr]_{x=0}^{y^{2}}=-\cos(y+y^{2})+\cos y.
+                            \]
+                            故 \(\displaystyle\int_0^{y^{2}}\bigl(-\sin(y+x)\bigr)\,\mathrm{d}x=\cos(y+y^{2})-\cos y\)。
+                        </li>
+                        <li><strong>合并</strong>：
+                            \[
+                            K'(y)=2y\cos(y+y^{2})+\cos(y+y^{2})-\cos y
+                            =(2y+1)\cos(y+y^{2})-\cos y.
+                            \]
+                        </li>
+                        <li><strong>核对</strong>：先积 \(K(y)=\bigl[\sin(y+x)\bigr]_{0}^{y^{2}}=\sin(y+y^{2})-\sin y\)；再求导：
+                            \[
+                            K'(y)=\cos(y+y^{2})\cdot(1+2y)-\cos y,
+                            \]
+                            与上相同。
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:14px;">作业题 2：上限同样是 \(y^{2}\)，被积换成 \(\sin(y+x)\)（于是 \(f_{y}=\cos(y+x)\)）。步骤完全仿例题 2：写出上限项 \(2y\sin(y+y^{2})\)，再算 \(\int_0^{y^{2}}\cos(y+x)\,\mathrm{d}x\) 并合并。不要照抄例题 1 的 \(b'=1\)，也不要照抄例题 2 的 \(\cos\) 结果。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

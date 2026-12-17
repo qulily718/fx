@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261218">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>常微分复习 - 2026-12-18</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">常微分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261218">2026-12-18 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-18" class="content-section">
+
+            <div class="today-practice-box">
+                <h2>🔥 2026-12-18 练习题（Day B3 · 待定系数 + 叠加，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">非齐次常系数方程：先求齐次通解 \(y_h\)，再对右端<strong>分项</strong>设特解形式；若某项已是齐次解则整项乘以 \(t^{s}\)（\(s\) 为对应特征根重数）。各特解相加 + \(y_h\) = 通解。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（右端两项 · 叠加）：</strong> 求微分方程
+                    \[
+                    y''-3y'+2y=\mathrm{e}^{x}+2x+1
+                    \]
+                    的通解。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（重根共振）：</strong> 求微分方程
+                    \[
+                    y''-4y'+4y=\mathrm{e}^{2x}
+                    \]
+                    的通解。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：拆开右端 + 待定系数（对应题 1）</strong>
+                    <span class="method-title">方法：\(y=y_{h}+y_{p1}+y_{p2}+\cdots\)；每项单独设形、代入、定系数</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>叠加</strong>：若 \(L[y]=f_{1}+f_{2}\)，可先求 \(L[y_{p1}]=f_{1}\)、\(L[y_{p2}]=f_{2}\)，令 \(y_{p}=y_{p1}+y_{p2}\)。</li>
+                        <li>右端 \(\mathrm{e}^{\alpha x}\)：一般设 \(A\mathrm{e}^{\alpha x}\)；若 \(\alpha\) 是特征根（重数 \(s\)），改设 \(A x^{s}\mathrm{e}^{\alpha x}\)。</li>
+                        <li>右端为 \(k\) 次多项式时：先设同次待定多项式
+                            \[
+                            B_{k}x^{k}+B_{k-1}x^{k-1}+\cdots+B_{1}x+B_{0}.
+                            \]
+                            再检查特征方程是否含根 \(r=0\)（看的是特征根 \(r=0\) 的重数 \(s\)，不是笼统说「常数项」）：
+                            <ul style="margin:4px 0 0 1.1em;">
+                                <li>若 \(r=0\) <strong>不是</strong>特征根，直接用上面的待定多项式；</li>
+                                <li>若 \(r=0\) 是 \(s\) 重根，则把<strong>整个</strong>待定多项式再乘 \(x^{s}\)。</li>
+                            </ul>
+                            以一次多项式为例对照：\(r=0\) 不是特征根 → 设 \(Ax+B\)；\(r=0\) 单根 → 设 \(x(Ax+B)\)；\(r=0\) 二重根 → 设 \(x^{2}(Ax+B)\)。
+                        </li>
+                        <li>通解 = 齐次通解 + 各特解之和；不要把某一项特解的系数抄到另一项。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题 1（换方程 · 走通流程）：</strong> 求 \(y''-y=\mathrm{e}^{x}+x\) 的通解。
+                    </div>
+                    <ol>
+                        <li><strong>齐次</strong>：特征方程 \(r^{2}-1=0\)，根 \(r=\pm 1\)。\(y_{h}=c_{1}\mathrm{e}^{x}+c_{2}\mathrm{e}^{-x}\)。</li>
+                        <li><strong>拆右端</strong>：\(f_{1}=\mathrm{e}^{x}\)，\(f_{2}=x\)。两项各求一个特解再相加。</li>
+                        <li><strong>特解 1（是否共振）</strong>：\(\alpha=1\) 已是特征单根，\(s=1\)，不能只设 \(A\mathrm{e}^{x}\)，应设 \(y_{p1}=Ax\mathrm{e}^{x}\)。求导：
+                            \[
+                            y_{p1}'=A\mathrm{e}^{x}(1+x),\qquad y_{p1}''=A\mathrm{e}^{x}(2+x).
+                            \]
+                            代入 \(y''-y\)：
+                            \[
+                            y_{p1}''-y_{p1}=A\mathrm{e}^{x}\bigl[(2+x)-x\bigr]=2A\mathrm{e}^{x}=\mathrm{e}^{x}
+                            \Rightarrow A=\frac{1}{2}.
+                            \]
+                            故 \(y_{p1}=\dfrac{1}{2}x\mathrm{e}^{x}\)。
+                        </li>
+                        <li><strong>特解 2（多项式）</strong>：\(f_{2}=x\) 是一次多项式。\(0\) 不是特征根，不必再乘 \(x\)，设同次形 \(y_{p2}=Bx+C\)（含常数项，勿漏）。\(y_{p2}'=B\)，\(y_{p2}''=0\)，代入：
+                            \[
+                            0-(Bx+C)=x \Rightarrow -B=1,\ -C=0 \Rightarrow B=-1,\ C=0.
+                            \]
+                            故 \(y_{p2}=-x\)。
+                        </li>
+                        <li><strong>通解</strong>：\(y=y_{h}+y_{p1}+y_{p2}\)，即
+                            \[
+                            y=c_{1}\mathrm{e}^{x}+c_{2}\mathrm{e}^{-x}+\frac{1}{2}x\mathrm{e}^{x}-x.
+                            \]
+                        </li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>例题 2（与作业同型 · 指数共振 + 一次多项式）：</strong> 求 \(y''-y'-2y=\mathrm{e}^{-x}+3x+2\) 的通解。
+                    </div>
+                    <ol>
+                        <li><strong>齐次</strong>：特征方程 \(r^{2}-r-2=0\)，\((r-2)(r+1)=0\)，根 \(r=2,-1\)。
+                            \[
+                            y_{h}=c_{1}\mathrm{e}^{2x}+c_{2}\mathrm{e}^{-x}.
+                            \]
+                        </li>
+                        <li><strong>拆右端</strong>：\(f_{1}=\mathrm{e}^{-x}\)，\(f_{2}=3x+2\)。分别设特解。</li>
+                        <li><strong>特解 1</strong>：\(\alpha=-1\) 已是特征单根，设 \(y_{p1}=Ax\mathrm{e}^{-x}\)。求导：
+                            \[
+                            y_{p1}'=A(1-x)\mathrm{e}^{-x},\qquad
+                            y_{p1}''=A(x-2)\mathrm{e}^{-x}.
+                            \]
+                            代入 \(y''-y'-2y\)：
+                            \[
+                            A\mathrm{e}^{-x}\bigl[(x-2)-(1-x)-2x\bigr]
+                            =-3A\mathrm{e}^{-x}=\mathrm{e}^{-x}
+                            \Rightarrow A=-\frac{1}{3}.
+                            \]
+                            故 \(y_{p1}=-\dfrac{1}{3}x\mathrm{e}^{-x}\)。
+                        </li>
+                        <li><strong>特解 2</strong>：\(3x+2\) 是一次多项式，\(0\) 不是特征根，设 \(y_{p2}=Bx+C\)。则 \(y_{p2}'=B\)，\(y_{p2}''=0\)，代入：
+                            \[
+                            0-B-2(Bx+C)=-2Bx+(-B-2C)=3x+2.
+                            \]
+                            比较系数：\(-2B=3\Rightarrow B=-\dfrac{3}{2}\)；\(-B-2C=2\Rightarrow \dfrac{3}{2}-2C=2\Rightarrow C=-\dfrac{1}{4}\)。
+                            故 \(y_{p2}=-\dfrac{3}{2}x-\dfrac{1}{4}\)。
+                        </li>
+                        <li><strong>通解</strong>：
+                            \[
+                            y=c_{1}\mathrm{e}^{2x}+c_{2}\mathrm{e}^{-x}-\frac{1}{3}x\mathrm{e}^{-x}-\frac{3}{2}x-\frac{1}{4}.
+                            \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 与<strong>例题 2</strong>同型（右端 = 指数 + 一次多项式；指数项对应特征根要乘 \(x\)）。步骤仿例题 2：先求 \(y_{h}\) → 拆两项 → 判断 \(\mathrm{e}^{x}\) 是否共振、\(2x+1\) 是否因 \(r=0\) 而乘 \(x\) → 分别定系数再相加。不要照抄例题的特征根 \(\pm 1\) 或 \(2,-1\)，也不要把例题 2 的 \(A=-\tfrac13\)、\(B=-\tfrac32\) 套到作业方程上。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：特征重根 · 乘 \(x^{s}\)（对应题 2）</strong>
+                    <span class="method-title">方法：右端 \(\mathrm{e}^{\alpha x}\) 与特征根 \(\alpha\) 重数为 \(s\) ⇒ 特解形 \(x^{s}(\cdots)\mathrm{e}^{\alpha x}\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>\((r-\alpha)^{2}\) 二重根时，齐次通解已含 \(\mathrm{e}^{\alpha x}\) 与 \(x\mathrm{e}^{\alpha x}\)。右端再出现 \(\mathrm{e}^{\alpha x}\)，基本形 \(A\mathrm{e}^{\alpha x}\)、\(Ax\mathrm{e}^{\alpha x}\) 都会被齐次算子打成 \(0\)，必须再乘一个 \(x\)，设 \(y_{p}=Ax^{2}\mathrm{e}^{\alpha x}\)。</li>
+                        <li>一般：对应特征根重数为 \(s\) 时，特解在「不共振时的基本形」外再乘 \(x^{s}\)（二重根 \(s=2\)，乘的是 \(x^{2}\)，不是 \(x\)）。</li>
+                        <li>正确设形后只剩一个待定常数 \(A\)；求导代入后左边应化成「常数 \(\times\mathrm{e}^{\alpha x}\)」，与右端比较即得 \(A\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型共振 · 不同 \(\alpha\)）：</strong> 求 \(y''-2y'+y=\mathrm{e}^{x}\) 的通解。
+                    </div>
+                    <ol>
+                        <li><strong>齐次 · 认清重数</strong>：特征方程
+                            \[
+                            r^{2}-2r+1=(r-1)^{2}=0,
+                            \]
+                            故 \(r=1\) 是<strong>二重根</strong>（\(s=2\)）。齐次通解须含两项：
+                            \[
+                            y_{h}=c_{1}\mathrm{e}^{x}+c_{2}x\mathrm{e}^{x}=(c_{1}+c_{2}x)\mathrm{e}^{x}.
+                            \]
+                        </li>
+                        <li><strong>判断共振并设特解</strong>：右端是 \(\mathrm{e}^{x}\)，恰对应特征根 \(\alpha=1\)，且重数 \(s=2\)。
+                            <ul style="margin:4px 0 0 1.1em;">
+                                <li>若误设 \(A\mathrm{e}^{x}\) 或 \(Ax\mathrm{e}^{x}\)，它们已在 \(y_{h}\) 中，代入左边得 \(0\)，定不出系数。</li>
+                                <li>正确：在基本形 \(A\mathrm{e}^{x}\) 外再乘 \(x^{s}=x^{2}\)，设
+                                    \[
+                                    y_{p}=Ax^{2}\mathrm{e}^{x}.
+                                    \]
+                                </li>
+                            </ul>
+                        </li>
+                        <li><strong>逐次求导</strong>（把 \(A\mathrm{e}^{x}\) 提出来写方便）：
+                            \[
+                            y_{p}'=A\mathrm{e}^{x}(x^{2}+2x),\qquad
+                            y_{p}''=A\mathrm{e}^{x}(x^{2}+4x+2).
+                            \]
+                            （核对：\(y_{p}'=A\bigl(2x\mathrm{e}^{x}+x^{2}\mathrm{e}^{x}\bigr)\)；再对 \(y_{p}'\) 用乘积法则得上式。）
+                        </li>
+                        <li><strong>代入方程定 \(A\)</strong>：
+                            \[
+                            \begin{aligned}
+                            y_{p}''-2y_{p}'+y_{p}
+                            &=A\mathrm{e}^{x}\bigl[(x^{2}+4x+2)-2(x^{2}+2x)+x^{2}\bigr]\\
+                            &=A\mathrm{e}^{x}\bigl[x^{2}+4x+2-2x^{2}-4x+x^{2}\bigr]\\
+                            &=2A\mathrm{e}^{x}.
+                            \end{aligned}
+                            \]
+                            令等于右端 \(\mathrm{e}^{x}\)：
+                            \[
+                            2A\mathrm{e}^{x}=\mathrm{e}^{x}\Rightarrow A=\frac{1}{2}.
+                            \]
+                            故 \(y_{p}=\dfrac{1}{2}x^{2}\mathrm{e}^{x}\)。
+                        </li>
+                        <li><strong>通解</strong>：\(y=y_{h}+y_{p}\)，即
+                            \[
+                            y=(c_{1}+c_{2}x)\mathrm{e}^{x}+\frac{1}{2}x^{2}\mathrm{e}^{x}.
+                            \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 与本例同型：仍是二重根共振，只是 \(\alpha=2\)（方程 \(y''-4y'+4y=\mathrm{e}^{2x}\)）。步骤照抄结构即可——特征方程认 \(s=2\) → 设 \(Ax^{2}\mathrm{e}^{2x}\) → 求导代入定 \(A\) → 通解。不要照抄例题的 \(\mathrm{e}^{x}\) 或 \(A=\tfrac12\) 硬套到 \(\mathrm{e}^{2x}\) 上；也切勿只设 \(Ax\mathrm{e}^{2x}\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
