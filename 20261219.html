@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261219">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数分复习 - 2026-12-19</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261219">2026-12-19 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-19" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-19 练习题（Day D2 · 傅里叶，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">以 \(T=2l\) 为周期时，级数写成 \(\dfrac{a_0}{2}+\sum\bigl(a_n\cos\frac{n\pi x}{l}+b_n\sin\frac{n\pi x}{l}\bigr)\)，系数一律是 \(\dfrac1l\int_a^b\)。题 1 用真题原题练帕塞瓦尔等式与积分放缩；题 2 练偶函数分部积分求系数。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（2022 第 8 题原题）：</strong> 设 \(f(x),g(x)\) 在 \([a,b]\) 上可积，周期 \(T=2l=b-a\)。证明：\(f(x)\) 与 \(g(x)\) 展开为傅里叶级数后系数全部相等的充要条件是
+                    \[
+                    \int_a^b |f(x)-g(x)|\,\mathrm{d}x=0.
+                    \]
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（系数计算 · \(|x|\)）：</strong> 设 \(f(x)=|x|\)，\(x\in[-\pi,\pi]\)，并按 \(2\pi\) 周期延拓。求全部傅里叶系数 \(a_0,a_n,b_n\)，并写出傅里叶级数。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：傅里叶系数相等的充要条件（对应题 1）</strong>
+                    <span class="method-title">方法：充分性用 \(|\int|\le\int|\cdot|\) 直接放缩；必要性用帕塞瓦尔等式得 \(\int h^2=0\)，再用柯西–施瓦茨不等式得 \(\int|h|=0\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>一般周期 \(T=2l=b-a\) 的傅里叶系数</strong>（对 \([a,b]\) 上可积函数）：
+                            \[
+                            f(x)\sim\frac{a_0}{2}+\sum_{n=1}^{\infty}\left(a_n\cos\frac{n\pi x}{l}+b_n\sin\frac{n\pi x}{l}\right),
+                            \]
+                            \[
+                            a_n=\frac{1}{l}\int_a^b f(x)\cos\frac{n\pi x}{l}\,\mathrm{d}x\ (n\ge 0),\qquad
+                            b_n=\frac{1}{l}\int_a^b f(x)\sin\frac{n\pi x}{l}\,\mathrm{d}x\ (n\ge 1).
+                            \]
+                            当 \([a,b]=[-\pi,\pi]\) 时即 \(l=\pi\)。</li>
+                        <li><strong>帕塞瓦尔（Parseval）等式</strong>：若 \(h\) 在 \([a,b]\) 上平方可积，其傅里叶系数为 \(a_n,b_n\)，则帕塞瓦尔等式成立：
+                            \[
+                            \frac{1}{l}\int_a^b h^2(x)\,\mathrm{d}x
+                            =\frac{a_0^2}{2}+\sum_{n=1}^{\infty}(a_n^2+b_n^2).
+                            \]
+                            本题按通常高等数学中的黎曼可积理解：黎曼可积函数在闭区间上有界，因此平方可积，可以使用帕塞瓦尔等式。特别地，当全部系数为 \(0\) 时，立刻有 \(\displaystyle\int_a^b h^2(x)\,\mathrm{d}x=0\)。</li>
+                        <li><strong>积分柯西–施瓦茨不等式</strong>：对 \([a,b]\) 上平方可积函数 \(u,v\)，有：
+                            \[
+                            \left(\int_a^b u(x)v(x)\,\mathrm{d}x\right)^2
+                            \le
+                            \left(\int_a^b u^2(x)\,\mathrm{d}x\right)
+                            \left(\int_a^b v^2(x)\,\mathrm{d}x\right).
+                            \]
+                            取 \(u=|h|\)、\(v\equiv 1\)，就能由 \(\int h^2=0\) 推出 \(\int |h|=0\)。</li>
+                        <li><strong>积分绝对值不等式</strong>：\(\displaystyle\left|\int_a^b \phi(x)\,\mathrm{d}x\right|\le\int_a^b|\phi(x)|\,\mathrm{d}x\)（\(a\lt b\)），配合 \(|\cos|\le 1\)、\(|\sin|\le 1\) 证充分性。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 区间 \([0,4]\)、周期 \(T=4\) 的双函数版）：</strong> 设 \(u(x),v(x)\) 在 \([0,4]\) 上可积，按周期 \(T=4\)（半周期 \(l=2\)）展开为傅里叶级数。证明：\(u(x)\) 与 \(v(x)\) 的傅里叶系数全部相等的充要条件是
+                        \[
+                        \int_0^4 |u(x)-v(x)|\,\mathrm{d}x=0.
+                        \]
+                    </div>
+                    <ol>
+                        <li><strong>第一步：作差转化（把「两函数相等」化为「差函数归零」）</strong>：
+                            令 \(w(x)=u(x)-v(x)\)，则 \(w\) 在 \([0,4]\) 上可积。记 \(T=4,\ l=2\) 时的傅里叶系数为
+                            \[
+                            a_n(w)=\frac12\int_0^4 w(x)\cos\frac{n\pi x}{2}\,\mathrm{d}x\ (n\ge 0),\qquad
+                            b_n(w)=\frac12\int_0^4 w(x)\sin\frac{n\pi x}{2}\,\mathrm{d}x\ (n\ge 1).
+                            \]
+                            由定积分线性性，\(a_n(w)=a_n(u)-a_n(v)\)，\(b_n(w)=b_n(u)-b_n(v)\)。因此：
+                            「\(u,v\) 全部系数相等」 \(\Longleftrightarrow\) 「\(a_n(w)=0\,(n\ge 0)\) 且 \(b_n(w)=0\,(n\ge 1)\)」。</li>
+                        <li><strong>第二步：充分性（\(\Leftarrow\)）</strong>：
+                            已知 \(\displaystyle\int_0^4 |u(x)-v(x)|\,\mathrm{d}x=\int_0^4 |w(x)|\,\mathrm{d}x=0\)。
+                            <ul style="margin:6px 0 0 1.2em;">
+                                <li>对任意 \(n\ge 0\)，由积分绝对值不等式和 \(\left|\cos\dfrac{n\pi x}{2}\right|\le 1\)：
+                                    \[
+                                    0\le |a_n(w)|=\left|\frac12\int_0^4 w(x)\cos\frac{n\pi x}{2}\,\mathrm{d}x\right|
+                                    \le \frac12\int_0^4 |w(x)|\left|\cos\frac{n\pi x}{2}\right|\mathrm{d}x
+                                    \le \frac12\int_0^4 |w(x)|\,\mathrm{d}x=0,
+                                    \]
+                                    故 \(a_n(w)=0\)，即 \(a_n(u)=a_n(v)\)（\(n\ge 0\)）。</li>
+                                <li>对任意 \(n\ge 1\)，同理利用 \(\left|\sin\dfrac{n\pi x}{2}\right|\le 1\)：
+                                    \[
+                                    0\le |b_n(w)|=\left|\frac12\int_0^4 w(x)\sin\frac{n\pi x}{2}\,\mathrm{d}x\right|
+                                    \le \frac12\int_0^4 |w(x)|\left|\sin\frac{n\pi x}{2}\right|\mathrm{d}x
+                                    \le \frac12\int_0^4 |w(x)|\,\mathrm{d}x=0,
+                                    \]
+                                    故 \(b_n(w)=0\)，即 \(b_n(u)=b_n(v)\)（\(n\ge 1\)）。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第三步：必要性（\(\Rightarrow\)）</strong>：
+                            已知 \(u,v\) 全部系数相等，由第一步得 \(a_n(w)=0\,(n\ge 0)\) 且 \(b_n(w)=0\,(n\ge 1)\)。
+                            <ul style="margin:6px 0 0 1.2em;">
+                                <li><strong>帕塞瓦尔等式（得平方积分为 \(0\)）</strong>：因为 \(u,v\) 在 \([0,4]\) 上黎曼可积，所以 \(w=u-v\) 也在 \([0,4]\) 上黎曼可积，从而 \(w\) 平方可积。此时 \(l=2\)，可以使用帕塞瓦尔等式：
+                                    \[
+                                    \frac12\int_0^4 w^2(x)\,\mathrm{d}x=\frac{a_0(w)^2}{2}+\sum_{n=1}^{\infty}\bigl(a_n(w)^2+b_n(w)^2\bigr)=0,
+                                    \]
+                                    从而 \(\displaystyle\int_0^4 w^2(x)\,\mathrm{d}x=0\)。</li>
+                                <li><strong>柯西–施瓦茨不等式（从 \(w^2\) 推到 \(|w|\)）</strong>：把 \(|w(x)|\) 看成 \(|w(x)|\cdot 1\)，
+                                    \[
+                                    0\le \left(\int_0^4 |w(x)|\,\mathrm{d}x\right)^2
+                                    =\left(\int_0^4 |w(x)|\cdot 1\,\mathrm{d}x\right)^2
+                                    \le \left(\int_0^4 w^2(x)\,\mathrm{d}x\right)\left(\int_0^4 1^2\,\mathrm{d}x\right)
+                                    =0\cdot 4=0.
+                                    \]
+                                    又 \(\displaystyle\int_0^4 |w(x)|\,\mathrm{d}x\ge 0\)，故 \(\displaystyle\int_0^4 |u(x)-v(x)|\,\mathrm{d}x=0\)。</li>
+                            </ul>
+                        </li>
+                        <li><strong>防坑提醒</strong>：仅知「可积」时，不要由 \(\int w^2=0\) 直接写「\(w(x)\equiv 0\)」（可积函数允许在有限点非零）；用柯西–施瓦茨直接推 \(\int|w|=0\) 最严谨。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1（2022 第 8 题原题）与本例步步同型：把 \([0,4]\)、\(l=2\)、区间长度 \(4\) 换成一般区间 \([a,b]\)、半周期 \(l=\dfrac{b-a}{2}\)、区间长度 \(b-a=2l\)，函数 \(u,v\) 换成 \(f,g\)，按「作差转化 → 充分性放缩 → 必要性（帕塞瓦尔 + 柯西–施瓦茨）」三步写全即可。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：偶函数傅里叶展开 + 分部积分（对应题 2）</strong>
+                    <span class="method-title">方法：先判偶函数得 \(b_n=0\) → 减半区间算 \(a_0,a_n\)（分部积分）→ 整理 \((-1)^n\) → 写级数（注意 \(\dfrac{a_0}{2}\)）</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>偶函数简化</strong>：若 \(f(-x)=f(x)\)，则 \(f(x)\sin nx\) 为奇函数，故 \(b_n=0\)（\(n\ge 1\)）；\(f(x)\cos nx\) 为偶函数，故
+                            \[
+                            a_0=\frac2\pi\int_0^{\pi}f(x)\,\mathrm{d}x,\qquad
+                            a_n=\frac2\pi\int_0^{\pi}f(x)\cos nx\,\mathrm{d}x\ (n\ge 1).
+                            \]
+                        </li>
+                        <li><strong>分部积分要点</strong>：算 \(\displaystyle\int_0^{\pi} x^k\cos nx\,\mathrm{d}x\) 时，令 \(u=x^k\)、\(\mathrm{d}v=\cos nx\,\mathrm{d}x\)，利用 \(\sin(n\pi)=0\)、\(\cos(n\pi)=(-1)^n\) 化简边界项。</li>
+                        <li><strong>狄利克雷收敛（自核用）</strong>：分段光滑周期函数在连续点收敛到 \(f(x)\)，在跳跃点收敛到左右极限平均；算出级数后可代 \(x=0\) 或 \(x=\pi\) 快速验算。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 偶函数 + 分部积分）：</strong> 设 \(f(x)=x^2\)（\(x\in[-\pi,\pi]\)），按 \(2\pi\) 周期延拓。求全部傅里叶系数 \(a_0,a_n,b_n\)，并写出傅里叶级数。
+                    </div>
+                    <ol>
+                        <li><strong>判奇偶</strong>：\(f(-x)=(-x)^2=x^2=f(x)\)，是偶函数，故全体 \(b_n=0\)（\(n\ge 1\)）。</li>
+                        <li><strong>算 \(a_0\)</strong>：
+                            \[
+                            a_0=\frac2\pi\int_0^{\pi}x^2\,\mathrm{d}x=\frac2\pi\cdot\frac{\pi^3}{3}=\frac{2\pi^2}{3},
+                            \qquad\text{故级数常数项 }\frac{a_0}{2}=\frac{\pi^2}{3}.
+                            \]
+                        </li>
+                        <li><strong>算 \(a_n\)（\(n\ge 1\)，分部积分）</strong>：
+                            \[
+                            \begin{aligned}
+                            \int_0^{\pi}x^2\cos nx\,\mathrm{d}x
+                            &=\left[x^2\frac{\sin nx}{n}\right]_0^{\pi}-\frac{2}{n}\int_0^{\pi}x\sin nx\,\mathrm{d}x\\
+                            &=0-\frac{2}{n}\left(\left[-x\frac{\cos nx}{n}\right]_0^{\pi}+\frac{1}{n}\int_0^{\pi}\cos nx\,\mathrm{d}x\right)\\
+                            &=-\frac{2}{n}\left(-\frac{\pi(-1)^n}{n}+0\right)=\frac{2\pi(-1)^n}{n^2}.
+                            \end{aligned}
+                            \]
+                            乘以前面的 \(\dfrac2\pi\)：
+                            \[
+                            a_n=\frac2\pi\cdot\frac{2\pi(-1)^n}{n^2}=\frac{4(-1)^n}{n^2}\qquad(n\ge 1).
+                            \]
+                        </li>
+                        <li><strong>写傅里叶级数</strong>（别忘把 \(a_0\) 除以 \(2\)）：
+                            \[
+                            f(x)\sim\frac{\pi^2}{3}+\sum_{n=1}^{\infty}\frac{4(-1)^n}{n^2}\cos nx.
+                            \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2（\(f(x)=|x|\)）与本例完全同型（且更简单）：同样是偶函数（\(b_n=0\)），在 \([0,\pi]\) 上 \(|x|=x\)，算 \(a_n\) 只需<strong>一次</strong>分部积分。算完后把 \((-1)^n-1\) 按奇偶 \(n\) 化简，常数项写 \(\dfrac{a_0}{2}\)，不要照抄本例的 \(\dfrac{\pi^2}{3}\) 和 \(\dfrac{4(-1)^n}{n^2}\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
