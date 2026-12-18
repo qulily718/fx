@@ -242,6 +242,62 @@
         .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
         .highlight { color: #c0392b; font-weight: bold; }
 
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         .region-fig {
             margin: 12px 0 14px;
             background: #fff;
@@ -506,12 +562,12 @@
                         <strong>例题：</strong> 证明 \((P\to Q)\land P\Rightarrow Q\)（假言推理）。
                     </div>
                     <ol>
-                        <li>前提：\((P\to Q)\land P\)。</li>
-                        <li>\(P\to Q\)：由 (1) 化简。</li>
-                        <li>\(P\)：由 (1) 化简。</li>
-                        <li>\(Q\)：由 (2)、(3) 假言推理。</li>
-                        <li>结论 \(Q\) 成立，所以 \((P\to Q)\land P\Rightarrow Q\)。</li>
+                        <li>\((P\to Q)\land P\)（前提）</li>
+                        <li>\(P\to Q\)（由第1行合取化简）</li>
+                        <li>\(P\)（由第1行合取化简）</li>
+                        <li>\(Q\)（由第2、3行假言推理）</li>
                     </ol>
+                    <p style="margin:4px 0 0;">因此结论 \(Q\) 成立，原蕴含式得证。</p>
                     <div class="practice-question" style="margin-top:14px;">
                         <strong>补充例题（与题 1 同型，字母变化）：</strong> 证明 \((P\land R)\Rightarrow(R\to P)\)。
                     </div>
@@ -561,6 +617,68 @@
                         <li>\(\Leftrightarrow\neg P\)：同一律。</li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">作业题 2 提示：先使用蕴含等值式将两个 \(\to\) 换成析取，再使用双重否定律处理 \(\neg\neg P\)，之后通过交换律和分配律整理，最后使用互补律与同一律化简。每一步只用一条等价式，并在右边标明具体名称。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页题 1、题 2 的手写解答。下面按「你写了什么 → 哪里对/错 → 要怎么改补」逐条说明。</p>
+
+                <div class="grade-item">
+                    <h3>题1：\((P\land Q)\Rightarrow(P\to Q)\)</h3>
+                    <p><span class="grade-ok">思路对</span>；<span class="grade-bad">格式不合格</span>（题面要求四行蕴含证明，每行右边写依据）。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的（叙述段）：</strong><br>
+                        「\(P\land Q\) 成立，故 \(P,Q\) 成立。且 \(P\) 成立时，\(Q\) 也成立。故 \(P\to Q\) 成立。」
+                    </div>
+                    <p>意思等价于：从合取抽出 \(P\) 与 \(Q\)，再用「有 \(Q\) 就可引入 \(P\to Q\)」。逻辑方向正确，但没有按编号分行，也没有写「前提 / 化简 / 引入蕴含」等依据。</p>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>改成下面四行（不要真值表、不要写成一段话）：
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(P\land Q\)（前提）</li>
+                            <li>\(P\)（1，合取化简）</li>
+                            <li>\(Q\)（1，合取化简）</li>
+                            <li>\(P\to Q\)（3，由 \(Q\) 引入蕴含；因为 \(P\to Q\Leftrightarrow\neg P\lor Q\)）</li>
+                        </ol>
+                        注意：题面用的是 \(\Rightarrow\)（蕴含证明），中间行不要写 \(\Leftrightarrow\)。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>题2：\((P\to Q)\land(\neg P\to Q)\Leftrightarrow Q\)</h3>
+                    <p><span class="grade-ok">最终结论 \(Q\) 正确</span>；前两步也对；<span class="grade-bad">分配律那一步写错</span>；全程<span class="grade-bad">未写等价式名称</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(\Leftrightarrow(\neg P\lor Q)\land(\neg\neg P\lor Q)\)　—— 对（应为「蕴含等值式」）</li>
+                            <li>\(\Leftrightarrow(\neg P\lor Q)\land(P\lor Q)\)　—— 对（应为「双重否定律」）</li>
+                            <li>\(\Leftrightarrow(\neg P\lor P)\lor Q\)　—— <span class="grade-bad">错</span></li>
+                            <li>\(\Leftrightarrow Q\)　—— 结论碰巧对，但上一步已错，推导链不成立</li>
+                        </ol>
+                    </div>
+                    <p>正确分配律（逆用）：\((A\lor C)\land(B\lor C)\Leftrightarrow(A\land B)\lor C\)。这里 \(A=\neg P\)，\(B=P\)，\(C=Q\)，中间应是<strong>合取</strong> \(\neg P\land P\)，不是析取 \(\neg P\lor P\)。</p>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>整条链改成（每步右边写名称）：
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\((P\to Q)\land(\neg P\to Q)\)（原式）</li>
+                            <li>\(\Leftrightarrow(\neg P\lor Q)\land(\neg\neg P\lor Q)\)（蕴含等值式）</li>
+                            <li>\(\Leftrightarrow(\neg P\lor Q)\land(P\lor Q)\)（双重否定律）</li>
+                            <li>\(\Leftrightarrow(\neg P\land P)\lor Q\)（分配律，逆用）</li>
+                            <li>\(\Leftrightarrow 0\lor Q\)（互补律／矛盾）</li>
+                            <li>\(\Leftrightarrow Q\)（同一律）</li>
+                        </ol>
+                        特别注意：第 4 步是 \((\neg P\land P)\lor Q\)，不要写成 \((\neg P\lor P)\lor Q\)（那会变成 \(1\lor Q\Leftrightarrow 1\)，与 \(Q\) 不等价）。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>蕴含证明的基本思路已经掌握，能够从前提出发，通过合取化简得到命题，并正确引入蕴含。</li>
+                        <li><strong>需要加强：</strong>等价变形中的分配律还不够熟练，尤其要注意合取和析取不能混淆。使用分配律逆用时，要明确两个不同部分之间使用合取，再与公共部分做析取。</li>
+                        <li><strong>练习建议：</strong>重新独立订正题2，重点检查每一步是否真正等价，以及每一步使用的等价式名称。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>总体来看，蕴含证明的基本思路已经掌握，能够从前提出发逐步推出结论。当前主要问题是等价变形的熟练度，尤其是分配律逆用时，容易混淆合取和析取。下一阶段应重点训练每一步等价变形的准确性，以及规范标注等价式名称。</p>
                 </div>
             </div>
 

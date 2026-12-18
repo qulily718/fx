@@ -242,6 +242,62 @@
         .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
         .highlight { color: #c0392b; font-weight: bold; }
 
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         .region-fig {
             margin: 12px 0 14px;
             background: #fff;
@@ -586,6 +642,80 @@
                         <li>同样既非空集也非全集，所以既不是永假式，也不是重言式。若某公式的主析取是 \(\Sigma(0,1,\ldots,7)\)，才说主合取「恒真／空」；若主析取为空，才说主析取「恒假」。</li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">作业题 2 与上面两道例题同型：先求 \((P\lor Q)\land(\neg Q\lor R)\) 的主析取（可用真值表或分配成小项），再对编号取补得主合取。最后用「全集 / 空集」回答重言式与永假式那一问。不要照抄 \(\Sigma(1,3,6,7)\) 或 \(\Sigma(0,1,5,7)\)。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页题 1、题 2 的手写解答（含第二页真值表）。下面按「你写了什么 → 哪里对/错 → 要怎么改补」逐条说明。</p>
+
+                <div class="grade-item">
+                    <h3>题1：求主析取 / 主合取范式</h3>
+                    <p><span class="grade-ok">化简与最终 \(\Sigma\)、\(\Pi\) 都正确</span>。过程清楚，可作为范例保留；只需注意书写规范上的小缺口。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的化简链：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>原式 \(\bigl((\neg P\to Q)\land(R\to\neg P)\bigr)\lor\neg(Q\to\neg P)\)</li>
+                            <li>\(\Leftrightarrow\bigl((\neg\neg P\lor Q)\land(\neg R\lor\neg P)\bigr)\lor\neg(\neg Q\lor\neg P)\)　—— 对（蕴含等值式）</li>
+                            <li>\(\Leftrightarrow\bigl((P\lor Q)\land(\neg R\lor\neg P)\bigr)\lor(P\land Q)\)　—— 对（双重否定 + 德摩根）</li>
+                            <li>\(\Leftrightarrow(P\land\neg R)\lor(Q\land\neg R)\lor(Q\land\neg P)\lor(P\land Q)\)　—— 对（分配展开；其中出现的 \(P\land\neg P=0\) 由互补律／矛盾律去掉，不是无理由删除）</li>
+                            <li>\(\Leftrightarrow Q\lor(P\land\neg R)\)　—— 对（见下方合并说明）</li>
+                        </ol>
+                        <p style="margin:8px 0 4px;">从展开式到最后一步时：先把含 \(Q\) 的三项提出公因子，</p>
+                        \[
+                        \begin{aligned}
+                        &(Q\land\neg R)\lor(Q\land\neg P)\lor(P\land Q)\\
+                        =& Q\land(\neg R\lor\neg P\lor P)\\
+                        =& Q\land 1\\
+                        =& Q
+                        \end{aligned}
+                        \]
+                        <p style="margin:4px 0 8px;">再与剩下的 \(P\land\neg R\) 析取，整个式子化为 \(Q\lor(P\land\neg R)\)。</p>
+                        <strong>真值表（按 \(PQR\) 编号 \(0\)–\(7\)）你填的原式真假：</strong>
+                        \(0,0,1,1,1,0,1,1\)。<br>
+                        真值行编号 \(2,3,4,6,7\) → 你写 \(\Sigma(2,3,4,6,7)\)；假值行 \(0,1,5\) → 你写 \(\Pi(0,1,5)\)。与 \(Q\lor(P\land\neg R)\) 一致，答案正确。
+                    </div>
+                    <div class="grade-fix">
+                        <strong>建议补一句（非必错，但更贴题面习惯）：</strong>
+                        写出主析取后，主合取用下标取补说明：
+                        \[
+                        \{0,1,2,3,4,5,6,7\}\setminus\{2,3,4,6,7\}=\{0,1,5\}
+                        \Rightarrow\Pi(0,1,5).
+                        \]
+                        这样不必再扫一遍假值行。化简链若老师要求每步写等价式名称，请补上「蕴含等值式 / 双重否定律 / 德摩根律 / 分配律」等字样。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>题2：\((P\lor Q)\land(\neg Q\lor R)\)</h3>
+                    <p><span class="grade-ok">真值表与 \(\Sigma(3,4,5,7)\)、\(\Pi(0,1,2,6)\) 正确</span>；
+                    <span class="grade-bad">未按「下标取补」写出主合取的过程说明</span>；
+                    <span class="grade-bad">未答重言式／永假式说明题</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际做的：</strong>
+                        <ul style="margin:6px 0 0 1.2em;">
+                            <li>列出 \(P,Q,R\)、\(P\lor Q\)、\(\neg Q\lor R\)、原式八行；中间列与结果列均核对正确。</li>
+                            <li>真值行：\(3,4,5,7\) → \(\Sigma(3,4,5,7)\)（主析）。</li>
+                            <li>假值行：\(0,1,2,6\) → \(\Pi(0,1,2,6)\)（主合）。数字对，但题面要求主合取由主析取<strong>取补直接写出</strong>，不要靠再扫假值行当成第二套答案。</li>
+                        </ul>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求（两处必补）：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>在 \(\Sigma(3,4,5,7)\) 后面加一句：补集是 \(\{0,1,2,6\}\)，故主合取范式为 \(\Pi(0,1,2,6)\)。</li>
+                            <li>说明题参考答法：重言式对所有赋值都真，主析取是全部小项 \(\Sigma(0,1,\ldots,7)\)，主合取没有大项可写，习惯只说「恒真／主合取为空」；永假式主析取为空（习惯只说「恒假」），主合取是全部大项 \(\Pi(0,1,\ldots,7)\)。本题编号既非空也非全集 \(\{0,\ldots,7\}\)，故<strong>既非重言式也非永假式</strong>。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>主析取范式、主合取范式的计算和编号掌握得不错，真值表也做对了，两个题目的最终范式结果均正确。</li>
+                        <li><strong>需要加强：</strong>目前主要欠缺的是按题目要求展示完整过程，以及完整回答文字说明题。特别是主合取范式要能够通过主析取编号取补得到，并写出补集；遇到重言式、永假式时，也要说明其特殊情况。</li>
+                        <li><strong>练习建议：</strong>订正题2，补齐下标取补的过程，并独立完成重言式与永假式的说明。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>总体来看，主范式的计算和编号掌握得比较好，真值表结果也正确，说明基本概念和计算能力没有明显问题。当前短板主要在答题规范：不能只给最终编号，还要按照题目要求展示下标取补过程，并完整回答文字说明题。下一阶段应重点培养审题和完整作答的习惯。</p>
                 </div>
             </div>
 
