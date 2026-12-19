@@ -34,12 +34,31 @@
         return course.status;
     }
 
+    function loadGraded(course) {
+        return fetch("graded.json", { cache: "no-store" })
+            .then(function (res) { return res.ok ? res.json() : {}; })
+            .then(function (obj) {
+                var map = {};
+                var list = obj && course && obj[course.id];
+                if (!Array.isArray(list)) return map;
+                list.forEach(function (key) {
+                    if (/^\d{8}$/.test(String(key))) map[String(key)] = true;
+                });
+                return map;
+            })
+            .catch(function () { return {}; });
+    }
+
     var style = document.createElement("style");
     style.textContent =
         ".fx-courses{display:flex;gap:6px;margin:0 0 12px;}" +
         ".fx-courses button{flex:1;border:1px solid #d5dde0;background:#f4f7f6;color:#2c3e50;" +
         "border-radius:8px;padding:6px 0;font-size:0.85rem;cursor:pointer;line-height:1.2;}" +
-        ".fx-courses button.is-on{background:#2c3e50;color:#fff;border-color:#2c3e50;}";
+        ".fx-courses button.is-on{background:#2c3e50;color:#fff;border-color:#2c3e50;}" +
+        ".cal-day.graded,.day.graded,.cal-day.current.graded,.day.today.graded{" +
+        "background:linear-gradient(to bottom,#27ae60 0 66.666%,#7c3aed 66.666% 100%)!important;color:#fff!important;font-weight:600;cursor:pointer;}" +
+        ".cal-day.graded:hover,.day.graded:hover{filter:brightness(0.94);}" +
+        ".cal-legend .graded,.legend .dot.graded{background:linear-gradient(to bottom,#27ae60 0 66.666%,#7c3aed 66.666% 100%);}";
     document.head.appendChild(style);
 
     window.FX_COURSES = COURSES;
@@ -48,4 +67,5 @@
     window.fxCourseFile = fileOf;
     window.fxCourseDaysUrl = daysUrl;
     window.fxCourseStatusUrl = statusUrl;
+    window.fxLoadGraded = loadGraded;
 })();

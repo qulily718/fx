@@ -196,6 +196,7 @@
             var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
             var available = {};
             var statusMap = {};
+            var gradedMap = {};
             var course = window.fxCourseFromLocation();
             var view = new Date();
             view.setDate(1);
@@ -246,6 +247,12 @@
                     .catch(function () { statusMap = {}; });
             }
 
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
             function loadFromGitHub() {
                 return fetch("https://api.github.com/repos/qulily718/fx/contents/")
                     .then(function (res) { return res.ok ? res.json() : []; })
@@ -269,7 +276,7 @@
             }
 
             function probeMonth() {
-                return Promise.all([loadDaysManifest(), loadStatus()]).then(function (r) {
+                return Promise.all([loadDaysManifest(), loadStatus(), loadGraded()]).then(function (r) {
                     if (r[0]) return;
                     if (course.id !== "fx") return;
                     return loadFromGitHub();
@@ -314,7 +321,11 @@
                     var enabled = !!available[key];
                     var cls = "day ";
                     if (enabled) {
-                        cls += statusMap[key] === true ? "done" : "todo";
+                        if (gradedMap[key]) {
+                            cls += "graded";
+                        } else {
+                            cls += statusMap[key] === true ? "done" : "todo";
+                        }
                     } else {
                         cls += "disabled";
                     }
@@ -356,6 +367,7 @@
                     '<div class="legend">' +
                     '<span><i class="dot done"></i>已完成</span>' +
                     '<span><i class="dot todo"></i>未完成</span>' +
+                    '<span><i class="dot graded"></i>已批改</span>' +
                     '<span><i class="dot off"></i>无页面</span>' +
                     "</div>" +
                     "</div>" +
@@ -374,7 +386,7 @@
                     view.setMonth(view.getMonth() + 1);
                     showMonth();
                 };
-                app.querySelectorAll(".day.done, .day.todo").forEach(function (btn) {
+                app.querySelectorAll(".day.done, .day.todo, .day.graded").forEach(function (btn) {
                     btn.onclick = function () {
                         location.href = btn.getAttribute("data-file");
                     };

@@ -554,6 +554,7 @@
             var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
             var available = {};
             var statusMap = {};
+            var gradedMap = {};
             var pageCourse = window.fxCourseFromLocation();
             var course = pageCourse;
             var toggle = document.getElementById('date-toggle');
@@ -631,6 +632,12 @@
                     .catch(function () { statusMap = {}; });
             }
 
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
             function loadFromGitHub() {
                 return fetch('https://api.github.com/repos/qulily718/fx/contents/')
                     .then(function (res) { return res.ok ? res.json() : []; })
@@ -662,7 +669,7 @@
 
             function probeMonth(year, monthIndex) {
                 var last = new Date(year, monthIndex + 1, 0).getDate();
-                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
                     if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
                     var tasks = [];
                     for (var d = 1; d <= last; d++) {
@@ -696,7 +703,11 @@
                     var enabled = !!available[key];
                     var cls = 'cal-day ';
                     if (enabled) {
-                        cls += statusMap[key] === true ? 'done' : 'todo';
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
                     } else {
                         cls += 'disabled';
                     }
@@ -729,6 +740,7 @@
                     '<div class="cal-legend">' +
                     '<span><i class="done"></i>已完成</span>' +
                     '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
                     '<span><i class="off"></i>无页面</span>' +
                     '</div>';
 
@@ -748,13 +760,14 @@
                         course = window.fxCourseById(btn.getAttribute('data-course'));
                         available = {};
                         statusMap = {};
+                        gradedMap = {};
                         manifestPromise = null;
                         probed = {};
                         if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
                         showMonth();
                     };
                 });
-                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
                     btn.onclick = function () {
                         var key = btn.getAttribute('data-key');
                         if (course.id === pageCourse.id && key === pageKey) {
