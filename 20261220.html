@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261220">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数学分析复习 - 2026-12-20</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261220">2026-12-20 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-20" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-20 练习题（Day D3a · Euler 积分，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先按通用破题法认区间、对形状，化成 \(B\) 或 \(\Gamma\) 再求值。今日作业两题分别练「\([0,1]\) 代数型」和「\(\sin\cos\) 型」；讲解里另列无穷区间型、指数型供对照。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（习题 15.3 第 1 题 (1) 原题）：</strong> 计算
+                    \[
+                    \int_{0}^{1}\sqrt{x-x^{2}}\,\mathrm{d}x.
+                    \]
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（习题 15.3 第 1 题 (6) 原题）：</strong> 计算
+                    \[
+                    \int_{0}^{\pi/2}\sin^{7}x\cos^{1/2}x\,\mathrm{d}x.
+                    \]
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📖 Euler 积分：常见形式一览</strong>
+                    <span class="method-title">核心就两类：\(\Gamma\)（第二类欧拉积分）与 \(B\)（第一类欧拉积分）；其余是它们的换元变形</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>定义与基本值：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>第二类</strong>：\(\Gamma(s)=\displaystyle\int_0^{\infty}x^{s-1}e^{-x}\,\mathrm{d}x\)（\(s\gt 0\)）。常用值：\(\Gamma(1)=1\)，\(\Gamma(1/2)=\sqrt{\pi}\)；递推 \(\Gamma(s+1)=s\Gamma(s)\)，故 \(\Gamma(n+1)=n!\)。</li>
+                        <li><strong>第一类</strong>：\(B(m,n)=\displaystyle\int_0^1 t^{m-1}(1-t)^{n-1}\,\mathrm{d}t\)（\(m,n\gt 0\)），且
+                            \[
+                            B(m,n)=\frac{\Gamma(m)\Gamma(n)}{\Gamma(m+n)}=B(n,m).
+                            \]
+                        </li>
+                    </ol>
+                    <strong style="display:block;margin-top:10px;">\(B\) 的几种等价写法（考试常考「认出是哪一种」）：</strong>
+                    <ol style="margin:8px 0 0 1.2em;" start="3">
+                        <li><strong>\([0,1]\) 标准形</strong>：上面的 \(\displaystyle\int_0^1 t^{m-1}(1-t)^{n-1}\,\mathrm{d}t\)（作业题 1）。</li>
+                        <li><strong>三角函数形</strong>：\(\displaystyle\int_0^{\pi/2}\sin^{p}\theta\cos^{q}\theta\,\mathrm{d}\theta=\dfrac12 B\bigl(\dfrac{p+1}{2},\dfrac{q+1}{2}\bigr)\)（\(p,q\gt -1\)；作业题 2）。令 \(t=\sin^{2}\theta\)。</li>
+                        <li><strong>无穷区间形</strong>：\(\displaystyle\int_0^{\infty}\dfrac{t^{m-1}}{(1+t)^{m+n}}\,\mathrm{d}t=B(m,n)\)（\(m,n\gt 0\)）。令 \(t=\dfrac{u}{1-u}\) 可化回 \([0,1]\)。</li>
+                        <li><strong>幂次分母形</strong>（习题常见）：\(\displaystyle\int_0^{\infty}\dfrac{x^{m-1}}{1+x^{n}}\,\mathrm{d}x=\dfrac{\pi}{n\sin(m\pi/n)}\)（\(n\gt m\gt 0\)）。令 \(t=x^{n}\)，则
+                            \[
+                            x=t^{1/n},\qquad
+                            \mathrm{d}x=\frac1n t^{1/n-1}\,\mathrm{d}t.
+                            \]
+                            因此
+                            \[
+                            \begin{aligned}
+                            \int_0^{\infty}\frac{x^{m-1}}{1+x^{n}}\,\mathrm{d}x
+                            &=\frac1n\int_0^{\infty}
+                            \frac{t^{m/n-1}}{1+t}\,\mathrm{d}t\\
+                            &=\frac1n B\Bigl(\frac mn,1-\frac mn\Bigr)\\
+                            &=\frac1n\Gamma\Bigl(\frac mn\Bigr)
+                            \Gamma\Bigl(1-\frac mn\Bigr)\\
+                            &=\frac{\pi}{n\sin(m\pi/n)}.
+                            \end{aligned}
+                            \]
+                            最后一步用 \(\Gamma\) 反射公式
+                            \[
+                            \Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin(\pi z)},
+                            \qquad 0\lt z\lt 1.
+                            \]
+                            这里 \(z=m/n\)，由 \(n\gt m\gt 0\) 保证 \(0\lt z\lt 1\)。</li>
+                    </ol>
+                    <strong style="display:block;margin-top:10px;">直接落到 \(\Gamma\) 的变形：</strong>
+                    <ol style="margin:8px 0 0 1.2em;" start="7">
+                        <li>\(\displaystyle\int_0^{\infty}x^{a-1}e^{-bx}\,\mathrm{d}x=\dfrac{\Gamma(a)}{b^{a}}\)（\(a,b\gt 0\)）：令 \(u=bx\)。</li>
+                        <li>\(\displaystyle\int_0^{\infty}x^{m}e^{-x^{n}}\,\mathrm{d}x=\dfrac{1}{n}\Gamma\bigl(\dfrac{m+1}{n}\bigr)\)（\(m,n\gt 0\)）：令 \(u=x^{n}\)。</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 通用破题法：认出并计算 Euler 积分</strong>
+                    <span class="method-title">方法：看区间 → 看形状 → 必要时换元 → 读出参数 → 用 \(\Gamma\) 求值</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 五步：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>看区间</strong>：\([0,1]\)、\([0,\pi/2]\)，还是 \([0,\infty)\)。区间不同，对上的标准形不同。</li>
+                        <li><strong>看形状</strong>：是 \(x^{m-1}(1-x)^{n-1}\)、\(\sin^{p}x\cos^{q}x\)、\(\dfrac{t^{m-1}}{(1+t)^{m+n}}\)、\(\dfrac{x^{m-1}}{1+x^{n}}\)，还是幂函数乘 \(e^{-bx}\) 或 \(e^{-x^{n}}\)。</li>
+                        <li><strong>必要时换元</strong>：已经是 \(B\) 或 \(\Gamma\) 的定义积分就不用换；三角函数型令 \(t=\sin^{2}x\)，无穷区间型可令 \(t=\dfrac{u}{1-u}\) 或 \(x^{n}=t\)，指数型令 \(u=bx\) 或 \(u=x^{n}\)。</li>
+                        <li><strong>读参数并检查条件</strong>：
+                            <ul style="margin:6px 0 0 1.2em;">
+                                <li>\(B(m,n)\) 要求 \(m,n\gt 0\)；</li>
+                                <li>\(\Gamma(s)\) 要求 \(s\gt 0\)；</li>
+                                <li>幂次分母型 \(\displaystyle\int_0^{\infty}\dfrac{x^{m-1}}{1+x^{n}}\,\mathrm{d}x\) 要求 \(n\gt m\gt 0\)；</li>
+                                <li>指数型 \(\displaystyle\int_0^{\infty}x^{a-1}e^{-bx}\,\mathrm{d}x\) 要求 \(a,b\gt 0\)；</li>
+                                <li>幂指数型 \(\displaystyle\int_0^{\infty}x^{m}e^{-x^{n}}\,\mathrm{d}x\) 当前公式要求 \(m,n\gt 0\)。</li>
+                            </ul>
+                            对不上就不要硬套。</li>
+                        <li><strong>用 \(\Gamma\) 求值</strong>：\(B(m,n)=\dfrac{\Gamma(m)\Gamma(n)}{\Gamma(m+n)}\)，再反复用 \(\Gamma(s+1)=s\Gamma(s)\)，化到 \(\Gamma(1)=1\) 或 \(\Gamma(1/2)=\sqrt{\pi}\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:8px;">上面「常见形式一览」里的各个公式，都是这五步做完后的简写。先按五步认题；已经对上标准形时，再用简写求值。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>✍️ 用各种形式套用通用破题法</strong>
+                    <span class="method-title">下面各道都按同一套五步做；形式变了，只是第 2、3 步对上的标准形不同</span>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 套用核对</h4>
+                    <div class="practice-question">
+                        <strong>\([0,1]\) 代数型：</strong> 计算 \(\displaystyle\int_0^1 x^{2}(1-x)^{3}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 看区间</strong>：积分限是 \([0,1]\)。</li>
+                        <li><strong>第2步 看形状</strong>：被积函数是 \(x^{2}(1-x)^{3}\)，属于代数型。</li>
+                        <li><strong>第3步 换元对标准形</strong>：已经是 \(x^{m-1}(1-x)^{n-1}\) 的样子，不用换元。\(x^{2}=x^{3-1}\)，\((1-x)^{3}=(1-x)^{4-1}\)。</li>
+                        <li><strong>第4步 读参数</strong>：\(m=3\)，\(n=4\)，都大于 \(0\)，故积分 \(=B(3,4)\)。</li>
+                        <li><strong>第5步 用 \(\Gamma\) 求值</strong>：
+                            \[
+                            B(3,4)=\frac{\Gamma(3)\Gamma(4)}{\Gamma(7)}=\frac{2!\cdot 3!}{6!}=\frac{2\cdot 6}{720}=\frac{1}{60}.
+                            \]</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>三角函数型：</strong> 计算 \(\displaystyle\int_0^{\pi/2}\sin^{3}x\cos^{3}x\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 看区间</strong>：积分限是 \([0,\pi/2]\)。</li>
+                        <li><strong>第2步 看形状</strong>：\(\sin^{3}x\cos^{3}x\)，属于 \(\sin\cos\) 型。</li>
+                        <li><strong>第3步 换元对标准形</strong>：令 \(t=\sin^{2}x\)，或直接用简写 \(\dfrac12 B\bigl(\dfrac{p+1}{2},\dfrac{q+1}{2}\bigr)\)。这里 \(p=3\)，\(q=3\)。</li>
+                        <li><strong>第4步 读参数</strong>：\(\dfrac{p+1}{2}=2\)，\(\dfrac{q+1}{2}=2\)，都大于 \(0\)，故积分 \(=\dfrac12 B(2,2)\)。</li>
+                        <li><strong>第5步 用 \(\Gamma\) 求值</strong>：
+                            \[
+                            B(2,2)=\frac{\Gamma(2)\Gamma(2)}{\Gamma(4)}=\frac{1\cdot 1}{6}=\frac16,
+                            \]
+                            故原积分 \(=\dfrac12\cdot\dfrac16=\dfrac{1}{12}\)。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>无穷区间形 \(B\)：</strong> 计算 \(\displaystyle\int_0^{\infty}\dfrac{t}{(1+t)^{3}}\,\mathrm{d}t\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 看区间</strong>：积分限是 \([0,\infty)\)。</li>
+                        <li><strong>第2步 看形状</strong>：分子是 \(t\) 的幂，分母是 \(1+t\) 的幂，属于无穷区间形。</li>
+                        <li><strong>第3步 换元对标准形</strong>：对上 \(\dfrac{t^{m-1}}{(1+t)^{m+n}}\)。这里 \(t=t^{2-1}\)，\((1+t)^{3}=(1+t)^{2+1}\)。</li>
+                        <li><strong>第4步 读参数</strong>：\(m=2\)，\(n=1\)，都大于 \(0\)，故积分 \(=B(2,1)\)。</li>
+                        <li><strong>第5步 用 \(\Gamma\) 求值</strong>：
+                            \[
+                            B(2,1)=\frac{\Gamma(2)\Gamma(1)}{\Gamma(3)}=\frac{1\cdot 1}{2}=\frac12.
+                            \]</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>幂次分母形：</strong> 计算 \(\displaystyle\int_0^{\infty}\dfrac{1}{1+x^{2}}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 看区间</strong>：积分限是 \([0,\infty)\)。</li>
+                        <li><strong>第2步 看形状</strong>：\(\dfrac{x^{1-1}}{1+x^{2}}\)，属于幂次分母形。</li>
+                        <li><strong>第3步 换元对标准形</strong>：可令 \(x^{2}=t\) 化回无穷区间形 \(B\)；也可直接用简写 \(\dfrac{\pi}{n\sin(m\pi/n)}\)。</li>
+                        <li><strong>第4步 读参数</strong>：\(m=1\)，\(n=2\)，且 \(n\gt m\gt 0\)。</li>
+                        <li><strong>第5步 用 \(\Gamma\) 求值</strong>：
+                            \[
+                            \frac{\pi}{2\sin(\pi/2)}=\frac{\pi}{2}.
+                            \]
+                            换元核对：令 \(x^{2}=t\)，得 \(\dfrac12 B\bigl(\tfrac12,\tfrac12\bigr)=\dfrac12\cdot\pi=\dfrac{\pi}{2}\)，一致。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>落到 \(\Gamma\) 的指数型：</strong> 计算 \(\displaystyle\int_0^{\infty}x\,e^{-3x}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 看区间</strong>：积分限是 \([0,\infty)\)。</li>
+                        <li><strong>第2步 看形状</strong>：幂函数乘 \(e^{-3x}\)，应落到 \(\Gamma\)，不是 \(B\)。</li>
+                        <li><strong>第3步 换元对标准形</strong>：写成 \(x^{2-1}e^{-3x}\)，对上 \(\dfrac{\Gamma(a)}{b^{a}}\)；或令 \(u=3x\)。</li>
+                        <li><strong>第4步 读参数</strong>：\(a=2\)，\(b=3\)，都大于 \(0\)。</li>
+                        <li><strong>第5步 用 \(\Gamma\) 求值</strong>：
+                            \[
+                            \frac{\Gamma(2)}{3^{2}}=\frac{1}{9}.
+                            \]</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>落到 \(\Gamma\) 的幂指数型：</strong> 计算 \(\displaystyle\int_0^{\infty}x\,e^{-x^{2}}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 看区间</strong>：积分限是 \([0,\infty)\)。</li>
+                        <li><strong>第2步 看形状</strong>：幂函数乘 \(e^{-x^{2}}\)，指数里不是一次式，仍落到 \(\Gamma\)。</li>
+                        <li><strong>第3步 换元对标准形</strong>：令 \(u=x^{2}\)，或直接用 \(\dfrac1n\Gamma\bigl(\dfrac{m+1}{n}\bigr)\)。这里 \(m=1\)，\(n=2\)。</li>
+                        <li><strong>第4步 读参数</strong>：\(\dfrac{m+1}{n}=1\gt 0\)。</li>
+                        <li><strong>第5步 用 \(\Gamma\) 求值</strong>：
+                            \[
+                            \frac12\Gamma(1)=\frac12.
+                            \]</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题仍按这五步做。题 1 是 \([0,1]\) 代数型，题 2 是 \(\sin\cos\) 型。上面各道只用来核对通用法，指数和作业不同，不要把这里的答案抄到作业上。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：代数型化为 \(B\)（对应题 1）</strong>
+                    <span class="method-title">方法：写成 \(x^{m-1}(1-x)^{n-1}\) → 认出 \(B(m,n)\) → 用 \(\Gamma\) 求值</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 本题要点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>\(\sqrt{x-x^{2}}=\sqrt{x(1-x)}=x^{1/2}(1-x)^{1/2}=x^{3/2-1}(1-x)^{3/2-1}\)，对应 \(B\bigl(\tfrac32,\tfrac32\bigr)\)。</li>
+                        <li>算 \(\Gamma(3/2)=\tfrac12\Gamma(1/2)\) 时不要漏掉系数 \(\tfrac12\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换指数）：</strong> 计算 \(\displaystyle\int_0^1 x^{1/2}(1-x)^{3/2}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>对准 \(B\) 的指数</strong>：标准形是 \(\displaystyle\int_0^1 t^{m-1}(1-t)^{n-1}\,\mathrm{d}t=B(m,n)\)。本例
+                            \[
+                            x^{1/2}(1-x)^{3/2}=x^{(3/2)-1}(1-x)^{(5/2)-1},
+                            \]
+                            故 \(m=\dfrac32\)，\(n=\dfrac52\)，积分 \(=B\bigl(\tfrac32,\tfrac52\bigr)\)。</li>
+                        <li><strong>换成 \(\Gamma\)</strong>：
+                            \[
+                            B\Bigl(\frac32,\frac52\Bigr)=\frac{\Gamma(3/2)\Gamma(5/2)}{\Gamma(4)}.
+                            \]
+                        </li>
+                        <li><strong>递推 \(\Gamma\)</strong>（反复用 \(\Gamma(s+1)=s\Gamma(s)\)，并 \(\Gamma(1/2)=\sqrt{\pi}\)）：
+                            \[
+                            \Gamma\Bigl(\frac32\Bigr)=\frac12\Gamma\Bigl(\frac12\Bigr)=\frac{\sqrt{\pi}}{2},
+                            \]
+                            \[
+                            \Gamma\Bigl(\frac52\Bigr)=\frac32\Gamma\Bigl(\frac32\Bigr)=\frac32\cdot\frac{\sqrt{\pi}}{2}=\frac{3\sqrt{\pi}}{4}.
+                            \]
+                            又 \(\Gamma(4)=3!=6\)。</li>
+                        <li><strong>代入算数</strong>：
+                            \[
+                            B=\frac{\bigl(\sqrt{\pi}/2\bigr)\bigl(3\sqrt{\pi}/4\bigr)}{6}=\frac{3\pi}{48}=\frac{\pi}{16}.
+                            \]
+                            故原积分 \(=\dfrac{\pi}{16}\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：先把 \(\sqrt{x-x^{2}}\) 写成 \(x^{1/2}(1-x)^{1/2}\)，对上 \(B(3/2,3/2)\)；再算 \(\Gamma(3/2)=\tfrac12\sqrt{\pi}\)、\(\Gamma(3)=2\)。不要照抄本例的 \(\pi/16\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：三角函数型化为 \(B\)（对应题 2）</strong>
+                    <span class="method-title">方法：先用 \(t=\sin^{2}x\) 推出 \(B\) 公式，再代入 \(p,q\) 求 \(\Gamma\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>目标公式：\(\displaystyle\int_0^{\pi/2}\sin^{p}x\cos^{q}x\,\mathrm{d}x=\dfrac12 B\bigl(\dfrac{p+1}{2},\dfrac{q+1}{2}\bigr)\)（\(p,q\gt -1\)）。</li>
+                        <li>半奇数 / 整数的 \(\Gamma\)：反复 \(\Gamma(s+1)=s\Gamma(s)\)，化到 \(\Gamma(1/2)\) 或 \(\Gamma(1)\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换指数）：</strong> 计算 \(\displaystyle\int_0^{\pi/2}\sin^{3}x\cos^{5}x\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>换元推导公式（本例完整写一遍）</strong>：令 \(t=\sin^{2}x\)，则 \(x:0\to\pi/2\) 时 \(t:0\to 1\)，且
+                            \[
+                            \mathrm{d}t=2\sin x\cos x\,\mathrm{d}x.
+                            \]
+                            又 \(\sin^{2}x=t\)，\(\cos^{2}x=1-t\)，于是
+                            \[
+                            \sin^{3}x\cos^{5}x\,\mathrm{d}x
+                            =\sin^{2}x\cdot\cos^{4}x\cdot(\sin x\cos x\,\mathrm{d}x)
+                            =t\cdot(1-t)^{2}\cdot\frac12\mathrm{d}t.
+                            \]
+                            故
+                            \[
+                            \int_0^{\pi/2}\sin^{3}x\cos^{5}x\,\mathrm{d}x
+                            =\frac12\int_0^1 t^{(2)-1}(1-t)^{(3)-1}\,\mathrm{d}t
+                            =\frac12 B(2,3).
+                            \]
+                            （一般情形：\(\sin^{p}\cos^{q}\) 给出 \(\dfrac12 B\bigl(\dfrac{p+1}{2},\dfrac{q+1}{2}\bigr)\)。）</li>
+                        <li><strong>用 \(\Gamma\) 求 \(B(2,3)\)</strong>：
+                            \[
+                            B(2,3)=\frac{\Gamma(2)\Gamma(3)}{\Gamma(5)}=\frac{1!\cdot 2!}{4!}=\frac{1\cdot 2}{24}=\frac{1}{12}.
+                            \]
+                        </li>
+                        <li><strong>结论</strong>：积分 \(=\dfrac12\cdot\dfrac{1}{12}=\dfrac{1}{24}\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：\(p=7\)，\(q=\tfrac12\)。可直接套公式得 \(\dfrac12 B\bigl(4,\tfrac34\bigr)\)，再用 \(\Gamma(4)=3!\) 与递推化简；也可以像本例一样完整换元一次。不要照抄本例的 \(B(2,3)\) 或 \(\tfrac1{24}\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解3（补充）：无穷区间形 \(B\)</strong>
+                    <span class="method-title">方法：认出 \(\displaystyle\int_0^{\infty}\dfrac{t^{m-1}}{(1+t)^{m+n}}\,\mathrm{d}t=B(m,n)\)，或换元化回 \([0,1]\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 要点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>令 \(t=\dfrac{u}{1-u}\)（\(u\in(0,1)\)），则 \(1+t=\dfrac{1}{1-u}\)，\(\mathrm{d}t=\dfrac{\mathrm{d}u}{(1-u)^{2}}\)，可化成标准 \(B\)。</li>
+                        <li>若见到 \(\displaystyle\int_0^{\infty}\dfrac{x^{m-1}}{1+x^{n}}\,\mathrm{d}x\)，先令 \(x^{n}=t\) 再对上 \(B\)，最终常得 \(\dfrac{\pi}{n\sin(m\pi/n)}\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题 A：</strong> 计算 \(\displaystyle\int_0^{\infty}\dfrac{t}{(1+t)^{4}}\,\mathrm{d}t\)。
+                    </div>
+                    <ol>
+                        <li><strong>对公式</strong>：\(\dfrac{t^{2-1}}{(1+t)^{2+2}}\)，故 \(m=2\)，\(n=2\)，积分 \(=B(2,2)\)。</li>
+                        <li><strong>求值</strong>：\(B(2,2)=\dfrac{\Gamma(2)\Gamma(2)}{\Gamma(4)}=\dfrac{1\cdot 1}{6}=\dfrac16\)。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>例题 B：</strong> 计算 \(\displaystyle\int_0^{\infty}\dfrac{x}{1+x^{4}}\,\mathrm{d}x\)。（对应 \(m=2\)，\(n=4\) 的幂次分母形。）
+                    </div>
+                    <ol>
+                        <li><strong>套公式</strong>：\(n=4\gt m=2\gt 0\)，
+                            \[
+                            \int_0^{\infty}\dfrac{x^{2-1}}{1+x^{4}}\,\mathrm{d}x=\frac{\pi}{4\sin(2\pi/4)}=\frac{\pi}{4\sin(\pi/2)}=\frac{\pi}{4}.
+                            \]
+                        </li>
+                        <li><strong>换元核对思路</strong>：令 \(x^{4}=t\)，则 \(x=t^{1/4}\)，\(\mathrm{d}x=\dfrac14 t^{1/4-1}\,\mathrm{d}t\)，化成 \(\dfrac14\displaystyle\int_0^{\infty}\dfrac{t^{1/2-1}}{(1+t)^{1/2+1/2}}\,\mathrm{d}t=\dfrac14 B\bigl(\tfrac12,\tfrac12\bigr)\)；而 \(B(1/2,1/2)=\dfrac{\Gamma(1/2)^{2}}{\Gamma(1)}=\pi\)，故 \(\dfrac14\cdot\pi=\dfrac{\pi}{4}\)。</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解4（补充）：直接落到 \(\Gamma\)</strong>
+                    <span class="method-title">方法：指数里若是 \(e^{-bx}\) 或 \(e^{-x^{n}}\)，用线性 / 幂换元化成 \(\Gamma\) 的定义积分</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 要点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>\(\displaystyle\int_0^{\infty}x^{a-1}e^{-bx}\,\mathrm{d}x=\dfrac{\Gamma(a)}{b^{a}}\)：令 \(u=bx\)。</li>
+                        <li>\(\displaystyle\int_0^{\infty}x^{m}e^{-x^{n}}\,\mathrm{d}x=\dfrac1n\Gamma\bigl(\dfrac{m+1}{n}\bigr)\)：令 \(u=x^{n}\)，则 \(x=u^{1/n}\)，\(\mathrm{d}x=\dfrac1n u^{1/n-1}\,\mathrm{d}u\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题 C：</strong> 计算 \(\displaystyle\int_0^{\infty}x^{3}e^{-2x}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>对公式</strong>：\(x^{4-1}e^{-2x}\)，故 \(a=4\)，\(b=2\)。积分 \(=\dfrac{\Gamma(4)}{2^{4}}=\dfrac{3!}{16}=\dfrac{6}{16}=\dfrac38\)。</li>
+                        <li><strong>换元核对</strong>：令 \(u=2x\)，\(\mathrm{d}x=\dfrac12\mathrm{d}u\)，得 \(\displaystyle\int_0^{\infty}\bigl(\dfrac{u}{2}\bigr)^{3}e^{-u}\dfrac12\mathrm{d}u=\dfrac{1}{16}\Gamma(4)\)。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>例题 D：</strong> 计算 \(\displaystyle\int_0^{\infty}x^{2}e^{-x^{3}}\,\mathrm{d}x\)。
+                    </div>
+                    <ol>
+                        <li><strong>换元</strong>：令 \(u=x^{3}\)，则 \(x=u^{1/3}\)，\(\mathrm{d}x=\dfrac13 u^{1/3-1}\,\mathrm{d}u\)。于是
+                            \[
+                            \int_0^{\infty}x^{2}e^{-x^{3}}\,\mathrm{d}x
+                            =\int_0^{\infty}u^{2/3}e^{-u}\cdot\frac13 u^{1/3-1}\,\mathrm{d}u
+                            =\frac13\int_0^{\infty}u^{0}e^{-u}\,\mathrm{d}u
+                            =\frac13\Gamma(1)=\frac13.
+                            \]
+                        </li>
+                        <li><strong>套公式</strong>：\(m=2\)，\(n=3\)，\(\dfrac1n\Gamma\bigl(\dfrac{m+1}{n}\bigr)=\dfrac13\Gamma(1)=\dfrac13\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">讲解 3、4 是补充题型，今日作业不必做。作业仍是题 1（\([0,1]\) 代数型）与题 2（\(\sin\cos\) 型）。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

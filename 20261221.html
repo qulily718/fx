@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261221">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数学分析复习 - 2026-12-21</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261221">2026-12-21 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-21" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-21 练习题（Day D3b · 外微分扫盲，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">一次外微分即可。先用通用破题法：对每个系数求全微分，再与原有微分外积。注意 \(\mathrm{d}x\wedge\mathrm{d}x=0\)。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（习题 14.4 第 1 题 (1)(2) 原题）：</strong> 计算下列 1-形式的外微分：
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>\(\omega=2xy\,\mathrm{d}x+x^{2}\,\mathrm{d}y\)</li>
+                        <li>\(\omega=\cos y\,\mathrm{d}x-\sin x\,\mathrm{d}y\)</li>
+                    </ol>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（习题 14.4 第 1 题 (3) 原题）：</strong> 计算 2-形式
+                    \[
+                    \omega=6z\,\mathrm{d}x\wedge\mathrm{d}y-xy\,\mathrm{d}x\wedge\mathrm{d}z
+                    \]
+                    的外微分 \(\mathrm{d}\omega\)。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 通用破题法：任意次数的外微分</strong>
+                    <span class="method-title">方法：认次数 → 拆成「系数 × 楔积」→ 只对系数求全微分 → 接回原楔积 → 丢掉重复微分 → 必要时调序</span>
+                </div>
+                <div class="knowledge-review">
+                    <p style="margin:0 0 8px;">以下主要在三维空间 \(\mathbb{R}^{3}\) 中讨论，使用坐标 \(x,y,z\)。由于三维空间中最多只有 \(3\) 个线性无关的坐标微分，不存在非零的 \(4\)-形式，因此任何 \(3\)-形式的外微分都为 \(0\)。</p>
+                    <strong>📖 五步（系数都假定连续可微）：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>认次数</strong>：\(0\)-形式是函数；\(1\)-形式是若干 \(\mathrm{d}x_i\) 的组合；\(2\)-形式是若干 \(\mathrm{d}x_i\wedge\mathrm{d}x_j\) 的组合；\(3\)-形式是 \(\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\) 的倍数。外微分把 \(k\)-形式变成 \((k+1)\)-形式。</li>
+                        <li><strong>拆项</strong>：每一项都写成
+                            \[
+                            g\,\mathrm{d}x_{i_1}\wedge\cdots\wedge\mathrm{d}x_{i_k}.
+                            \]
+                            \(0\)-形式没有后面的楔积，整项就是系数本身。</li>
+                        <li><strong>只微分系数</strong>：
+                            \[
+                            \mathrm{d}\bigl(g\,\mathrm{d}x_{i_1}\wedge\cdots\wedge\mathrm{d}x_{i_k}\bigr)
+                            =\mathrm{d}g\wedge\mathrm{d}x_{i_1}\wedge\cdots\wedge\mathrm{d}x_{i_k},
+                            \]
+                            其中 \(\mathrm{d}g=g_x\,\mathrm{d}x+g_y\,\mathrm{d}y+g_z\,\mathrm{d}z\)（平面上没有 \(\mathrm{d}z\)）。
+                            \[
+                            \mathrm{d}(\mathrm{d}x)=\mathrm{d}(\mathrm{d}y)=\mathrm{d}(\mathrm{d}z)=0.
+                            \]
+                            坐标函数的全微分再次作外微分为零，所以对「系数 \(\times\) 坐标微分楔积」的外微分，只需要对系数求全微分，再与原楔积外积。</li>
+                        <li><strong>丢掉重复</strong>：楔积里只要有两个相同的 \(\mathrm{d}x_i\)，该项为 \(0\)。</li>
+                        <li><strong>调序合并</strong>：需要时把因子换成标准顺序。交换相邻两个不同微分要变号；偶置换不变号，奇置换变号。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:8px;">平面上的 \(Q_x-P_y\)、空间里的旋度、2-形式的散度写法，都是这五步展开后的简写。先按五步做；式子已经是标准形时，再用简写核对。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>✍️ 用各种形式套用通用破题法</strong>
+                    <span class="method-title">下面四道都按同一套五步做；次数变了，只是楔积后面跟的因子个数变了</span>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 套用核对</h4>
+                    <div class="practice-question">
+                        <strong>0-形式：</strong> 求 \(f=x^{2}+yz\) 的 \(\mathrm{d}f\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 认次数</strong>：这是 \(0\)-形式。</li>
+                        <li><strong>第2步 拆项</strong>：没有已有楔积，整项就是系数 \(f\)。</li>
+                        <li><strong>第3步 只微分系数</strong>：\(\mathrm{d}f=2x\,\mathrm{d}x+z\,\mathrm{d}y+y\,\mathrm{d}z\)。</li>
+                        <li><strong>第4步 丢掉重复</strong>：结果里没有重复微分，无需丢项。</li>
+                        <li><strong>第5步 调序合并</strong>：已是 \(\mathrm{d}x,\mathrm{d}y,\mathrm{d}z\) 的顺序，不用调。结果是 1-形式。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>1-形式：</strong> 求 \(\omega=y\,\mathrm{d}x-x\,\mathrm{d}y\) 的 \(\mathrm{d}\omega\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 认次数</strong>：这是平面 \(1\)-形式。</li>
+                        <li><strong>第2步 拆项</strong>：第一项系数 \(y\)，楔积是 \(\mathrm{d}x\)；第二项系数 \(-x\)，楔积是 \(\mathrm{d}y\)。</li>
+                        <li><strong>第3步 只微分系数</strong>：\(\mathrm{d}(y)=\mathrm{d}y\)，故 \(\mathrm{d}y\wedge\mathrm{d}x\)；\(\mathrm{d}(-x)=-\mathrm{d}x\)，故 \(-\mathrm{d}x\wedge\mathrm{d}y\)。</li>
+                        <li><strong>第4步 丢掉重复</strong>：两项都没有重复微分，无需丢项。</li>
+                        <li><strong>第5步 调序合并</strong>：\(\mathrm{d}y\wedge\mathrm{d}x=-\mathrm{d}x\wedge\mathrm{d}y\)，再与第二项相加，得 \(\mathrm{d}\omega=-2\,\mathrm{d}x\wedge\mathrm{d}y\)。用平面简写核对：\(P=y\)，\(Q=-x\)，\(Q_x-P_y=-2\)，一致。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>2-形式：</strong> 求 \(\omega=z\,\mathrm{d}x\wedge\mathrm{d}y\) 的 \(\mathrm{d}\omega\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 认次数</strong>：这是 \(2\)-形式。</li>
+                        <li><strong>第2步 拆项</strong>：只有一项，系数是 \(z\)，已有楔积是 \(\mathrm{d}x\wedge\mathrm{d}y\)。</li>
+                        <li><strong>第3步 只微分系数</strong>：\(\mathrm{d}z=\mathrm{d}z\)，接回原楔积得 \(\mathrm{d}z\wedge\mathrm{d}x\wedge\mathrm{d}y\)。</li>
+                        <li><strong>第4步 丢掉重复</strong>：三个微分互不相同，无需丢项。</li>
+                        <li><strong>第5步 调序合并</strong>：把 \(\mathrm{d}z\) 调到最后。先与 \(\mathrm{d}x\) 交换变号，再与 \(\mathrm{d}y\) 交换又变号，两次变号，故
+                            \[
+                            \mathrm{d}\omega=\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z.
+                            \]
+                            结果是 3-形式。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>3-形式：</strong> 求 \(\omega=xy\,\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\) 的 \(\mathrm{d}\omega\)。
+                    </div>
+                    <ol>
+                        <li><strong>第1步 认次数</strong>：这是 \(3\)-形式。</li>
+                        <li><strong>第2步 拆项</strong>：只有一项，系数是 \(xy\)，已有楔积是 \(\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\)。</li>
+                        <li><strong>第3步 只微分系数</strong>：\(\mathrm{d}(xy)=y\,\mathrm{d}x+x\,\mathrm{d}y\)，接回原楔积得
+                            \[
+                            y\,\mathrm{d}x\wedge\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z+x\,\mathrm{d}y\wedge\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z.
+                            \]</li>
+                        <li><strong>第4步 丢掉重复</strong>：第一项含重复的 \(\mathrm{d}x\)，为 \(0\)；第二项含重复的 \(\mathrm{d}y\)，为 \(0\)。</li>
+                        <li><strong>第5步 调序合并</strong>：两项都已丢掉，没有剩下的因子可调，故 \(\mathrm{d}\omega=0\)。在 \(\mathbb{R}^{3}\) 上，任何 3-形式的外微分都是 \(0\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题仍按这五步做。题 1 是平面 1-形式，题 2 是空间 2-形式。上面四道只用来核对通用法，系数和作业不同，不要把这里的答案抄到作业上。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：1-形式的外微分（对应题 1）</strong>
+                    <span class="method-title">方法：先按通用五步做 \(\mathrm{d}P\wedge\mathrm{d}x+\mathrm{d}Q\wedge\mathrm{d}y\)；平面上再用 \(Q_x-P_y\) 核对</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>1-形式就是通用法里 \(k=1\) 的情形：对每个系数求全微分，再楔上原来的那个微分。</li>
+                        <li>平面上展开并丢掉重复项后，会收成 \(\mathrm{d}\omega=(Q_x-P_y)\,\mathrm{d}x\wedge\mathrm{d}y\)。这是简写，不是另一套方法。</li>
+                        <li>三维时还有 \(R\)，展开后是
+                            \[
+                            \mathrm{d}\omega=(R_y-Q_z)\,\mathrm{d}y\wedge\mathrm{d}z+(P_z-R_x)\,\mathrm{d}z\wedge\mathrm{d}x+(Q_x-P_y)\,\mathrm{d}x\wedge\mathrm{d}y.
+                            \]
+                        </li>
+                        <li>\(\mathrm{d}x\wedge\mathrm{d}x=0\)，\(\mathrm{d}y\wedge\mathrm{d}x=-\mathrm{d}x\wedge\mathrm{d}y\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换系数）：</strong> 求 \(\omega=y^{2}\,\mathrm{d}x+2xy\,\mathrm{d}y\) 的 \(\mathrm{d}\omega\)。
+                    </div>
+                    <ol>
+                        <li><strong>认次数、拆项</strong>：这是平面 1-形式。\(P=y^{2}\)，\(Q=2xy\)。</li>
+                        <li><strong>按通用法</strong>：\(\mathrm{d}P=2y\,\mathrm{d}y\)，故
+                            \[
+                            \mathrm{d}P\wedge\mathrm{d}x=2y\,\mathrm{d}y\wedge\mathrm{d}x=-2y\,\mathrm{d}x\wedge\mathrm{d}y;
+                            \]
+                            \(\mathrm{d}Q=2y\,\mathrm{d}x+2x\,\mathrm{d}y\)，故
+                            \[
+                            \mathrm{d}Q\wedge\mathrm{d}y=2y\,\mathrm{d}x\wedge\mathrm{d}y
+                            \]
+                            （\(2x\,\mathrm{d}y\wedge\mathrm{d}y=0\)）。两式相加得 \(0\)。</li>
+                        <li><strong>用简写核对</strong>：
+                            \[
+                            P_y=2y,\quad Q_x=2y,\quad
+                            \mathrm{d}\omega=(Q_x-P_y)\,\mathrm{d}x\wedge\mathrm{d}y=0.
+                            \]
+                            与通用法一致。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：两小题分别换 \(P,Q\)。第 (1) 问可仿本例得 \(0\)；第 (2) 问 \(Q_x-P_y\) 一般不为 \(0\)，把差写进 \(\mathrm{d}x\wedge\mathrm{d}y\) 即可。不要照抄本例结论。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：2-形式的外微分（对应题 2）</strong>
+                    <span class="method-title">方法：仍按通用五步；对每个系数写全微分，再与原有两个微分外积，最后整理成 \(\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\) 的倍数</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>2-形式就是通用法里 \(k=2\) 的情形：\(\mathrm{d}(A\,\mathrm{d}x_i\wedge\mathrm{d}x_j)=\mathrm{d}A\wedge\mathrm{d}x_i\wedge\mathrm{d}x_j\)。</li>
+                        <li>出现重复微分（如 \(\mathrm{d}x\wedge\mathrm{d}x\wedge\cdots\)）的项为 \(0\)。</li>
+                        <li>把 \(\mathrm{d}y\wedge\mathrm{d}z\wedge\mathrm{d}x\) 等换成 \(\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\) 时，偶置换不变号，奇置换变号。</li>
+                        <li>若已写成 \(P\,\mathrm{d}y\wedge\mathrm{d}z+Q\,\mathrm{d}z\wedge\mathrm{d}x+R\,\mathrm{d}x\wedge\mathrm{d}y\)，展开后也可收成 \((P_x+Q_y+R_z)\,\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\)，用来核对。这里 \(P\)、\(Q\)、\(R\) 的位置有固定对应关系：\(P\) 对应 \(\mathrm{d}y\wedge\mathrm{d}z\)，\(Q\) 对应 \(\mathrm{d}z\wedge\mathrm{d}x\)，\(R\) 对应 \(\mathrm{d}x\wedge\mathrm{d}y\)，不能随意交换系数与楔积顺序。本课只做一次外微分。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换系数）：</strong> 求 \(\omega=x\,\mathrm{d}y\wedge\mathrm{d}z+y\,\mathrm{d}z\wedge\mathrm{d}x\) 的 \(\mathrm{d}\omega\)。
+                    </div>
+                    <ol>
+                        <li><strong>第一项</strong>：系数 \(A=x\)，\(\mathrm{d}A=\mathrm{d}x\)。于是
+                            \[
+                            \mathrm{d}A\wedge\mathrm{d}y\wedge\mathrm{d}z=\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z.
+                            \]
+                        </li>
+                        <li><strong>第二项</strong>：系数 \(B=y\)，\(\mathrm{d}B=\mathrm{d}y\)。于是
+                            \[
+                            \mathrm{d}B\wedge\mathrm{d}z\wedge\mathrm{d}x=\mathrm{d}y\wedge\mathrm{d}z\wedge\mathrm{d}x.
+                            \]
+                            轮换 \(y\to z\to x\to y\) 是偶置换，故
+                            \[
+                            \mathrm{d}y\wedge\mathrm{d}z\wedge\mathrm{d}x=\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z.
+                            \]
+                        </li>
+                        <li><strong>相加</strong>：\(\mathrm{d}\omega=2\,\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\)。</li>
+                        <li><strong>若系数是乘积</strong>（作业会出现）：例如 \(A=xy\)，则 \(\mathrm{d}A=y\,\mathrm{d}x+x\,\mathrm{d}y\)；外积后含 \(\mathrm{d}x\wedge\mathrm{d}x\wedge\cdots\) 的项丢掉，只留不重复的项。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：两项系数是 \(6z\) 与 \(-xy\)。分别写 \(\mathrm{d}(6z)=6\,\mathrm{d}z\)、\(\mathrm{d}(-xy)=-y\,\mathrm{d}x-x\,\mathrm{d}y\)，再与 \(\mathrm{d}x\wedge\mathrm{d}y\)、\(\mathrm{d}x\wedge\mathrm{d}z\) 外积，最后合并 \(\mathrm{d}x\wedge\mathrm{d}y\wedge\mathrm{d}z\) 的系数。不要照抄本例的 \(2\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        cls += statusMap[key] === true ? 'done' : 'todo';
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
