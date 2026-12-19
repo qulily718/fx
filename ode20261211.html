@@ -242,6 +242,62 @@
         .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
         .highlight { color: #c0392b; font-weight: bold; }
 
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         .region-fig {
             margin: 12px 0 14px;
             background: #fff;
@@ -514,6 +570,90 @@
                         </li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">作业题 2 先化成 \(y'-y=\sin x\)，所以 \(P(x)=-1\)，\(Q(x)=\sin x\)。积分因子是 \(e^{\int P\,dx}=e^{-x}\)，不是 \(e^{2x}\) 也不是 \(e^{-2x}\)。不要抄 \(\dfrac13 e^{x}\)，也不要把补充例题的积分结果直接套到作业题上。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页题 1、题 2 的手写解答。下面按「你写了什么 → 对应步骤哪里对/不足 → 要怎么改补」逐条说明。</p>
+
+                <div class="grade-item">
+                    <h3>题1：\(y^{2}\,dx+(x+1)\,dy=0\)，初值 \(x=0,\,y=1\)</h3>
+                    <p><span class="grade-ok">分离、积分、定常数都对</span>；<span class="grade-bad">漏检 \(y=0\)</span>；通解与特解停在隐式，建议再解出 \(y\)。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>原方程 \(y^{2}\,dx+(x+1)\,dy=0\)。　—— 对</li>
+                            <li>写成 \(\dfrac{dy}{y^{2}}=-\dfrac{dx}{x+1}\)。　—— 分离本身对；<span class="grade-bad">不足：除以 \(y^{2}\) 后没有先检查 \(y=0\)</span></li>
+                            <li>\(\displaystyle\int y^{-2}\,dy=-\int\dfrac{1}{x+1}\,dx\)。　—— 对</li>
+                            <li>\(-\dfrac{1}{y}=-\ln|x+1|+C\)。　—— 对</li>
+                            <li>\(\dfrac{1}{y}=\ln|x+1|+C\)，标「通解」。　—— 隐式通解对；<span class="grade-bad">不足：从第 4 步两边乘 \(-1\) 时，右边常数应先变成 \(-C\)，再重新记任意常数；现在直接写成 \(+C\)，习惯上能接受，但中间宜补一句。也还没有解出 \(y\)</span></li>
+                            <li>\(x=0,\,y=1\) 时，\(\dfrac{1}{y}=\ln|x+1|+1\)，标「特解」。　—— 代入得 \(C=1\) 对；<span class="grade-bad">不足：特解同样停在隐式，没有写成 \(y=\cdots\)</span></li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>分离前先写：把 \(y=0\) 代入原方程得 \(0=0\)，成立，故 \(y=0\) 是解，要单独保留。它不满足初值 \(y=1\)。</li>
+                            <li>当 \(y\neq 0\)、\(x\neq -1\) 时，按你已写对的积分得到
+                                \[
+                                -\frac{1}{y}=-\ln|x+1|+C.
+                                \]
+                                两边乘 \(-1\)：\(\dfrac{1}{y}=\ln|x+1|-C\)。把 \(-C\) 仍记作任意常数，再解出
+                                \[
+                                y=\frac{1}{\ln|x+1|+C}.
+                                \]
+                                连同 \(y=0\)，这就是通解族。</li>
+                            <li>代入 \(x=0,\,y=1\)：\(1=C\)，特解写成
+                                \[
+                                y=\frac{1}{\ln|x+1|+1}.
+                                \]
+                                并注明在含初值 \(x=0\) 的区间上考虑（此处 \(x+1&gt;0\)，绝对值可去掉）。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>题2：\(\dfrac{dy}{dx}=y+\sin x\)</h3>
+                    <p><span class="grade-ok">标准形、积分因子、分部积分与最终通解都对</span>；<span class="grade-bad">任意常数放进了 \(e^{-x}\) 里面</span>，中间推导不成立。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(\dfrac{dy}{dx}=y+\sin x\)。　—— 对</li>
+                            <li>\(y'-y=\sin x\)，\(P(x)=-1\)，\(Q(x)=\sin x\)。　—— 对</li>
+                            <li>\(\mu(x)=e^{\int P\,dx}=e^{-x}\)。　—— 对</li>
+                            <li>\((e^{-x}y)'=e^{-x}\sin x\)，于是 \(e^{-x}y=\displaystyle\int e^{-x}\sin x\,dx+C\)。　—— 对</li>
+                            <li>记 \(I=\displaystyle\int e^{-x}\sin x\,dx\)，分部积分：
+                                \[
+                                I=-e^{-x}\sin x+\int e^{-x}\cos x\,dx
+                                =-e^{-x}\sin x-e^{-x}\cos x-I,
+                                \]
+                                再得 \(I=-\dfrac12 e^{-x}(\sin x+\cos x)\)。　—— 对</li>
+                            <li>写成 \(e^{-x}y=-\dfrac12 e^{-x}(\sin x+\cos x+C)\)。　—— <span class="grade-bad">错：\(C\) 应加在不定积分外面，不能放进括号再乘 \(e^{-x}\)</span></li>
+                            <li>\(y=Ce^{x}-\dfrac12(\sin x+\cos x)\)。　—— 最终式子对，但若按第 6 步两边乘 \(e^{x}\)，得到的应是 \(y=-\dfrac12(\sin x+\cos x+C)\)，推不出这一行。最后一行是改对了，推导链要补严。</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>第 6、7 步改成
+                        \[
+                        e^{-x}y=-\frac12 e^{-x}(\sin x+\cos x)+C,
+                        \]
+                        两边乘 \(e^{x}\)：
+                        \[
+                        y=Ce^{x}-\frac12(\sin x+\cos x).
+                        \]
+                        本题没有初值，停在通解即可。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>可分离方程会先分离再积分；一阶线性会化标准形、找积分因子，并用分部积分算出 \(\displaystyle\int e^{-x}\sin x\,dx\)。题 2 的最终通解是对的。</li>
+                        <li><strong>需要加强：</strong>分离变量时，被除掉的因式等于 0 必须代回原方程检查。通解、特解宜解出 \(y\)。不定积分的任意常数加在积分外面，不要乘进已知函数里。</li>
+                        <li><strong>练习建议：</strong>独立订正两题：题 1 补 \(y=0\)，并把通解、特解写成 \(y=\cdots\)；题 2 把常数位置改对，再重新乘回得到通解。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>总体来看，两题的计算主线已经会走，题 1 的积分与定常数、题 2 的积分与最终通解都掌握了。当前主要问题是解题规范：题 1 漏了被除掉的解，答案停在隐式；题 2 常数位置写错，最后一行与上一行接不上。下一阶段应重点把「检查除掉的解、常数写在正确位置、答案解出 \(y\)」这三步养成习惯。</p>
                 </div>
             </div>
 
