@@ -5,11 +5,13 @@
         { id: "dm", name: "离散", prefix: "dm", days: "dm-days.json", status: "dm-status.json" }
     ];
 
+    var DEFAULT_COURSE = "ode";
+
     function byId(id) {
         for (var i = 0; i < COURSES.length; i++) {
             if (COURSES[i].id === id) return COURSES[i];
         }
-        return COURSES[0];
+        return byId(DEFAULT_COURSE);
     }
 
     function fromLocation() {
@@ -19,7 +21,8 @@
         var file = path.split("/").pop() || "";
         if (/^ode\d{8}\.html$/i.test(file)) return byId("ode");
         if (/^dm\d{8}\.html$/i.test(file)) return byId("dm");
-        return byId("fx");
+        if (/^\d{8}\.html$/i.test(file)) return byId("fx");
+        return byId(DEFAULT_COURSE);
     }
 
     function fileOf(course, key) {
@@ -62,6 +65,7 @@
     document.head.appendChild(style);
 
     window.FX_COURSES = COURSES;
+    window.FX_DEFAULT_COURSE = DEFAULT_COURSE;
     window.fxCourseById = byId;
     window.fxCourseFromLocation = fromLocation;
     window.fxCourseFile = fileOf;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>数分复习</title>
+    <title>常微分复习</title>
     <style>
         :root {
             --bg: #f4f7f6;
@@ -296,7 +296,7 @@
                 var now = new Date();
                 view = new Date(now.getFullYear(), now.getMonth(), 1);
                 view.setHours(0, 0, 0, 0);
-                var url = course.id === "fx" ? "index.html" : "index.html?course=" + course.id;
+                var url = course.id === window.FX_DEFAULT_COURSE ? "index.html" : "index.html?course=" + course.id;
                 history.replaceState(null, "", url);
                 return showMonth();
             }
@@ -409,13 +409,13 @@
                 if (wantCalendarOnly() || /[?&]course=(fx|ode|dm)\b/.test(location.search)) {
                     course = window.fxCourseFromLocation();
                     if (location.hash === "#calendar" || /(?:\?|&)calendar=1(?:&|$)/.test(location.search)) {
-                        var url = course.id === "fx" ? "index.html" : "index.html?course=" + course.id;
+                        var url = course.id === window.FX_DEFAULT_COURSE ? "index.html" : "index.html?course=" + course.id;
                         history.replaceState(null, "", url);
                     }
                     return showMonth();
                 }
 
-                course = window.fxCourseById("fx");
+                course = window.fxCourseById(window.FX_DEFAULT_COURSE);
                 var file = fileOf(todayStr());
 
                 // 仅当确认当天文件存在时才跳转；否则显示日历（不要落到 File not found）
