@@ -242,6 +242,70 @@
         .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
         .highlight { color: #c0392b; font-weight: bold; }
 
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+            overflow-wrap: anywhere;
+        }
+        .grade-box mjx-container {
+            max-width: 100%;
+        }
+        .grade-box mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         .region-fig {
             margin: 12px 0 14px;
             background: #fff;
@@ -488,6 +552,88 @@
                             正、负两个分支分别对应非零解在各自定义区间内的情况。还要保留前面单独检查得到的 \(y=0\)，不要把它合并进上述分式解。</li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">作业题 2 也是伯努利方程 \(y'+y=xy^{3}\)，与上面的补充例题完全同型：都是 \(n=3\)，都令 \(z=y^{-2}\)。区别仅在线性项系数不同，因此整理得到的一阶线性方程也会不同。先检查 \(y=0\) 是否为解；除以 \(y^{3}\) 后令 \(z=y^{-2}\)，特别注意 \(z'=-2y^{-3}y'\)，再按一阶线性方程的积分因子法求解。不要把补充例题的 \(C e^{4x}\) 或系数 \(\dfrac12,\dfrac18\) 直接套到作业题上。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页题 1、题 2 的手写解答。下面按「你写了什么 → 对应步骤哪里对/不足 → 要怎么改补」逐条说明。</p>
+
+                <div class="grade-item">
+                    <h3>题1：求方程的通解<br>\(\dfrac{dy}{dx}=\dfrac{x+y}{x-y}\)</h3>
+                    <p><span class="grade-ok">换元、分离变量、积分和最后的隐式通解都对</span>。用了 \(u=\dfrac{y}{x}\)，宜补写 \(x\neq 0\)。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(\dfrac{dy}{dx}=\dfrac{x+y}{x-y}\)，令 \(u=\dfrac{y}{x}\)。　—— 题目和换元都对；<span class="grade-bad">不足：令 \(u=\dfrac{y}{x}\) 时要写明 \(x\neq 0\)</span></li>
+                            <li>\(\dfrac{dy}{dx}=u+x\dfrac{du}{dx}\)。　—— 对</li>
+                            <li>\(u+x\dfrac{du}{dx}=\dfrac{u+1}{-u+1}\)，\(x\dfrac{du}{dx}=\dfrac{1+u}{1-u}-u\)。　—— 对。\(\dfrac{u+1}{-u+1}\) 与 \(\dfrac{1+u}{1-u}\) 相同。这里已默认 \(x\neq 0\)</li>
+                            <li>\(x\dfrac{du}{dx}=\dfrac{1+u^{2}}{1-u}\)。　—— 对</li>
+                            <li>\(\displaystyle\int\dfrac{1-u}{1+u^{2}}\,du=\int\dfrac{1}{x}\,dx\)。　—— 对</li>
+                            <li>\(\displaystyle\int\dfrac{1}{1+u^{2}}\,du-\int\dfrac{u}{1+u^{2}}\,du=\ln|x|+C\)，\(\arctan u-\dfrac12\ln(1+u^{2})=\ln|x|+C\)。　—— 对</li>
+                            <li>\(\arctan\dfrac{y}{x}-\dfrac12\ln\left(1+\dfrac{y^{2}}{x^{2}}\right)=\ln|x|+C\)。　—— 对</li>
+                            <li>\(\arctan\dfrac{y}{x}-\dfrac12\ln(x^{2}+y^{2})=C\)。　—— 对。这一步把 \(-\dfrac12\ln\left(1+\dfrac{y^{2}}{x^{2}}\right)-\ln|x|\) 收成了 \(-\dfrac12\ln(x^{2}+y^{2})\)</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>在令 \(u=\dfrac{y}{x}\) 时，注明 \(x\neq 0\)。原方程本身还要求 \(x\neq y\)。</li>
+                            <li>你推导得到的表达式
+                                \[
+                                \arctan\frac{y}{x}-\frac12\ln(x^{2}+y^{2})=C
+                                \]
+                                在 \(x\neq 0\) 的区间内成立。原有积分和化简正确。</li>
+                            <li>\(x\neq 0\) 是这次换元推导的限制，不是原方程解曲线必须满足的限制。原方程在 \(x=0\)、\(y\neq 0\) 时有定义，此时 \(y'=-1\)，因此解曲线可以穿过 \(x=0\)。</li>
+                            <li>若要描述穿过 \(x=0\) 的解，可将 \(\arctan\dfrac{y}{x}\) 理解为局部连续选取的角度 \(\theta=\arg(x+iy)\)，写成
+                                \[
+                                \theta-\frac12\ln(x^{2}+y^{2})=C.
+                                \]
+                                这里 \(\theta\) 要沿解曲线连续选取，不能始终机械地使用 \(\arctan\dfrac{y}{x}\) 的主值。</li>
+                            <li>不必重新计算整道题。只需在原换元步骤补写 \(x\neq 0\)，并理解换元表达式的适用范围。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>题2：求方程的通解<br>\(\dfrac{dy}{dx}+y=xy^{3}\)</h3>
+                    <p><span class="grade-ok">伯努利代换、线性方程和积分都对</span>；<span class="grade-bad">漏检 \(y=0\)</span>，末尾「或 \(y&gt;0\)」应改掉。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(\dfrac{dy}{dx}+y=xy^{3}\)。　—— 题目抄对</li>
+                            <li>\(y'+P(x)y=Q(x)y^{n}\)，\(P(x)=1\)，\(Q(x)=x\)，\(n=3\)。　—— 对</li>
+                            <li>令 \(z=y^{1-n}\)，这里 \(z=y^{-2}\)。　—— 对；<span class="grade-bad">不足：除以 \(y^{3}\) 和令 \(z=y^{-2}\) 之前，没有检查 \(y=0\)</span></li>
+                            <li>\(\dfrac{y'}{y^{3}}+\dfrac{1}{y^{2}}=x\)，\(\dfrac{dz}{dx}=-2y^{-3}\dfrac{dy}{dx}\)，\(\dfrac{y'}{y^{3}}=-\dfrac12 z'\)。　—— 对</li>
+                            <li>\(-\dfrac12 z'+z=x\)，\(z'-2z=-2x\)。　—— 对</li>
+                            <li>\(\mu(x)=e^{-2x}\)，\(e^{-2x}z'-2e^{-2x}z=-2xe^{-2x}\)。　—— 对</li>
+                            <li>\(ze^{-2x}=\displaystyle\int -2xe^{-2x}\,dx\)。　—— 对<br>\(=xe^{-2x}-\displaystyle\int e^{-2x}\,dx\)。　—— 对<br>\(=xe^{-2x}+\dfrac12 e^{-2x}+C\)。　—— 对</li>
+                            <li>\(z=x+\dfrac12+Ce^{2x}\)。　—— 对</li>
+                            <li>\(\dfrac{1}{y^{2}}=x+\dfrac12+Ce^{2x}\)，\(y=\pm\dfrac{1}{\sqrt{x+\dfrac12+Ce^{2x}}}\)，后面写了「或 \(y&gt;0\)」。　—— 前半对；<span class="grade-bad">不足：「或 \(y&gt;0\)」应删掉。\(\pm\) 已经包含正负两个分支，还要写明根号内大于 \(0\)。并且还没有保留 \(y=0\)</span></li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>先把 \(y=0\) 代入原方程：\(0=0\)，成立。所以 \(y=0\) 是解，单独保留。</li>
+                            <li>当 \(y\neq 0\) 时，保留你已经写对的代换、线性方程和积分。</li>
+                            <li>删掉「或 \(y&gt;0\)」。在 \(x+\dfrac12+Ce^{2x}&gt;0\) 的区间上，写成
+                                \[
+                                y=\pm\frac{1}{\sqrt{x+\dfrac12+Ce^{2x}}}.
+                                \]
+                                再单独写上 \(y=0\)。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>题 1 会令 \(u=\dfrac{y}{x}\)，化成可分离方程，并积出隐式通解。题 2 会认出伯努利方程，令 \(z=y^{-2}\)，化成线性方程，并用积分因子和分部积分算出 \(z=x+\dfrac12+Ce^{2x}\)。</li>
+                        <li><strong>需要加强：</strong>换元或除以某个因式之后，要把相应的等于 0 的情形代回原方程。题 1 令 \(u=\dfrac{y}{x}\) 时，要注明推导是在 \(x\neq 0\) 的区间内进行；原方程的定义域要求 \(x\neq y\)。不要把换元过程中的 \(x\neq 0\) 误当成原方程解曲线不能经过 \(x=0\)。题 2 要先保留 \(y=0\)，根号条件写成根号内大于 \(0\)。</li>
+                        <li><strong>练习建议：</strong>独立订正两题：题 1 在令 \(u=\dfrac{y}{x}\) 时补写推导是在 \(x\neq 0\) 的区间内进行，并写明原方程的定义域要求 \(x\neq y\)。不要把换元过程中的 \(x\neq 0\) 误当成原方程解曲线不能经过 \(x=0\)。你的积分和化简计算正确，无须重新计算。题 2 补上 \(y=0\)，删掉「或 \(y&gt;0\)」，并写明 \(x+\dfrac12+Ce^{2x}&gt;0\)。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>总体来看，两题的计算主线已经会走，题 1 的积分和化简、题 2 的积分结果都对。题 1 只需在令 \(u=\dfrac{y}{x}\) 时注明推导是在 \(x\neq 0\) 的区间内进行，原方程的定义域要求 \(x\neq y\)。不要把换元过程中的 \(x\neq 0\) 误当成原方程解曲线不能经过 \(x=0\)。题 1 的积分和化简计算正确，无须重新计算。题 2 除以 \(y^{3}\) 后漏了 \(y=0\)，最后的条件也写成了「或 \(y&gt;0\)」。下一阶段应重点把「先检查被除掉的情形、定义域和根号条件写完整」养成习惯。</p>
                 </div>
             </div>
 
