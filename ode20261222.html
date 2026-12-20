@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261222">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>常微分复习 - 2026-12-22</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">常微分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261222">2026-12-22 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+                <div id="sec-12-22" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-22 练习题（Day C3 · 延拓与奇解，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">延拓题只用教材推论和本地讨论里的步骤，不另造定理。奇解题里，\(p\)-判别曲线和 \(c\)-判别曲线都只是候选人，必须代回原方程。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（延拓讨论原文）：</strong> 如果 \(f(x,y)\) 在整个 \(xy\) 平面上定义、连续和有界，存在关于 \(y\) 的一阶连续偏导数，则方程
+                    \[
+                    \frac{\mathrm{d}y}{\mathrm{d}x}=f(x,y)
+                    \]
+                    的任一解均可以延拓到区间 \((-\infty,+\infty)\)。
+                    <p style="margin:8px 0 0;">用教材第 92–93 页解的延拓定理推论，按本地讨论《关于利用推论证明解的延拓的讨论》的反证路线写出步骤。不要另造定理。</p>
+                    <p style="margin:8px 0 0;">同一推论用在有界闭矩形上时，还要说明：若 \(f\) 在闭矩形
+                    \[
+                    R:\ \lvert x-x_0\rvert\leqslant a,\qquad \lvert y-y_0\rvert\leqslant b
+                    \]
+                    上连续，且关于 \(y\) 满足利普希茨条件，则过 \(R\) 内一点的解可以延拓到这个矩形的边界。这一段也按推论写，不另写新定理。</p>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（王高雄习题 3.4（一）第 1 题原题）：</strong> 解下列方程，并求奇解（如果存在的话）：
+                    \[
+                    y=2x\frac{\mathrm{d}y}{\mathrm{d}x}+x^{2}\Bigl(\frac{\mathrm{d}y}{\mathrm{d}x}\Bigr)^{4}.
+                    \]
+                    <p style="margin:8px 0 0;">先分别求出 \(p\)-判别曲线和 \(c\)-判别曲线。这两条曲线都只是候选人。把每一支代回原方程，写明哪一支经过检验后才是奇解。没有经过检验的分支不要直接写成奇解。</p>
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：用延拓定理的推论写延拓（对应题 1）</strong>
+                    <span class="method-title">方法：局部存在唯一 → 反设右端点有限 → 用推论排除趋于边界 → 导数有界推出利普希茨条件和端点极限 → 再延一步</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>存在唯一性定理给出的解通常只在初值附近的一小段区间上。解的延拓是把这一段局部解继续向左右两边接长。</li>
+                        <li>教材的解的延拓定理说：若 \(f(x,y)\) 在有界区域 \(G\) 中连续，且在 \(G\) 内关于 \(y\) 满足局部利普希茨条件，则过 \(G\) 内任一点的解可以延拓，直到点 \((x,\varphi(x))\) 任意接近区域 \(G\) 的边界。</li>
+                        <li>本地讨论引用的是第 92–93 页的推论。若 \(G\) 是无界区域，向 \(x\) 增大的一方，解的延拓只有两种情形：
+                            <ul>
+                                <li>解可以延拓到区间 \([x_0,+\infty)\)；</li>
+                                <li>解只可以延拓到区间 \([x_0,d)\)，其中 \(d\) 有限，则当 \(x\to d\) 时，或者 \(y=\varphi(x)\) 无界，或者点 \((x,\varphi(x))\) 趋于区域 \(G\) 的边界。</li>
+                            </ul>
+                            向 \(x\) 减小的一方有同样的两种情形。
+                        </li>
+                        <li>全平面没有有限的边界。因此，若解只能延拓到有限端点，推论里“趋于区域边界”这一情形不会发生，剩下要检查的是解会不会无界。</li>
+                        <li>若在某个有限区间上 \(\lvert f(x,y)\rvert\leqslant K\)，则解满足 \(\lvert\varphi'(x)\rvert\leqslant K\)。于是
+                            \[
+                            \lvert\varphi(x)-y_0\rvert=\Bigl\lvert\int_{x_0}^{x}\varphi'(t)\,\mathrm{d}t\Bigr\rvert\leqslant K\lvert x-x_0\rvert.
+                            \]
+                            右端在有限区间上有界，所以解有界。有界只说明解不会跑到无穷远，还不能单独说明端点极限存在。</li>
+                        <li>导数有界还能推出更强的结论。由中值定理，对区间内任意两点 \(x_1,x_2\)，
+                            \[
+                            \lvert\varphi(x_1)-\varphi(x_2)\rvert\leqslant K\lvert x_1-x_2\rvert.
+                            \]
+                            所以解在该区间上满足利普希茨条件。当 \(x\to d^{-}\) 时，\(\varphi(x)\) 满足柯西条件，因此存在有限极限
+                            \[
+                            \lim_{x\to d^{-}}\varphi(x)=B.
+                            \]
+                            这里靠的是导数有界，不是“有界且连续”。有界不等于有极限，连续也不等于有极限；在半开区间的端点处，这两句话都不能直接用。</li>
+                        <li>利普希茨连续可以推出一致连续。一致连续不能反过来推出利普希茨连续。本题不需要后一个方向。极限 \(B\) 得到以后，把 \(\varphi(d)=B\) 补上，并以 \((d,B)\) 为新初值。只要这一点仍在 \(f\) 满足局部存在唯一性条件的区域内部，局部解就能再延一小段。</li>
+                        <li>有界闭矩形是有界闭区域。\(f\) 在闭矩形上连续，因而有界。只要解曲线还在矩形内部，就可以按局部定理再延一段。最大延拓的终点只能落在矩形边界上。边界包括左右两条竖边和上下两条横边。这里用的仍是上面的推论，不另写一条定理。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 全平面，换初值与上界）：</strong> 设 \(f(x,y)\) 在整个 \(xy\) 平面上连续，关于 \(y\) 有连续偏导数，并且 \(\lvert f(x,y)\rvert\leqslant 5\)。说明方程 \(y'=f(x,y)\) 过点 \((0,1)\) 的解可以延拓到区间 \((-\infty,+\infty)\)。
+                    </div>
+                    <ol>
+                        <li><strong>局部存在唯一</strong>：\(f\) 在全平面上连续，并且 \(f_y\) 连续，所以在任意初值附近都满足局部利普希茨条件。由局部存在唯一性定理，过点 \((0,1)\) 的解存在且唯一。记这个解为 \(y=\varphi(x)\)，并有 \(\varphi(0)=1\)。</li>
+                        <li><strong>反设向右不能延拓到无穷远</strong>：假设最大延拓区间的右端点是有限数 \(d\)，也就是解只定义在 \([0,d)\) 上。</li>
+                        <li><strong>使用教材延拓推论</strong>：由第 92–93 页的推论，当 \(x\to d\) 时，或者 \(\varphi(x)\) 无界，或者点 \((x,\varphi(x))\) 趋于区域的边界。全平面没有有限边界，所以“趋于边界”这一情形不会发生。剩下只要检查解会不会无界。</li>
+                        <li><strong>用导数有界排除无界</strong>：题目给出 \(\lvert f(x,y)\rvert\leqslant 5\)，所以
+                            \[
+                            \lvert\varphi'(x)\rvert=\lvert f(x,\varphi(x))\rvert\leqslant 5.
+                            \]
+                            于是对 \(0\leqslant x\lt d\)，
+                            \[
+                            \lvert\varphi(x)-1\rvert=\Bigl\lvert\int_{0}^{x}\varphi'(t)\,\mathrm{d}t\Bigr\rvert\leqslant 5x\leqslant 5d.
+                            \]
+                            右端有界，因此 \(\lvert\varphi(x)\rvert\leqslant 1+5d\)。解在 \([0,d)\) 上有界，无界这一支也不会发生。</li>
+                        <li><strong>端点极限存在，并且可以继续延拓</strong>：不能因为解有界且连续，就直接说极限存在。要用上一步的导数上界。由中值定理，对 \(0\leqslant x_1,x_2\lt d\)，
+                            \[
+                            \lvert\varphi(x_1)-\varphi(x_2)\rvert\leqslant 5\lvert x_1-x_2\rvert.
+                            \]
+                            所以 \(\varphi\) 在 \([0,d)\) 上满足利普希茨条件。当 \(x\to d^{-}\) 时它满足柯西条件，因而存在有限极限
+                            \[
+                            \lim_{x\to d^{-}}\varphi(x)=B.
+                            \]
+                            定义 \(\varphi(d)=B\)，并以 \((d,B)\) 为新的初值。\(f\) 在全平面上满足局部存在唯一性条件，所以解还能再延一小段。这与“最大延拓区间的右端点是 \(d\)”矛盾。因此向右可以延拓到 \(+\infty\)。</li>
+                        <li><strong>向左同样讨论</strong>：向左反设最大延拓区间的左端点有限。全平面没有边界，导数上界同样给出有界性和利普希茨条件，端点极限存在后仍可再延一步。因此过 \((0,1)\) 的解可以延拓到 \((-\infty,+\infty)\)。任一其他初值也用同一写法。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>同一推论用在闭矩形上：</strong> 设 \(f(x,y)\) 在闭矩形
+                        \[
+                        R:\ \lvert x-1\rvert\leqslant 2,\qquad \lvert y+1\rvert\leqslant 3
+                        \]
+                        上连续，关于 \(y\) 满足利普希茨条件。说明方程 \(y'=f(x,y)\) 过点 \((1,-1)\) 的解可以延拓到矩形 \(R\) 的边界。
+                    </div>
+                    <ol>
+                        <li><strong>闭矩形上 \(f\) 有界</strong>：\(R\) 是有界闭集，\(f\) 在 \(R\) 上连续，所以 \(f\) 在 \(R\) 上有界。存在常数 \(M\)，使
+                            \[
+                            \lvert f(x,y)\rvert\leqslant M.
+                            \]
+                            过内点 \((1,-1)\) 的局部解存在。下面只在解曲线还留在 \(R\) 内时使用这个方程。</li>
+                        <li><strong>内部的导数估计</strong>：只要解曲线还在矩形内部，就有 \(\lvert\varphi'(x)\rvert\leqslant M\)。因此向右、向左都有
+                            \[
+                            \lvert\varphi(x)-\varphi(1)\rvert\leqslant M\lvert x-1\rvert.
+                            \]
+                            这里必须保留绝对值，\(x\) 可以大于 \(1\)，也可以小于 \(1\)。</li>
+                        <li><strong>有限端点处极限存在</strong>：假设解在到达矩形边界之前，向右只能延拓到有限端点 \(d\)。由导数有界，解在这段区间上满足利普希茨条件，因此
+                            \[
+                            \lim_{x\to d^{-}}\varphi(x)=B
+                            \]
+                            存在且有限。</li>
+                        <li><strong>端点只能落在矩形边界</strong>：解在到达 \(d\) 之前一直留在闭矩形内，所以极限点 \((d,B)\) 属于闭矩形 \(R\)。若 \((d,B)\) 是矩形的内部点，局部存在定理还能继续延拓，与最大延拓终点矛盾。因此延拓终点只能位于矩形边界。矩形边界包括左边界 \(x=-1\)、右边界 \(x=3\)、下边界 \(y=-4\) 和上边界 \(y=2\)。解也可能在 \(x\) 还没到达左右两端时，先碰到上下边界。向左延拓的讨论相同，绝对值估计继续适用。</li>
+                    </ol>
+                    <p style="font-size:0.9em;margin:12px 0 8px;"><strong>破题思路：</strong>遇到解的延拓题，先问三个问题。第一，局部解是否存在，检查连续性和关于 \(y\) 的利普希茨条件。第二，如果只能延拓到有限端点，会发生什么，使用教材延拓推论。第三，能否排除解无界或趋于区域边界，利用导数有界估计。全平面题的关键是排除有限端点。闭矩形题的关键是证明最大延拓终点只能落在矩形边界。</p>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：全平面那一段，上界是题目给出的有界性，初值也不再是本例的 \((0,1)\) 和 \(5\)。按上面六步写：局部存在、反设右端点有限、全平面没有边界、用 \(\lvert\varphi'\rvert\leqslant K\) 排除无界、用导数有界推出利普希茨条件和端点极限后再延一步、向左同样讨论。不要写成“有界连续就有极限”。矩形那一段把矩形换成题中的 \(R\)，初值换成 \(R\) 的内点；估计式写成 \(\lvert\varphi(x)-\varphi(x_0)\rvert\leqslant M\lvert x-x_0\rvert\)，并说明终点只能在矩形的四条边界上。不要照抄本例的 \(0,1,5\)，也不要照抄矩形里的 \(1,-1,2,3\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：\(p\)-判别与 \(c\)-判别都要检验（对应题 2）</strong>
+                    <span class="method-title">方法：写成 \(F(x,y,p)=0\) → 求 \(p\)-判别曲线 → 求通解和 \(c\)-判别曲线 → 每一支代回原方程</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>先分清四件事。满足原方程的曲线叫积分曲线。通解族里每一个确定常数对应的曲线，是普通积分曲线。通解族的包络是这样一条曲线：它在每一点都与族中某一条曲线相切。教材里，奇解是通解族的包络，并且它自己也是原方程的解。</li>
+                        <li>教材也写：奇解上每一点，唯一性都不成立。这句话说明包络上的点通常会有另一条积分曲线相切通过。存在非唯一性不能单独作为奇解的充分判据。有的积分曲线会被别的积分曲线穿过，但并不是通解族的包络，就不能只凭“还有另一条曲线经过”把它叫做奇解。</li>
+                        <li>求奇解按四步走。第一，用 \(p\)-判别或 \(c\)-判别求出候选曲线。第二，检查它是否确实满足原方程，并且它的导数是否等于方程所要求的斜率。第三，检查它是否为通解族的包络。第四，排除退化分支、孤立点和不能作为积分曲线的分支。满足原方程、属于通解族、是通解族的包络，是三件不同的事。</li>
+                        <li>\(p\)-判别曲线：把方程写成 \(F(x,y,p)=0\)，其中 \(p=\mathrm{d}y/\mathrm{d}x\)。对 \(p\) 求偏导，是在找隐式方程关于斜率退化的位置。奇解的候选包含在方程组
+                            \[
+                            F(x,y,p)=0,\qquad F_p(x,y,p)=0
+                            \]
+                            消去 \(p\) 后得到的曲线中。满足这两个方程，只说明在这些点上斜率可能不唯一，还没有证明这条曲线本身是积分曲线。所以必须检查它是否满足 \(y'=p\)，并代回原方程。</li>
+                        <li>\(c\)-判别曲线：\(c\) 是通解族里的任意常数。若通解写成 \(\Phi(x,y,c)=0\)，包络上的点既在某一条通解曲线上，也满足对参数 \(c\) 的包络条件，因此联立
+                            \[
+                            \Phi(x,y,c)=0,\qquad \frac{\partial\Phi}{\partial c}=0
+                            \]
+                            再消去 \(c\)。得到的每一支都要检查。消元时出现的竖直直线、孤立点或退化分支，不能直接写成奇解。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 只改系数）：</strong> 解方程
+                        \[
+                        y=2x\frac{\mathrm{d}y}{\mathrm{d}x}+2x^{2}\Bigl(\frac{\mathrm{d}y}{\mathrm{d}x}\Bigr)^{4},
+                        \]
+                        并求奇解（如果存在的话）。分别用 \(p\)-判别和 \(c\)-判别找出候选人，再代回检验。
+                    </div>
+                    <ol>
+                        <li><strong>写成 \(F=0\)</strong>：令 \(p=\mathrm{d}y/\mathrm{d}x\)，则
+                            \[
+                            F(x,y,p)=y-2xp-2x^{2}p^{4}.
+                            \]
+                            对 \(p\) 求偏导，得到
+                            \[
+                            F_p=-2x-8x^{2}p^{3}=-2x(1+4xp^{3}).
+                            \]</li>
+                        <li><strong>求 \(p\)-判别曲线，并分支讨论</strong>：\(F_p=0\) 分成两支。第一支 \(x=0\)。代回 \(F=0\) 得 \(y=0\)，所以只是点 \((0,0)\)，不是一条可以作为奇解的曲线。第二支 \(1+4xp^{3}=0\)。在 \(p\neq 0\) 时，
+                            \[
+                            x=-\frac{1}{4p^{3}},\qquad y=-\frac{3}{8p^{2}}.
+                            \]
+                            这里参数范围是 \(p\neq 0\)。消去 \(p\)，得到候选曲线
+                            \[
+                            y^{3}=-\frac{27}{32}x^{2}.
+                            \]
+                            这时它还只是候选，因为 \(F=0\) 与 \(F_p=0\) 同时成立，并不等于已经证明它是积分曲线。</li>
+                        <li><strong>代回原方程检验</strong>：对参数式分别求导，
+                            \[
+                            \frac{\mathrm{d}x}{\mathrm{d}p}=\frac{3}{4p^{4}},\qquad \frac{\mathrm{d}y}{\mathrm{d}p}=\frac{3}{4p^{3}}.
+                            \]
+                            于是
+                            \[
+                            \frac{\mathrm{d}y}{\mathrm{d}x}=\frac{\mathrm{d}y/\mathrm{d}p}{\mathrm{d}x/\mathrm{d}p}=p.
+                            \]
+                            再代入原方程，右边等于 \(y\)。所以在 \(p\neq 0\) 的两支上，这条曲线满足 \(y'=p\) 和原方程。\(p=0\) 要单独看：由原方程得到 \(y=0\)，因此 \(y=0\) 本身是一条积分曲线。当 \(x\neq 0\) 时，把 \(y=0\) 代入原方程，还可以得到另一个非零斜率
+                            \[
+                            p^{3}=-\frac{1}{x}.
+                            \]
+                            经过 \(y=0\) 上的点，可以有不同斜率的积分曲线通过。这只说明存在非唯一性。\(y=0\) 不是上面得到的候选包络，不能只凭非唯一性把它判定为奇解。</li>
+                        <li><strong>求普通通解，先分支</strong>：对 \(y=2xp+2x^{2}p^{4}\) 两边关于 \(x\) 求导，得到
+                            \[
+                            (1+4xp^{3})\Bigl(p+2x\frac{\mathrm{d}p}{\mathrm{d}x}\Bigr)=0.
+                            \]
+                            第一个因子为零，对应前面已经得到的 \(p\)-判别候选曲线。求普通通解族时，用第二个因子
+                            \[
+                            p+2x\frac{\mathrm{d}p}{\mathrm{d}x}=0.
+                            \]
+                            在 \(p\neq 0\) 的区间上分离变量并积分，得到 \(xp^{2}=c\)。推导通解族时，参数范围是 \(c\neq 0\)，因为这一步是在 \(p\neq 0\) 的分支上进行的。参数形式是
+                            \[
+                            x=\frac{c}{p^{2}},\qquad y=\frac{2c}{p}+2c^{2}.
+                            \]
+                            消去 \(p\)，得到通解族
+                            \[
+                            (y-2c^{2})^{2}=4cx.
+                            \]
+                            上面的除法和开方都在 \(p\neq 0\) 的分支上进行。\(p=0\) 给出的 \(y=0\) 不放进这个除法过程。若形式上把 \(c=0\) 代入通解族表达式，会得到退化曲线 \(y=0\)。这条曲线对应前面单独讨论的 \(p=0\) 分支，并不是从 \(p\neq 0\) 的推导过程中得到的普通参数成员。不能因为它可以形式上代入通解族表达式，就把它判定为奇解。</li>
+                        <li><strong>求 \(c\)-判别曲线，并分支讨论</strong>：令
+                            \[
+                            \Phi(x,y,c)=(y-2c^{2})^{2}-4cx.
+                            \]
+                            对参数 \(c\) 求偏导，
+                            \[
+                            \frac{\partial\Phi}{\partial c}=-8c(y-2c^{2})-4x=0.
+                            \]
+                            与 \(\Phi=0\) 联立后分成两支。第一支 \(y=2c^{2}\)，\(x=0\)。这是竖直直线 \(x=0\) 上的候选轨迹，不是以 \(x\) 为自变量的普通积分曲线，应排除。第二支
+                            \[
+                            y=-6c^{2},\qquad x=16c^{3}.
+                            \]
+                            消去 \(c\)，得到
+                            \[
+                            y^{3}=-\frac{27}{32}x^{2}.
+                            \]
+                            它与 \(p\)-判别得到的候选曲线一致。联立成立以后，仍要按包络和解曲线来检查，不能直接把每一支都叫做奇解。</li>
+                        <li><strong>确认包络，并单独说明尖点</strong>：在 \(p\neq 0\) 时，候选曲线的参数式是
+                            \[
+                            x=-\frac{1}{4p^{3}},\qquad y=-\frac{3}{8p^{2}}.
+                            \]
+                            原点以外的两条光滑分支，可以用上面的参数式验证 \(\mathrm{d}y/\mathrm{d}x=p\)，并代回原方程。对这两条分支上的斜率 \(p\)，取通解常数 \(c=-\dfrac{1}{4p}\)，这里仍是 \(c\neq 0\)、\(p\neq 0\)。对应的通解曲线经过同一点，斜率也是 \(p\)。所以这两条分支是通解族的包络。按教材，这条包络是奇解。形式上代入 \(c=0\) 得到的 \(y=0\) 仍按前面的讨论处理，不因此改判为奇解。\(x=0\) 的竖直分支已经排除。还要注意，曲线
+                            \[
+                            y^{3}=-\frac{27}{32}x^{2}
+                            \]
+                            的参数表示只在 \(p\neq 0\) 时成立。原点是这两条光滑分支的共同极限点，也是整体包络曲线的尖点。原点处没有有限的普通导数，因此不能说这条曲线在包含原点的区间上处处都是经典意义下的可导解。可以把整个代数曲线作为通解族的整体包络形状来描述，但要区分整体包络曲线，和处处满足经典可导性要求的解曲线。作业题不要套本例的这条曲线。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：方程是 \(y=2x\,y'+x^{2}(y')^{4}\)，最后一项的系数是 \(1\)，不要照抄例题里的 \(2\)。按下面顺序自己算。第一步，令 \(p=y'\)，写出 \(F(x,y,p)=y-2xp-x^{2}p^{4}\)。第二步，计算 \(F_p\)，分开讨论 \(x=0\) 和非零因子。第三步，对非零因子求出参数形式，并写明参数范围，再消去 \(p\)，得到 \(p\)-判别候选曲线。第四步，把参数式分别对参数求导，验证 \(\mathrm{d}y/\mathrm{d}x=p\)，再代回原方程。第五步，对原方程两边关于 \(x\) 求导，因式分解后分支讨论；求普通通解时用第二个因子，并且只在 \(p\neq 0\) 时做除法。第六步，消去 \(p\) 得到通解族，再对参数 \(c\) 求偏导，求出 \(c\)-判别候选曲线。第七步，对 \(c\)-判别的各个分支分别判断，竖直分支、孤立点和退化分支先检查，不能直接把所有分支都写成奇解。哪一支经过检验后留下，由你自己代回后判断。不要把例题的候选曲线写进作业。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

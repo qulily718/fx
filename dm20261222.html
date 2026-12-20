@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261222">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离散复习 - 2026-12-22</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .knowledge-review p { margin: 8px 0 0; }
+        .knowledge-review ul { margin: 6px 0 0 1.1em; padding-left: 1.1em; }
+        .knowledge-review li { margin-bottom: 10px; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .cayley {
+            border-collapse: collapse;
+            margin: 10px 0 4px;
+            font-size: 0.95em;
+        }
+        .cayley th, .cayley td {
+            border: 1px solid #d0d7de;
+            padding: 4px 10px;
+            text-align: center;
+            min-width: 2.2em;
+        }
+        .cayley th { background: #f4f7f6; }
+
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+        /* === 四种命题变换可视化图解 === */
+        .prop4-box {
+            margin: 10px 0 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5dde0;
+            border-radius: 8px;
+        }
+        .prop4-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.98em;
+        }
+        .prop4-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-card {
+            width: 100%;
+            max-width: 280px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cfd8dc;
+            background: #f8fafb;
+            text-align: center;
+        }
+        .prop4-card.is-orig {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .prop4-card.is-contra {
+            background: #e8f8f5;
+            border-color: #27ae60;
+        }
+        .prop4-card-head {
+            font-weight: 700;
+            font-size: 0.92em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .prop4-card.is-orig .prop4-card-head { color: #1565c0; }
+        .prop4-card.is-contra .prop4-card-head { color: #1e8449; }
+        .prop4-formula {
+            font-size: 1.05em;
+            margin: 4px 0;
+            color: #111;
+        }
+        .prop4-desc {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.45;
+        }
+        .prop4-mid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-mid .prop4-card {
+            max-width: none;
+        }
+        .prop4-eq-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #8e44ad;
+            background: #f5eef8;
+            border: 1px dashed #9b59b6;
+            border-radius: 999px;
+            padding: 4px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .prop4-arrows {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #607d8b;
+            padding: 0 18px;
+        }
+        .prop4-equiv-notes {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f4f9f4;
+            border-left: 3px solid #27ae60;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .prop4-memo {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #fff8e1;
+            border-left: 3px solid #f39c12;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #444;
+            line-height: 1.6;
+        }
+        .prop4-memo ul {
+            margin: 4px 0 6px 1.2em;
+            padding: 0;
+        }
+        .prop4-memo li {
+            margin-bottom: 3px;
+        }
+        @media (max-width: 560px) {
+            .prop4-mid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .prop4-arrows {
+                justify-content: space-around;
+                padding: 0 6px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">离散复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261222">2026-12-22 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+                <div id="sec-12-22" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-22 练习题（Day C3 · 循环群与阶，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">循环群要求存在生成元。元素的阶是使幂回到幺元的最小正整数。只算出 \(a^{k}=e\)，只能说明阶整除 \(k\)。今天不做陪集的完整证明。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（期末模拟卷 §5.5 讲义例题原题）：</strong> 给定集合 \(G=\{a,b,c,d\}\)，在集合 \(G\) 上定义二元运算 \(*\) 如下表所示，证明 \(\langle G,*\rangle\) 是一个循环群。
+                    <table class="cayley">
+                        <thead>
+                            <tr><th>\(*\)</th><th>\(a\)</th><th>\(b\)</th><th>\(c\)</th><th>\(d\)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>\(a\)</th><td>\(a\)</td><td>\(b\)</td><td>\(c\)</td><td>\(d\)</td></tr>
+                            <tr><th>\(b\)</th><td>\(b\)</td><td>\(a\)</td><td>\(d\)</td><td>\(c\)</td></tr>
+                            <tr><th>\(c\)</th><td>\(c\)</td><td>\(d\)</td><td>\(b\)</td><td>\(a\)</td></tr>
+                            <tr><th>\(d\)</th><td>\(d\)</td><td>\(c\)</td><td>\(a\)</td><td>\(b\)</td></tr>
+                        </tbody>
+                    </table>
+                    <p style="margin:8px 0 0;">按原题证明它是循环群。书写时依次核对：封闭、结合律、幺元、每个元素的逆元，并判断运算是否可交换。再求出 \(b,c,d\) 的阶，找出全部生成元。考前辅导 2 里没有这张表，表和题面以这份讲义为准。</p>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（教材 5-5 习题第 4 题原题）：</strong> 设 \(G=\{[1],[2],[3],[4],[5],[6]\}\)，\(G\) 上的二元运算 \(\times_7\) 如表 5-5.3 所示。问 \(\langle G,\times_7\rangle\) 是循环群吗？若是，试找出它的生成元。
+                    <table class="cayley">
+                        <thead>
+                            <tr><th>\(\times_7\)</th><th>\([1]\)</th><th>\([2]\)</th><th>\([3]\)</th><th>\([4]\)</th><th>\([5]\)</th><th>\([6]\)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>\([1]\)</th><td>\([1]\)</td><td>\([2]\)</td><td>\([3]\)</td><td>\([4]\)</td><td>\([5]\)</td><td>\([6]\)</td></tr>
+                            <tr><th>\([2]\)</th><td>\([2]\)</td><td>\([4]\)</td><td>\([6]\)</td><td>\([1]\)</td><td>\([3]\)</td><td>\([5]\)</td></tr>
+                            <tr><th>\([3]\)</th><td>\([3]\)</td><td>\([6]\)</td><td>\([2]\)</td><td>\([5]\)</td><td>\([1]\)</td><td>\([4]\)</td></tr>
+                            <tr><th>\([4]\)</th><td>\([4]\)</td><td>\([1]\)</td><td>\([5]\)</td><td>\([2]\)</td><td>\([6]\)</td><td>\([3]\)</td></tr>
+                            <tr><th>\([5]\)</th><td>\([5]\)</td><td>\([3]\)</td><td>\([1]\)</td><td>\([6]\)</td><td>\([4]\)</td><td>\([2]\)</td></tr>
+                            <tr><th>\([6]\)</th><td>\([6]\)</td><td>\([5]\)</td><td>\([4]\)</td><td>\([3]\)</td><td>\([2]\)</td><td>\([1]\)</td></tr>
+                        </tbody>
+                    </table>
+                    <p style="margin:8px 0 0;">先按表求出每个元素的阶。若只算出某个幂等于幺元，要说明这时只能推出阶整除这个指数，不能直接把这个指数当成阶。再用阶判断哪些元素是生成元。不要写陪集划分的完整证明。</p>
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：由乘法表判断循环群（对应题 1）</strong>
+                    <span class="method-title">方法：先按群的四条核对 → 看表是否对称 → 逐个计算幂 → 阶等于群的阶的元素就是生成元</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>先确认是群。</strong>有限集合上的运算由表给出时，封闭就是表中每个结果仍在集合里。结合律要按定义核对，不能因为表小就省略。幺元看哪一行、哪一列与表头相同。每个元素的逆元看该行里哪个结果是幺元。</li>
+                        <li><strong>阿贝尔群看交换。</strong>运算表关于主对角线对称，运算就可交换。循环群一定是阿贝尔群；阿贝尔群不一定是循环群。</li>
+                        <li><strong>循环群与生成元。</strong>若群 \(G\) 中存在元素 \(g\)，使 \(G\) 中每个元素都是 \(g\) 的整数次幂，则 \(G\) 是循环群，\(g\) 叫生成元。生成元可以不止一个。</li>
+                        <li><strong>有限循环群的写法。</strong>若生成元 \(g\) 的阶是 \(n\)，则
+                            \[
+                            G=\{g,g^{2},\ldots,g^{n-1},g^{n}=e\}.
+                            \]
+                            这里 \(e\) 是幺元。要证明一个元素是生成元，就把它的幂一直算到幺元，并核对这些幂是否已经穷尽整个群。</li>
+                        <li><strong>元素的阶。</strong>若存在正整数 \(r\)，使 \(a^{r}=e\)，并且任何小于 \(r\) 的正整数 \(m\) 都不能使 \(a^{m}=e\)，则 \(a\) 的阶是 \(r\)。阶是最小的那个正指数，不是随便一个使幂回到幺元的指数。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换一张四元表）：</strong> 设 \(S=\{e,u,v,w\}\)，运算 \(\circ\) 如下表。证明 \(\langle S,\circ\rangle\) 是循环群，判断它是否为阿贝尔群，并找出全部生成元。
+                        <table class="cayley">
+                            <thead>
+                                <tr><th>\(\circ\)</th><th>\(e\)</th><th>\(u\)</th><th>\(v\)</th><th>\(w\)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>\(e\)</th><td>\(e\)</td><td>\(u\)</td><td>\(v\)</td><td>\(w\)</td></tr>
+                                <tr><th>\(u\)</th><td>\(u\)</td><td>\(v\)</td><td>\(w\)</td><td>\(e\)</td></tr>
+                                <tr><th>\(v\)</th><td>\(v\)</td><td>\(w\)</td><td>\(e\)</td><td>\(u\)</td></tr>
+                                <tr><th>\(w\)</th><td>\(w\)</td><td>\(e\)</td><td>\(u\)</td><td>\(v\)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ol>
+                        <li><strong>封闭</strong>：表中每个结果都是 \(e,u,v,w\) 之一，所以运算封闭。</li>
+                        <li><strong>结合律</strong>：先由表计算
+                            \[
+                            u^{2}=v,\qquad u^{3}=w,\qquad u^{4}=e,
+                            \]
+                            并记 \(u^{0}=e\)。因此
+                            \[
+                            S=\{e,u,u^{2},u^{3}\}=\{u^{0},u^{1},u^{2},u^{3}\}.
+                            \]
+                            再按运算表逐一核对 \(0\leqslant i,j\leqslant 3\) 的 16 种有序指数对 \((i,j)\)，可以发现都符合
+                            \[
+                            u^{i}\circ u^{j}=u^{(i+j)\bmod 4},\qquad 0\leqslant i,j\leqslant 3.
+                            \]
+                            于是对任意 \(0\leqslant i,j,k\leqslant 3\)，都有
+                            \[
+                            (u^{i}\circ u^{j})\circ u^{k}=u^{((i+j)\bmod 4+k)\bmod 4},
+                            \]
+                            \[
+                            u^{i}\circ(u^{j}\circ u^{k})=u^{(i+(j+k)\bmod 4)\bmod 4}.
+                            \]
+                            整数加法模 \(4\) 满足结合律，所以上面两式右边相等。\(S\) 中每个元素都能写成某个 \(u^{i}\)，因此原运算满足结合律。只验证一个三元组，只能说明这一个例子成立。</li>
+                        <li><strong>幺元和逆元</strong>：\(e\) 所在的行和列都与表头相同，所以 \(e\) 是幺元。又
+                            \[
+                            u\circ w=e,\qquad v\circ v=e,\qquad w\circ u=e,
+                            \]
+                            所以 \(u,v,w\) 的逆元分别是 \(w,v,u\)。因此 \(\langle S,\circ\rangle\) 是群。</li>
+                        <li><strong>是否可交换</strong>：表关于主对角线对称，所以运算可交换，这个群是阿贝尔群。</li>
+                        <li><strong>计算生成元</strong>：
+                            \[
+                            u^{1}=u,\quad u^{2}=u\circ u=v,\quad u^{3}=v\circ u=w,\quad u^{4}=w\circ u=e.
+                            \]
+                            四个幂已经穷尽 \(S\)，所以 \(u\) 是生成元。同样，
+                            \[
+                            w^{1}=w,\quad w^{2}=v,\quad w^{3}=u,\quad w^{4}=e,
+                            \]
+                            所以 \(w\) 也是生成元。而 \(v^{2}=e\)，\(v\) 的幂只能得到 \(v\) 和 \(e\)，不能得到 \(u\) 和 \(w\)，所以 \(v\) 不是生成元。存在生成元，因此 \(\langle S,\circ\rangle\) 是循环群。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：集合是 \(\{a,b,c,d\}\)，运算是 \(*\)，表也换成题 1 的表。幺元是 \(a\)，不要写成例题里的 \(e\)。先按同样五步证明它是群，并判断是否可交换。结合律不要套用例题的 \(u,v,w\)。先从题 1 的表算出
+                    \[
+                    c^{1}=c,\qquad c^{2}=b,\qquad c^{3}=d,\qquad c^{4}=a,
+                    \]
+                    并记 \(c^{0}=a\)。于是 \(G=\{c^{0},c^{1},c^{2},c^{3}\}\)。再逐项核对题 1 原表，看是否都符合
+                    \[
+                    c^{i}*c^{j}=c^{(i+j)\bmod 4},\qquad 0\leqslant i,j\leqslant 3.
+                    \]
+                    若每一项都符合，就可以用模 \(4\) 加法的结合律说明原运算满足结合律。再分别计算 \(b,c,d\) 的幂，写出各自的阶，最后指出哪些元素的幂能穷尽整个集合。不要直接抄讲义里“显然 \(c\) 和 \(d\) 是生成元”这一句，要把幂写出来。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：先求阶，再判断生成元（对应题 2）</strong>
+                    <span class="method-title">方法：从一次幂开始乘 → 第一次回到幺元的指数才是阶 → \(a^{k}=e\) 只说明阶整除 \(k\) → 阶等于群阶的元素才是生成元</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>求有限群中元素 \(a\) 的阶，按 \(a,a^{2},a^{3},\ldots\) 往下算，直到第一次出现幺元。这个最小正指数就是阶。中途出现过的其他元素，不能拿来当阶。</li>
+                        <li>若只知道 \(a^{k}=e\)，只能推出 \(a\) 的阶整除 \(k\)。理由是：设阶为 \(r\)，把 \(k\) 写成 \(k=qr+s\)，其中 \(0\leqslant s\lt r\)。则
+                            \[
+                            a^{k}=(a^{r})^{q}*a^{s}=a^{s}=e.
+                            \]
+                            若 \(s\gt 0\)，就与 \(r\) 的最小性矛盾，所以 \(s=0\)，即 \(r\) 整除 \(k\)。因此 \(a^{k}=e\) 不能说明阶就是 \(k\)。</li>
+                        <li>有限群里，幂 \(a,a^{2},a^{3},\ldots\) 一定会出现重复，所以每个元素的阶都有限。因为群只有有限个元素，幂序列中必有两个不同指数的幂相等。设 \(a^{i}=a^{j}\) 且 \(i\lt j\)。由于群中每个元素都有逆元，利用结合律在等式两边左乘 \(a^{-i}\)，得到：
+                            \[
+                            a^{-i}a^{i}=a^{-i}a^{j}
+                            \]
+                            \[
+                            e=a^{j-i}.
+                            \]
+                            因此存在正整数 \(j-i\)，使幂等于幺元，元素的阶有限。今天用到这一事实即可，不展开陪集证明。</li>
+                        <li>在阶为 \(n\) 的有限循环群里，元素 \(g\) 是生成元，当且仅当 \(g\) 的阶等于 \(n\)。所以求生成元之前，先把每个元素的阶算出来。</li>
+                        <li>若某个元素的阶小于群的阶，它的幂不能穷尽整个群，它就不是生成元。不要因为某个高次幂等于幺元，就把它当成生成元。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换成五阶表）：</strong> 设 \(S=\{e,p,q,r,s\}\)，运算 \(\circ\) 如下表。问 \(\langle S,\circ\rangle\) 是循环群吗？若是，试找出它的生成元。先求各元素的阶，并说明为什么 \(p^{10}=e\) 不能推出 \(p\) 的阶是 \(10\)。
+                        <table class="cayley">
+                            <thead>
+                                <tr><th>\(\circ\)</th><th>\(e\)</th><th>\(p\)</th><th>\(q\)</th><th>\(r\)</th><th>\(s\)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>\(e\)</th><td>\(e\)</td><td>\(p\)</td><td>\(q\)</td><td>\(r\)</td><td>\(s\)</td></tr>
+                                <tr><th>\(p\)</th><td>\(p\)</td><td>\(q\)</td><td>\(r\)</td><td>\(s\)</td><td>\(e\)</td></tr>
+                                <tr><th>\(q\)</th><td>\(q\)</td><td>\(r\)</td><td>\(s\)</td><td>\(e\)</td><td>\(p\)</td></tr>
+                                <tr><th>\(r\)</th><td>\(r\)</td><td>\(s\)</td><td>\(e\)</td><td>\(p\)</td><td>\(q\)</td></tr>
+                                <tr><th>\(s\)</th><td>\(s\)</td><td>\(e\)</td><td>\(p\)</td><td>\(q\)</td><td>\(r\)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ol>
+                        <li><strong>先看表上的幺元和群的阶</strong>：\(e\) 所在的行和列都与表头相同，所以幺元是 \(e\)。\(S\) 有 \(5\) 个元素，群的阶是 \(5\)。\(e^{1}=e\)，幺元的阶是 \(1\)。下面按这张表算其余四个元素的幂。</li>
+                        <li><strong>求 \(p\) 的阶</strong>：
+                            \[
+                            p^{1}=p,\qquad p^{2}=p\circ p=q,\qquad p^{3}=q\circ p=r,\qquad p^{4}=r\circ p=s,\qquad p^{5}=s\circ p=e.
+                            \]
+                            \(p,q,r,s\) 都不是 \(e\)，第一次回到幺元的正指数是 \(5\)，所以 \(p\) 的阶是 \(5\)。</li>
+                        <li><strong>\(p^{10}=e\) 不能说明阶是 \(10\)</strong>：因为 \(p^{5}=e\)，所以
+                            \[
+                            p^{10}=(p^{5})^{2}=e^{2}=e.
+                            \]
+                            这只说明阶整除 \(10\)。阶是使幂回到幺元的最小正整数，上一步已经算出这个最小正整数是 \(5\)。</li>
+                        <li><strong>求 \(q\) 的阶</strong>：
+                            \[
+                            q^{1}=q,\qquad q^{2}=q\circ q=s,\qquad q^{3}=s\circ q=p,\qquad q^{4}=p\circ q=r,\qquad q^{5}=r\circ q=e.
+                            \]
+                            中间四个幂都不是 \(e\)，所以 \(q\) 的阶是 \(5\)。</li>
+                        <li><strong>求 \(r\) 和 \(s\) 的阶</strong>：
+                            \[
+                            r^{1}=r,\qquad r^{2}=p,\qquad r^{3}=s,\qquad r^{4}=q,\qquad r^{5}=e,
+                            \]
+                            \[
+                            s^{1}=s,\qquad s^{2}=r,\qquad s^{3}=q,\qquad s^{4}=p,\qquad s^{5}=e.
+                            \]
+                            两串幂都是第一次在第 \(5\) 次回到 \(e\)，所以 \(r\) 和 \(s\) 的阶都是 \(5\)。</li>
+                        <li><strong>用阶判断生成元</strong>：群的阶是 \(5\)。阶等于 \(5\) 的元素是 \(p,q,r,s\)，它们都是生成元。存在生成元，所以 \(\langle S,\circ\rangle\) 是循环群。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：群换成 \(\langle G,\times_7\rangle\)，元素换成 \([1]\) 到 \([6]\)。这里的运算是模 \(7\) 乘法，乘法满足结合律；由于 \(7\) 是素数，\([1]\) 至 \([6]\) 对应的整数均与 \(7\) 互素，因此每个非零剩余类都存在模 \(7\) 乘法逆元，这张表定义的是一个 \(6\) 阶群，幺元为 \([1]\)。只算出元素的阶，还没有单独说明这张表给出的是群。幺元先从表上核对为 \([1]\)。然后对每个非幺元，从一次幂乘到第一次出现幺元，写下它的阶。若计算中先得到某个 \(a^{k}=e\)，要补一句：这只说明阶整除 \(k\)。最后用“阶等于群的阶”找出生成元，并回答原题的“是不是循环群”。不要照抄本例的阶 \(5\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
