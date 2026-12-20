@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261222">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数学分析复习 - 2026-12-22</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261222">2026-12-22 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-22" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-22 练习题（第二轮 R1 · 偏导与方向导数，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先看下方知识点，再看同型例题，最后独立完成两道原题。题 1 来自 2022 回忆卷照片；题 2 来自 20171 期末卷原文。方向导数按单位方向来写。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（2022 第 1(1) 题原题）：</strong> 设
+                    \[
+                    f(x,y,z)=\ln(x+y^{2}+z^{3}),
+                    \]
+                    求 \(\dfrac{\partial f}{\partial x}\)，\(\dfrac{\partial f}{\partial y}\)，\(\dfrac{\partial f}{\partial z}\)。
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（20171 第八题原题）：</strong> 设 \(u(x,y,z)\) 是三元二阶可微函数。证明：对任意的三个相互垂直的方向 \(l_1,l_2,l_3\)，
+                    \[
+                    \begin{aligned}
+                    &\Bigl(\frac{\partial u}{\partial l_1}\Bigr)^{2}
+                    +\Bigl(\frac{\partial u}{\partial l_2}\Bigr)^{2}
+                    +\Bigl(\frac{\partial u}{\partial l_3}\Bigr)^{2}\\
+                    &\qquad=
+                    \Bigl(\frac{\partial u}{\partial x}\Bigr)^{2}
+                    +\Bigl(\frac{\partial u}{\partial y}\Bigr)^{2}
+                    +\Bigl(\frac{\partial u}{\partial z}\Bigr)^{2}.
+                    \end{aligned}
+                    \]
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：对数函数的偏导数（对应题 1）</strong>
+                    <span class="method-title">方法：先写定义域 → 对一个自变量求导时把其余自变量看成常数 → 外层用 \((\ln u)'=1/u\)，内层再对这个自变量求导</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>偏导数</strong>：\(\dfrac{\partial f}{\partial x}\) 是把 \(y,z\) 固定后，\(f\) 关于 \(x\) 的导数。求 \(\dfrac{\partial f}{\partial y}\) 时固定 \(x,z\)；求 \(\dfrac{\partial f}{\partial z}\) 时固定 \(x,y\)。</li>
+                        <li><strong>对数的定义域</strong>：\(\ln u\) 要求真数 \(u&gt;0\)。偏导数公式只在这个开集内使用。作业里先看真数 \(x+y^{2}+z^{3}\)，本例则看另一个真数。</li>
+                        <li><strong>链式法则</strong>：若 \(f=\ln u(x,y,z)\)，则
+                            \[
+                            \frac{\partial f}{\partial x}=\frac{1}{u}\frac{\partial u}{\partial x},\qquad
+                            \frac{\partial f}{\partial y}=\frac{1}{u}\frac{\partial u}{\partial y},\qquad
+                            \frac{\partial f}{\partial z}=\frac{1}{u}\frac{\partial u}{\partial z}.
+                            \]
+                            三个偏导数的分母相同，分子分别是 \(u\) 对 \(x,y,z\) 的偏导。</li>
+                        <li><strong>幂函数求导</strong>：\(\dfrac{\partial}{\partial x}(x^{n})=n x^{n-1}\)。对 \(y\) 求 \(y^{2}\) 的偏导得 \(2y\)；对 \(z\) 求 \(z^{3}\) 的偏导得 \(3z^{2}\)。不要把指数留在原处不减 \(1\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与作业同型，换真数）：</strong> 设 \(g(x,y,z)=\ln(x^{2}+y^{3}+z)\)。求 \(\dfrac{\partial g}{\partial x}\)，\(\dfrac{\partial g}{\partial y}\)，\(\dfrac{\partial g}{\partial z}\)。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：写定义域</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>对数有意义当且仅当 \(x^{2}+y^{3}+z&gt;0\)。</li>
+                                <li>下面的偏导数都在这个开集内计算。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第二步：对 \(x\) 求偏导</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>把 \(y,z\) 看成常数。真数对 \(x\) 的偏导是 \(2x\)。</li>
+                                <li>因此
+                                    \[
+                                    \frac{\partial g}{\partial x}=\frac{2x}{x^{2}+y^{3}+z}.
+                                    \]
+                                </li>
+                            </ul>
+                        </li>
+                        <li><strong>第三步：对 \(y\) 求偏导</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>把 \(x,z\) 看成常数。真数对 \(y\) 的偏导是 \(3y^{2}\)。</li>
+                                <li>因此
+                                    \[
+                                    \frac{\partial g}{\partial y}=\frac{3y^{2}}{x^{2}+y^{3}+z}.
+                                    \]
+                                </li>
+                            </ul>
+                        </li>
+                        <li><strong>第四步：对 \(z\) 求偏导</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>把 \(x,y\) 看成常数。真数对 \(z\) 的偏导是 \(1\)。</li>
+                                <li>因此
+                                    \[
+                                    \frac{\partial g}{\partial z}=\frac{1}{x^{2}+y^{3}+z}.
+                                    \]
+                                </li>
+                            </ul>
+                        </li>
+                        <li><strong>第五步：核对分母</strong>：三个结果的分母都是原来的真数 \(x^{2}+y^{3}+z\)，分子分别是真数对相应自变量的偏导。若分子漏乘幂函数的导数，结果就错了。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 的真数是 \(x+y^{2}+z^{3}\)。先写 \(x+y^{2}+z^{3}&gt;0\)，再分别求真数对 \(x\)、对 \(y\)、对 \(z\) 的偏导，最后除以这个真数。不要照抄本例的 \(2x\)、\(3y^{2}\) 和分母 \(x^{2}+y^{3}+z\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：垂直方向上的方向导数平方和（对应题 2）</strong>
+                    <span class="method-title">方法：方向先取单位向量 → 方向导数写成梯度与该单位向量的点积 → 利用两两垂直把交叉项消掉 → 平方和回到偏导数的平方和</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>单位方向</strong>：方向导数按单位方向向量计算。若题目给出的是三个非零且两两垂直的方向向量，应先分别单位化，也就是把每个方向向量除以它的模。不能直接把未单位化的方向向量代入方向导数公式，否则原等式一般不成立。卷面写「相互垂直的方向」，按两两垂直的单位方向理解；若卷面给出的方向尚未单位化，先单位化，再使用下面的方向导数公式。</li>
+                        <li><strong>方向导数</strong>：若 \(u(x,y,z)\) 在该点可微，单位方向 \(\mathbf{e}=(a,b,c)\) 满足 \(a^{2}+b^{2}+c^{2}=1\)，则
+                            \[
+                            \frac{\partial u}{\partial \mathbf{e}}
+                            =u_x a+u_y b+u_z c
+                            =\nabla u\cdot\mathbf{e}.
+                            \]
+                        </li>
+                        <li><strong>卷面条件</strong>：20171 第八题写的是三元二阶可微。同型讲解也按这个条件来设函数。证明这个等式时，实际用到的是一阶可微和方向导数公式。原题给出的二阶可微条件，足以保证这里所需的一阶可微性。</li>
+                        <li><strong>正交单位向量</strong>：空间里三个两两垂直的单位向量
+                            \[
+                            \mathbf{e}_1=(a_1,b_1,c_1),\quad
+                            \mathbf{e}_2=(a_2,b_2,c_2),\quad
+                            \mathbf{e}_3=(a_3,b_3,c_3)
+                            \]
+                            满足
+                            \[
+                            \begin{aligned}
+                            &a_1^{2}+a_2^{2}+a_3^{2}=1,\\
+                            &b_1^{2}+b_2^{2}+b_3^{2}=1,\\
+                            &c_1^{2}+c_2^{2}+c_3^{2}=1,\\
+                            &a_1 b_1+a_2 b_2+a_3 b_3=0,\\
+                            &a_1 c_1+a_2 c_2+a_3 c_3=0,\\
+                            &b_1 c_1+b_2 c_2+b_3 c_3=0.
+                            \end{aligned}
+                            \]
+                            也就是每个坐标分量的平方和为 \(1\)，不同坐标分量的交叉乘积之和为 \(0\)。
+                            把这三个单位方向向量作为列向量，排成矩阵
+                            \[
+                            A=\begin{pmatrix}
+                            a_1 & a_2 & a_3 \\
+                            b_1 & b_2 & b_3 \\
+                            c_1 & c_2 & c_3
+                            \end{pmatrix}.
+                            \]
+                            三个向量两两垂直，并且长度都是 \(1\)，所以 \(A^{T}A=I\)。这里 \(A\) 是三阶方阵，因此也有 \(AA^{T}=I\)。把 \(AA^{T}=I\) 按各个位置写开，得到的正是上面六个等式：三个坐标分量的平方和为 \(1\)，不同坐标分量的交叉乘积之和为 \(0\)。</li>
+                        <li><strong>要证的结构</strong>：把三个方向导数平方后相加，\(u_x^{2}\)、\(u_y^{2}\)、\(u_z^{2}\) 的系数是 \(1\)，\(u_x u_y\)、\(u_x u_z\)、\(u_y u_z\) 的系数是 \(0\)，于是只剩下 \(u_x^{2}+u_y^{2}+u_z^{2}\)。
+                            设三个单位方向向量为
+                            \[
+                            \mathbf{e}_i=(a_i,b_i,c_i),\qquad i=1,2,3,
+                            \]
+                            则
+                            \[
+                            \begin{aligned}
+                            &\sum_{i=1}^{3}\Bigl(\frac{\partial u}{\partial \mathbf{e}_i}\Bigr)^{2}\\
+                            &\qquad=\sum_{i=1}^{3}(u_x a_i+u_y b_i+u_z c_i)^{2}\\
+                            &\qquad=u_x^{2}\sum_{i=1}^{3}a_i^{2}
+                            +u_y^{2}\sum_{i=1}^{3}b_i^{2}
+                            +u_z^{2}\sum_{i=1}^{3}c_i^{2}\\
+                            &\qquad\quad+2u_x u_y\sum_{i=1}^{3}a_i b_i
+                            +2u_x u_z\sum_{i=1}^{3}a_i c_i\\
+                            &\qquad\quad+2u_y u_z\sum_{i=1}^{3}b_i c_i\\
+                            &\qquad=u_x^{2}+u_y^{2}+u_z^{2}.
+                            \end{aligned}
+                            \]
+                            最后一步用到：\(\sum a_i^{2}=1\)，\(\sum b_i^{2}=1\)，\(\sum c_i^{2}=1\)，并且 \(\sum a_i b_i=0\)，\(\sum a_i c_i=0\)，\(\sum b_i c_i=0\)。也就是三个平方和为 \(1\)，三个交叉乘积和为 \(0\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与作业同型，仍是三元二阶可微和三个方向）：</strong> 设 \(v(x,y,z)=x^{2}+yz+2z\)。这个多项式处处二阶可微。取单位方向
+                        \[
+                        \mathbf{e}_1=\Bigl(\frac13,\frac23,\frac23\Bigr),\qquad
+                        \mathbf{e}_2=\Bigl(\frac23,\frac13,-\frac23\Bigr),\qquad
+                        \mathbf{e}_3=\Bigl(\frac23,-\frac23,\frac13\Bigr).
+                        \]
+                        先验证这三个方向两两垂直，再计算
+                        \[
+                        \Bigl(\frac{\partial v}{\partial \mathbf{e}_1}\Bigr)^{2}
+                        +\Bigl(\frac{\partial v}{\partial \mathbf{e}_2}\Bigr)^{2}
+                        +\Bigl(\frac{\partial v}{\partial \mathbf{e}_3}\Bigr)^{2},
+                        \]
+                        并与 \(v_x^{2}+v_y^{2}+v_z^{2}\) 比较。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：验证单位且两两垂直</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>\(\lvert\mathbf{e}_1\rvert^{2}=\dfrac19+\dfrac49+\dfrac49=1\)，\(\lvert\mathbf{e}_2\rvert^{2}=\dfrac49+\dfrac19+\dfrac49=1\)，\(\lvert\mathbf{e}_3\rvert^{2}=\dfrac49+\dfrac49+\dfrac19=1\)。</li>
+                                <li>\(\mathbf{e}_1\cdot\mathbf{e}_2=\dfrac29+\dfrac29-\dfrac49=0\)，\(\mathbf{e}_1\cdot\mathbf{e}_3=\dfrac29-\dfrac49+\dfrac29=0\)，\(\mathbf{e}_2\cdot\mathbf{e}_3=\dfrac49-\dfrac29-\dfrac29=0\)。</li>
+                                <li>所以它们是三个两两垂直的单位方向。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第二步：求偏导</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>\(v_x=2x\)，\(v_y=z\)，\(v_z=y+2\)。</li>
+                                <li>因此 \(v_x^{2}+v_y^{2}+v_z^{2}=4x^{2}+z^{2}+(y+2)^{2}\)。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第三步：求三个方向导数</strong>
+                            <ul style="margin:6px 0 0 1.1em;">
+                                <li>\(\dfrac{\partial v}{\partial \mathbf{e}_1}=2x\cdot\dfrac13+z\cdot\dfrac23+(y+2)\cdot\dfrac23=\dfrac{2x+2y+2z+4}{3}\)。</li>
+                                <li>\(\dfrac{\partial v}{\partial \mathbf{e}_2}=2x\cdot\dfrac23+z\cdot\dfrac13+(y+2)\cdot\Bigl(-\dfrac23\Bigr)=\dfrac{4x-2y+z-4}{3}\)。</li>
+                                <li>\(\dfrac{\partial v}{\partial \mathbf{e}_3}=2x\cdot\dfrac23+z\cdot\Bigl(-\dfrac23\Bigr)+(y+2)\cdot\dfrac13=\dfrac{4x+y-2z+2}{3}\)。</li>
+                            </ul>
+                        </li>
+                        <li><strong>第四步：平方后相加</strong>
+                            \[
+                            \begin{aligned}
+                            &\Bigl(\frac{\partial v}{\partial \mathbf{e}_1}\Bigr)^{2}
+                            +\Bigl(\frac{\partial v}{\partial \mathbf{e}_2}\Bigr)^{2}
+                            +\Bigl(\frac{\partial v}{\partial \mathbf{e}_3}\Bigr)^{2}\\
+                            &\qquad=\frac{(2x+2y+2z+4)^{2}+(4x-2y+z-4)^{2}+(4x+y-2z+2)^{2}}{9}.
+                            \end{aligned}
+                            \]
+                            三个平方展开后，交叉项互相抵消：
+                            \[
+                            \begin{aligned}
+                            (2x+2y+2z+4)^{2}
+                            &=4x^{2}+4y^{2}+4z^{2}+8xy+8xz+8yz\\
+                            &\qquad+16x+16y+16z+16,\\
+                            (4x-2y+z-4)^{2}
+                            &=16x^{2}+4y^{2}+z^{2}-16xy+8xz-4yz\\
+                            &\qquad-32x+16y-8z+16,\\
+                            (4x+y-2z+2)^{2}
+                            &=16x^{2}+y^{2}+4z^{2}+8xy-16xz-4yz\\
+                            &\qquad+16x+4y-8z+4.
+                            \end{aligned}
+                            \]
+                            相加得到 \(36x^{2}+9y^{2}+9z^{2}+36y+36=9\bigl(4x^{2}+(y+2)^{2}+z^{2}\bigr)\)，再除以 \(9\)，正好等于 \(v_x^{2}+v_y^{2}+v_z^{2}\)。交叉项抵消，是因为三个方向两两垂直。</li>
+                        <li><strong>第五步：一般方向要自己写</strong>：对任意三个两两垂直的单位方向，仍先把每个方向导数写成 \(v_x\)、\(v_y\)、\(v_z\) 与方向分量的组合，再平方相加。平方项的系数用「各分量平方和为 \(1\)」，交叉项的系数用「对应分量乘积之和为 \(0\)」。本例通过一组具体方向验证了平方和关系。作业题要求把前面的一般证明方法独立应用到任意三个两两垂直的单位方向上。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 的函数是任意的三元二阶可微函数，方向是任意三个相互垂直的方向。先说明方向导数按单位方向计算，再按本例的顺序展开。不要照抄本例的 \(v(x,y,z)\) 和这三个具体方向。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

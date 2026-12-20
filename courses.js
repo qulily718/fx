@@ -61,8 +61,74 @@
         ".cal-day.graded,.day.graded,.cal-day.current.graded,.day.today.graded{" +
         "background:linear-gradient(to bottom,#27ae60 0 66.666%,#7c3aed 66.666% 100%)!important;color:#fff!important;font-weight:600;cursor:pointer;}" +
         ".cal-day.graded:hover,.day.graded:hover{filter:brightness(0.94);}" +
-        ".cal-legend .graded,.legend .dot.graded{background:linear-gradient(to bottom,#27ae60 0 66.666%,#7c3aed 66.666% 100%);}";
+        ".cal-legend .graded,.legend .dot.graded{background:linear-gradient(to bottom,#27ae60 0 66.666%,#7c3aed 66.666% 100%);}" +
+        ".cal-day.round2.todo,.day.round2.todo{background:#f5b7b1!important;color:#7b241c!important;border-color:#f1948a!important;}" +
+        ".cal-day.round2.todo:hover,.day.round2.todo:hover{background:#f1948a!important;}" +
+        ".cal-day.round2.done,.day.round2.done{background:#abebc6!important;color:#145a32!important;border-color:#82e0aa!important;}" +
+        ".cal-day.round2.done:hover,.day.round2.done:hover{background:#82e0aa!important;}" +
+        ".cal-day.round2.graded,.day.round2.graded,.cal-day.current.round2.graded,.day.today.round2.graded{" +
+        "background:linear-gradient(to bottom,#abebc6 0 66.666%,#d7bde2 66.666% 100%)!important;color:#4a235a!important;}" +
+        ".cal-legend .todo.round2,.legend .dot.todo.round2{background:#f5b7b1;}" +
+        ".cal-legend .done.round2,.legend .dot.done.round2{background:#abebc6;}" +
+        ".cal-legend .graded.round2,.legend .dot.graded.round2{background:linear-gradient(to bottom,#abebc6 0 66.666%,#d7bde2 66.666% 100%);}" +
+        ".legend span,.cal-legend span{white-space:nowrap;}";
     document.head.appendChild(style);
+
+    var ROUND2_START = "20261222";
+
+    function shownCourseId() {
+        var on = document.querySelector(".fx-course.is-on");
+        return on ? on.getAttribute("data-course") : "";
+    }
+
+    function dayKey(btn) {
+        var key = btn.getAttribute("data-key");
+        if (key && /^\d{8}$/.test(key)) return key;
+        var file = btn.getAttribute("data-file") || "";
+        var matched = file.match(/^(\d{8})\.html$/);
+        return matched ? matched[1] : "";
+    }
+
+    function paintRound2() {
+        var fx = shownCourseId() === "fx";
+        document.querySelectorAll(".cal-day, .day").forEach(function (btn) {
+            var key = dayKey(btn);
+            btn.classList.toggle("round2", !!(fx && key && key >= ROUND2_START));
+        });
+        document.querySelectorAll(".cal-legend, .legend").forEach(function (legend) {
+            var extras = legend.querySelectorAll(".round2-legend");
+            if (!fx) {
+                extras.forEach(function (node) { node.remove(); });
+                return;
+            }
+            if (extras.length) return;
+            [
+                ["done", "二轮完成"],
+                ["todo", "二轮未完成"],
+                ["graded", "二轮已批改"]
+            ].forEach(function (item) {
+                var span = document.createElement("span");
+                span.className = "round2-legend";
+                var dot = document.createElement("i");
+                dot.className = (legend.classList.contains("legend") ? "dot " : "") + item[0] + " round2";
+                span.appendChild(dot);
+                span.appendChild(document.createTextNode(item[1]));
+                legend.appendChild(span);
+            });
+        });
+    }
+
+    function startRound2Paint() {
+        paintRound2();
+        var observer = new MutationObserver(function () { paintRound2(); });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startRound2Paint);
+    } else {
+        startRound2Paint();
+    }
 
     window.FX_COURSES = COURSES;
     window.FX_DEFAULT_COURSE = DEFAULT_COURSE;
