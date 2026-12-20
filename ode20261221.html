@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261221">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>常微分复习 - 2026-12-21</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">常微分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261221">2026-12-21 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-21" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-21 练习题（Day C2 · Gronwall 不等式，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先把积分不等式化成标准形。证明时对导数不等式乘正的积分因子，不等号方向不变。不要两边直接乘 \(\mathrm{d}t\)。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（王高雄习题 3.1 第 6 题原题）：</strong> 证明格朗沃尔（Gronwall）不等式：设 \(K\) 为非负常数，\(f(t)\) 和 \(g(t)\) 为在区间 \(\alpha\leqslant t\leqslant\beta\) 上的连续非负函数，且满足不等式
+                    \[
+                    f(t)\leqslant K+\int_{\alpha}^{t}f(s)g(s)\,\mathrm{d}s,\qquad \alpha\leqslant t\leqslant\beta,
+                    \]
+                    则有
+                    \[
+                    f(t)\leqslant K\exp\Bigl(\int_{\alpha}^{t}g(s)\,\mathrm{d}s\Bigr),\qquad \alpha\leqslant t\leqslant\beta.
+                    \]
+                    并由此证明定理 1 的命题 5。
+                    <p style="margin:8px 0 0;">定理 1 的命题 5：设 \(\psi(x)\) 是积分方程
+                    \[
+                    y(x)=y_0+\int_{x_0}^{x}F\bigl(t,y(t)\bigr)\,\mathrm{d}t
+                    \]
+                    的定义于 \(x_0\leqslant x\leqslant x_0+h\) 上的另一个连续解，则 \(\varphi(x)=\psi(x)\)（\(x_0\leqslant x\leqslant x_0+h\)）。这里 \(\varphi\) 是定理 1 证明中得到的那个连续解，\(F\) 是定理 1 中的右端函数。</p>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（Gronwall 结论的标准应用）：</strong> 设连续函数 \(y(x)\) 在 \(x\geqslant 0\) 上满足
+                    \[
+                    \lvert y(x)\rvert\leqslant 1+\int_{0}^{x}\bigl(2\lvert y(t)\rvert+3\bigr)\,\mathrm{d}t.
+                    \]
+                    先把它化成题 1 的标准形，再写出 \(\lvert y(x)\rvert\) 的一个显式上界。乘积分因子时要写明所乘的因子为正，因此不等号方向不变。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：积分因子证明 Gronwall（对应题 1）</strong>
+                    <span class="method-title">方法：令 \(R(t)=\int_{\alpha}^{t}f g\) → 得到 \(R'\leqslant Kg+Rg\) → 乘正因子 \(\mathrm{e}^{-\int g}\) → 积分 → 回到 \(f\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>标准形：若 \(K\geqslant 0\)，\(f,g\) 连续非负，且 \(f(t)\leqslant K+\int_{\alpha}^{t}f(s)g(s)\,\mathrm{d}s\)，则 \(f(t)\leqslant K\exp\bigl(\int_{\alpha}^{t}g\bigr)\)。</li>
+                        <li>令 \(R(t)=\int_{\alpha}^{t}f(s)g(s)\,\mathrm{d}s\)，则 \(R(\alpha)=0\)，\(R'(t)=f(t)g(t)\)，并且 \(f(t)\leqslant K+R(t)\)。</li>
+                        <li>因为 \(g(t)\geqslant 0\)，可以乘 \(g(t)\) 而不改变不等号，得到 \(R'(t)\leqslant Kg(t)+R(t)g(t)\)。</li>
+                        <li>积分因子 \(\exp\bigl(-\int_{\alpha}^{t}g\bigr)\) 恒为正，再乘一次，不等号方向仍不变。不要在不等式两边直接乘 \(\mathrm{d}t\)：\(\mathrm{d}t\) 可正可负，乘完以后不能保证不等号方向。</li>
+                        <li>\(K=0\) 时结论变成 \(f(t)\leqslant 0\)。又因为 \(f(t)\geqslant 0\)，所以 \(f(t)=0\)。命题 5 的唯一性就用这一情形。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换记号）：</strong> 设 \(C\geqslant 0\)，\(u(x)\) 与 \(v(x)\) 在 \(a\leqslant x\leqslant b\) 上连续非负，且
+                        \[
+                        u(x)\leqslant C+\int_{a}^{x}u(s)v(s)\,\mathrm{d}s.
+                        \]
+                        用积分因子证明 \(u(x)\leqslant C\exp\bigl(\int_{a}^{x}v(s)\,\mathrm{d}s\bigr)\)。
+                    </div>
+                    <ol>
+                        <li><strong>引入积分</strong>：令
+                            \[
+                            R(x)=\int_{a}^{x}u(s)v(s)\,\mathrm{d}s.
+                            \]
+                            则 \(R(a)=0\)，\(R'(x)=u(x)v(x)\)，并且 \(u(x)\leqslant C+R(x)\)。</li>
+                        <li><strong>乘非负函数 \(v\)</strong>：因为 \(v(x)\geqslant 0\)，
+                            \[
+                            u(x)v(x)\leqslant Cv(x)+R(x)v(x),
+                            \]
+                            即
+                            \[
+                            R'(x)\leqslant Cv(x)+R(x)v(x).
+                            \]
+                            这一步乘的是函数值，不是 \(\mathrm{d}x\)。</li>
+                        <li><strong>移项并乘正积分因子</strong>：
+                            \[
+                            R'(x)-R(x)v(x)\leqslant Cv(x).
+                            \]
+                            两边乘 \(\exp\bigl(-\int_{a}^{x}v\bigr)\)。这个因子恒为正，所以不等号方向不变：
+                            \[
+                            \Bigl(R(x)\exp\bigl(-\int_{a}^{x}v\bigr)\Bigr)'
+                            \leqslant Cv(x)\exp\bigl(-\int_{a}^{x}v\bigr)
+                            =-\,C\Bigl(\exp\bigl(-\int_{a}^{x}v\bigr)\Bigr)'.
+                            \]</li>
+                        <li><strong>从 \(a\) 积到 \(x\)</strong>：左边从 \(R(a)=0\) 积起，得到
+                            \[
+                            R(x)\exp\bigl(-\int_{a}^{x}v\bigr)
+                            \leqslant C\Bigl(1-\exp\bigl(-\int_{a}^{x}v\bigr)\Bigr).
+                            \]
+                            再乘回正因子 \(\exp\bigl(\int_{a}^{x}v\bigr)\)：
+                            \[
+                            R(x)\leqslant C\Bigl(\exp\bigl(\int_{a}^{x}v\bigr)-1\Bigr).
+                            \]</li>
+                        <li><strong>回到 \(u\)</strong>：
+                            \[
+                            u(x)\leqslant C+R(x)\leqslant C\exp\bigl(\int_{a}^{x}v(s)\,\mathrm{d}s\bigr).
+                            \]
+                            若 \(C=0\)，上式给出 \(u(x)\leqslant 0\)；再结合 \(u(x)\geqslant 0\)，得到 \(u(x)=0\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：记号是 \(K,f,g,\alpha,\beta\)。先按上面五步证明不等式。再证明命题 5：\(\varphi\) 与 \(\psi\) 都是同一个积分方程的连续解，并且初值都是 \(y_0\)。在定理 1 的利普希茨条件下，两式相减并取绝对值，得到
+                    \[
+                    \lvert\varphi(x)-\psi(x)\rvert\leqslant L\int_{x_0}^{x}\lvert\varphi(t)-\psi(t)\rvert\,\mathrm{d}t.
+                    \]
+                    这就是题 1 中 \(K=0\) 的情形。用刚刚证明的 Gronwall 不等式，得到 \(\lvert\varphi(x)-\psi(x)\rvert\leqslant 0\)，因而两个解相等。不要照抄本例的 \(C,u,v,a\)。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：把解的估计化成标准形（对应题 2）</strong>
+                    <span class="method-title">方法：构造 \(w\) → 再令 \(W=w+q/p\) → 化成题 1 的标准形 → 用 Gronwall 回到 \(\lvert y\rvert\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>若 \(\lvert y(x)\rvert\leqslant A+\int_{x_0}^{x}\bigl(p\lvert y(t)\rvert+q\bigr)\,\mathrm{d}t\)，其中 \(A,p,q\) 为常数，先令 \(u(x)=\lvert y(x)\rvert\)，再构造
+                            \[
+                            w(x)=A+\int_{x_0}^{x}\bigl(p u(t)+q\bigr)\,\mathrm{d}t.
+                            \]
+                            于是 \(u(x)\leqslant w(x)\)，\(w(x_0)=A\)，并且
+                            \[
+                            w'(x)=p u(x)+q\leqslant p w(x)+q.
+                            \]</li>
+                        <li>当 \(p>0\) 时，不要停在 \(w'-pw\leqslant q\)。令
+                            \[
+                            W(x)=w(x)+\frac{q}{p}.
+                            \]
+                            则
+                            \[
+                            W'(x)=w'(x)\leqslant p w(x)+q=p W(x).
+                            \]
+                            从 \(x_0\) 积分到 \(x\)，得到
+                            \[
+                            W(x)\leqslant W(x_0)+\int_{x_0}^{x}p W(t)\,\mathrm{d}t.
+                            \]
+                            因为 \(w(x_0)=A\)，所以 \(W(x_0)=A+q/p\)。这就是题 1 的 Gronwall 标准形，其中 \(K=A+q/p\)，\(f(x)=W(x)\)，\(g(x)=p\)。</li>
+                        <li>直接用题 1 的结论：
+                            \[
+                            W(x)\leqslant\Bigl(A+\frac{q}{p}\Bigr)\mathrm{e}^{p(x-x_0)}.
+                            \]
+                            再由 \(u\leqslant w=W-q/p\)，得到
+                            \[
+                            \lvert y(x)\rvert\leqslant\Bigl(A+\frac{q}{p}\Bigr)\mathrm{e}^{p(x-x_0)}-\frac{q}{p}.
+                            \]</li>
+                        <li>\(p=0\) 时不能除以 \(p\)，也不要写 \(q/p\)。这时 \(w'\leqslant q\)，从 \(x_0\) 直接积分即可。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换常数与初值）：</strong> 设连续函数 \(y(x)\) 在 \(x\geqslant 1\) 上满足
+                        \[
+                        \lvert y(x)\rvert\leqslant 2+\int_{1}^{x}\bigl(\lvert y(t)\rvert+4\bigr)\,\mathrm{d}t.
+                        \]
+                        写出 \(\lvert y(x)\rvert\) 的一个显式上界。
+                    </div>
+                    <ol>
+                        <li><strong>构造辅助函数 \(w\)</strong>：令 \(u(x)=\lvert y(x)\rvert\)，并令
+                            \[
+                            w(x)=2+\int_{1}^{x}\bigl(u(t)+4\bigr)\,\mathrm{d}t.
+                            \]
+                            则 \(u(x)\leqslant w(x)\)，\(w(1)=2\)，并且
+                            \[
+                            w'(x)=u(x)+4\leqslant w(x)+4.
+                            \]</li>
+                        <li><strong>再令 \(W=w+4\)</strong>：这里 \(p=1\)，\(q=4\)，所以 \(q/p=4\)。于是
+                            \[
+                            W(x)=w(x)+4,\qquad W(1)=w(1)+4=6,
+                            \]
+                            并且
+                            \[
+                            W'(x)=w'(x)\leqslant w(x)+4=W(x).
+                            \]</li>
+                        <li><strong>化成题 1 的标准形</strong>：从 \(1\) 积分到 \(x\)，
+                            \[
+                            W(x)-W(1)\leqslant\int_{1}^{x}W(t)\,\mathrm{d}t,
+                            \]
+                            即
+                            \[
+                            W(x)\leqslant 6+\int_{1}^{x}W(t)\,\mathrm{d}t.
+                            \]
+                            对照题 1，这里 \(K=6\)，\(f(x)=W(x)\)，\(g(t)=1\)。</li>
+                        <li><strong>用 Gronwall 并回到 \(\lvert y\rvert\)</strong>：由题 1，
+                            \[
+                            W(x)\leqslant 6\exp\Bigl(\int_{1}^{x}1\,\mathrm{d}t\Bigr)=6\mathrm{e}^{x-1}.
+                            \]
+                            因为 \(u(x)\leqslant w(x)=W(x)-4\)，所以
+                            \[
+                            \lvert y(x)\rvert\leqslant 6\mathrm{e}^{x-1}-4,\qquad x\geqslant 1.
+                            \]
+                            也可以写成 \(\lvert y(x)\rvert\leqslant 2\mathrm{e}^{x-1}+4(\mathrm{e}^{x-1}-1)\)。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：参数是 \(A=1\)，\(p=2\)，\(q=3\)，\(x_0=0\)。先令 \(u=\lvert y\rvert\)，构造 \(w(x)=1+\int_{0}^{x}\bigl(2u(t)+3\bigr)\,\mathrm{d}t\)。再令 \(W(x)=w(x)+\dfrac{3}{2}\)，核对 \(W(0)=\dfrac{5}{2}\) 以及 \(W(x)\leqslant\dfrac{5}{2}+\int_{0}^{x}2W(t)\,\mathrm{d}t\)。认出题 1 中的 \(K=\dfrac{5}{2}\)、\(g(t)=2\) 后，用 Gronwall 不等式，最后回到 \(\lvert y\rvert\)，写出显式上界。不要照抄本例的 \(6\mathrm{e}^{x-1}-4\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

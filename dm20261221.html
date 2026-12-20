@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261221">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离散复习 - 2026-12-21</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .knowledge-review p { margin: 8px 0 0; }
+        .knowledge-review ul { margin: 6px 0 0 1.1em; padding-left: 1.1em; }
+        .knowledge-review li { margin-bottom: 10px; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+        /* === 四种命题变换可视化图解 === */
+        .prop4-box {
+            margin: 10px 0 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5dde0;
+            border-radius: 8px;
+        }
+        .prop4-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.98em;
+        }
+        .prop4-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-card {
+            width: 100%;
+            max-width: 280px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cfd8dc;
+            background: #f8fafb;
+            text-align: center;
+        }
+        .prop4-card.is-orig {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .prop4-card.is-contra {
+            background: #e8f8f5;
+            border-color: #27ae60;
+        }
+        .prop4-card-head {
+            font-weight: 700;
+            font-size: 0.92em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .prop4-card.is-orig .prop4-card-head { color: #1565c0; }
+        .prop4-card.is-contra .prop4-card-head { color: #1e8449; }
+        .prop4-formula {
+            font-size: 1.05em;
+            margin: 4px 0;
+            color: #111;
+        }
+        .prop4-desc {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.45;
+        }
+        .prop4-mid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-mid .prop4-card {
+            max-width: none;
+        }
+        .prop4-eq-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #8e44ad;
+            background: #f5eef8;
+            border: 1px dashed #9b59b6;
+            border-radius: 999px;
+            padding: 4px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .prop4-arrows {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #607d8b;
+            padding: 0 18px;
+        }
+        .prop4-equiv-notes {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f4f9f4;
+            border-left: 3px solid #27ae60;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .prop4-memo {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #fff8e1;
+            border-left: 3px solid #f39c12;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #444;
+            line-height: 1.6;
+        }
+        .prop4-memo ul {
+            margin: 4px 0 6px 1.2em;
+            padding: 0;
+        }
+        .prop4-memo li {
+            margin-bottom: 3px;
+        }
+        @media (max-width: 560px) {
+            .prop4-mid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .prop4-arrows {
+                justify-content: space-around;
+                padding: 0 6px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">离散复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261221">2026-12-21 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <div id="sec-12-21" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-21 练习题（Day C2 · 群与阿贝尔群，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">半群：封闭且结合。独异点：半群再加幺元。群：独异点里每个元素都有逆元。阿贝尔群就是运算可交换的群。判断题要写出理由。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（模拟卷单项选择题第 5 题原题）：</strong> 下列关于群 \(\langle G,*\rangle\) 的描述，唯一不正确的是（　　）。
+                    <ol type="A" style="margin:8px 0 0 1.2em;">
+                        <li>\(G\) 中每个元素的逆元存在且唯一；</li>
+                        <li>\(G\) 关于「\(*\)」运算满足消去律；</li>
+                        <li>群中有零元；</li>
+                        <li>群中除了幺元外，不存在其他元素也满足 \(a*a=a\)。</li>
+                    </ol>
+                    <p style="margin:8px 0 0;">选出唯一不正确的那一句，并用群的定义把它否定。其余三句也各用一句话说明为什么成立。</p>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（考前辅导「半群、群、交换群、循环群」第 2 题原题）：</strong> 设 \(\langle G,*\rangle\) 是个独异点，并且对于 \(G\) 中的每个元素 \(x\) 都有 \(x*x=e\)，其中 \(e\) 是幺元，证明 \(\langle G,*\rangle\) 是个阿贝尔群（即交换群）。
+                    <p style="margin:8px 0 0;">先说明每个元素的逆元是它自己，因而已经是群；再证明运算可交换。证明按步编号。</p>
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：群的四条与常见判断（对应题 1）</strong>
+                    <span class="method-title">方法：先按封闭、结合、幺元、逆元核对；再用逆元唯一、消去律、\(a*a=a\) 只能是幺元来判断各句</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <p>先把名称一层层加上。判断一句关于群的话对不对，都回到下面的定义和定理，不要只凭印象。</p>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>四个名称，条件是递加的。</strong>教材把它们排成：群 \(\subset\) 独异点 \(\subset\) 半群 \(\subset\) 广群。
+                            <ul>
+                                <li><strong>广群</strong>：只要求运算封闭。任意 \(a,b\in G\)，运算结果 \(a*b\) 仍在 \(G\) 中。</li>
+                                <li><strong>半群</strong>：封闭，并且满足结合律
+                                    \[
+                                    (a*b)*c=a*(b*c).
+                                    \]
+                                    有了结合律，三个元素连乘可以不写括号，直接写成 \(a*b*c\)。</li>
+                                <li><strong>独异点</strong>：半群，并且有幺元 \(e\)。幺元对每一个 \(a\) 都满足
+                                    \[
+                                    a*e=e*a=a.
+                                    \]
+                                    它让元素保持原样，所以也叫单位元。教材写作“么元”，意思相同。昨天练过的零元正好相反：零元 \(\theta\) 要求 \(a*\theta=\theta*a=\theta\)，运算结果被固定成 \(\theta\)。</li>
+                                <li><strong>群</strong>：独异点，并且每个元素都有逆元。\(a\) 的逆元记作 \(a^{-1}\)，必须左右两边都回到幺元：
+                                    \[
+                                    a*a^{-1}=a^{-1}*a=e.
+                                    \]
+                                    只验证了一侧，还不能断定它是逆元，除非已经知道运算可交换。</li>
+                            </ul>
+                            所以核对一个结构是不是群，按顺序看四条：封闭、结合、幺元、每个元素有逆元。缺任何一条，都不能叫群。群的定义里没有交换律。
+                        </li>
+                        <li><strong>幺元如果存在，就只有一个。</strong>设 \(e\) 和 \(e'\) 都是幺元。把 \(e\) 看成普通元素、\(e'\) 看成幺元，得到 \(e*e'=e\)；把 \(e'\) 看成普通元素、\(e\) 看成幺元，得到 \(e*e'=e'\)。因此 \(e=e'\)。群里的幺元唯一。</li>
+                        <li><strong>群里每个元素的逆元也唯一。</strong>设 \(b\) 和 \(c\) 都是 \(a\) 的逆元，则 \(b*a=e\)，\(a*c=e\)。于是
+                            \[
+                            \begin{aligned}
+                            b
+                            &=b*e\\
+                            &=b*(a*c)\\
+                            &=(b*a)*c\\
+                            &=e*c\\
+                            &=c.
+                            \end{aligned}
+                            \]
+                            中间用了结合律。所以可以放心写“\(a\) 的逆元”，不必每次都说“某一个逆元”。另外，\((a^{-1})^{-1}=a\)：因为 \(a^{-1}*a=a*a^{-1}=e\)，按逆元定义，\(a\) 就是 \(a^{-1}\) 的逆元。</li>
+                        <li><strong>消去律来自“两边乘逆元”。</strong>群的运算不一定可交换，所以左消去和右消去要分开写。
+                            <ul>
+                                <li>若 \(a*b=a*c\)，两边左乘 \(a^{-1}\)：
+                                    \[
+                                    a^{-1}*(a*b)=a^{-1}*(a*c),
+                                    \]
+                                    \[
+                                    (a^{-1}*a)*b=(a^{-1}*a)*c,
+                                    \]
+                                    \[
+                                    e*b=e*c,\qquad b=c.
+                                    \]</li>
+                                <li>若 \(b*a=c*a\)，两边右乘 \(a^{-1}\)，同样得到 \(b=c\)。</li>
+                            </ul>
+                            消去的是等式同一侧的同一个元素。不能在左边乘了逆元以后，又把右边的元素消掉。
+                        </li>
+                        <li><strong>群里一次方程有唯一解。</strong>方程 \(a*x=b\) 的解是 \(x=a^{-1}*b\)。先代入：
+                            \[
+                            a*(a^{-1}*b)=(a*a^{-1})*b=e*b=b.
+                            \]
+                            若还有另一个解 \(x_1\)，则 \(a*x_1=a*x\)，由左消去律得 \(x_1=x\)。方程 \(x*a=b\) 的解是 \(x=b*a^{-1}\)，理由相同。</li>
+                        <li><strong>满足 \(a*a=a\) 的元素只能是幺元。</strong>这类元素叫幂等元。设群里某个 \(a\) 满足 \(a*a=a\)。两边左乘 \(a^{-1}\)：
+                            \[
+                            a^{-1}*(a*a)=a^{-1}*a,
+                            \]
+                            \[
+                            (a^{-1}*a)*a=e,\qquad e*a=e,\qquad a=e.
+                            \]
+                            所以除了幺元，群里不会再有元素满足 \(a*a=a\)。幺元自己一定满足：\(e*e=e\)。</li>
+                        <li><strong>零元要按等式检查，并且要看零元能不能与幺元重合。</strong>本页采用的零元定义是：对每一个 \(a\)，都有
+                            \[
+                            a*\theta=\theta*a=\theta.
+                            \]
+                            教材定义 5-2.8 也只写这组等式，没有另外规定零元必须与幺元不同。幺元的等式是 \(a*e=e*a=a\)。同一个元素能不能同时满足这两组等式，取决于群里有几个元素。
+                            <ul>
+                                <li>如果群只有一个元素 \(G=\{e\}\)，唯一的运算就是 \(e*e=e\)。零元定义要对每一个元素都成立，而这里只有 \(a=e\)，并且 \(e*e=e\)。所以 \(e\) 既满足幺元等式 \(e*e=e\)，也满足零元等式 \(e*e=e\)。因此，只要允许零元与幺元重合，\(e\) 就同时是零元和幺元。</li>
+                                <li>如果群至少有两个元素，则不存在零元。反证：假设存在零元 \(\theta\)。先证明 \(\theta\neq e\)。若 \(\theta=e\)，则对任意 \(a\) 都有
+                                    \[
+                                    a=a*e=a*\theta=\theta=e,
+                                    \]
+                                    群里每个元素都等于 \(e\)，与“至少有两个元素”矛盾，所以 \(\theta\neq e\)。群里每个元素都有逆元，因而 \(\theta\) 有逆元 \(\theta^{-1}\)。零元定义要求 \(\theta*\theta^{-1}=\theta\)，逆元定义又要求 \(\theta*\theta^{-1}=e\)，于是 \(\theta=e\)，矛盾。所以至少有两个元素的群没有零元。</li>
+                            </ul>
+                            这里的结论取决于零元是否允许与幺元重合。若按定义 5-2.8 的等式，允许在单元素群里重合，就不能把“任何群都没有零元”说成无条件的结论。至少有两个元素时，零元与幺元不可能重合，这时群中没有零元。
+                            教材定理 5-2.3 也只在集合的元素个数大于 \(1\) 时，才推出：若幺元和零元都存在，则二者不同。定理 5-4.1 写成“群中不可能有零元”，证明里把阶为 \(1\) 的群的唯一元素“视作幺元”，再对阶大于 \(1\) 的群说明零元没有逆元。这是教材对单元素情形的处理，并没有改掉定义 5-2.8，也没有在定义里禁止二者重合。
+                        </li>
+                    </ol>
+                    <p>注意：本题原题的 C 项存在边界约定问题。按照本页采用的零元定义，单元素群中的唯一元素同时是零元和幺元，因此 C 项并非对所有群都错误；如果教材或试题默认群至少含两个元素，则 C 项才是不正确的。做题时应先确认教材对群的阶及零元定义的约定，不能忽略单元素群这一特殊情况。其余选项仍应根据群的定义和定理逐句判断，不要只写选项字母。</p>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换一组判断句）：</strong> 下列关于群 \(\langle S,\circ\rangle\) 的描述，唯一不正确的是哪一句？用定义说明。
+                        <ol type="A" style="margin:8px 0 0 1.2em;">
+                            <li>幺元存在且唯一；</li>
+                            <li>\(S\) 关于 \(\circ\) 一定可交换；</li>
+                            <li>每个元素的逆元存在；</li>
+                            <li>若 \(a\circ a=a\)，则 \(a\) 是幺元。</li>
+                        </ol>
+                    </div>
+                    <ol>
+                        <li><strong>先看 A</strong>：群是独异点，所以有幺元。若 \(e\) 和 \(e'\) 都是幺元，则 \(e=e\circ e'=e'\)，所以幺元唯一。A 成立。</li>
+                        <li><strong>再看 C</strong>：群的定义要求每个元素都有逆元。C 成立。</li>
+                        <li><strong>再看 D</strong>：设 \(a\circ a=a\)。两边左乘 \(a^{-1}\)：
+                            \[
+                            a^{-1}\circ(a\circ a)=a^{-1}\circ a,
+                            \]
+                            即
+                            \[
+                            (a^{-1}\circ a)\circ a=e,\qquad e\circ a=e,\qquad a=e.
+                            \]
+                            所以 D 成立。</li>
+                        <li><strong>否定 B</strong>：群的定义没有要求交换律。二阶可逆矩阵在矩阵乘法下构成群，但
+                            \[
+                            \begin{pmatrix}1&1\\0&1\end{pmatrix}
+                            \begin{pmatrix}1&0\\1&1\end{pmatrix}
+                            =
+                            \begin{pmatrix}2&1\\1&1\end{pmatrix},
+                            \qquad
+                            \begin{pmatrix}1&0\\1&1\end{pmatrix}
+                            \begin{pmatrix}1&1\\0&1\end{pmatrix}
+                            =
+                            \begin{pmatrix}1&1\\1&2\end{pmatrix}.
+                            \]
+                            两边不相等，所以这个群不可交换。B 是唯一不正确的一句。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1：四个选项与本例不同。先逐句用定义判断，再把唯一不正确的那一句否定。不要把本例的「一定可交换」套到作业选项上，也不要只写选项字母而不写理由。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：由 \(x*x=e\) 证明交换群（对应题 2）</strong>
+                    <span class="method-title">方法：先由 \(x*x=e\) 得到逆元是自身，说明独异点已经是群；再用 \((b\circ a)^{-1}=b\circ a\) 推出 \(a\circ b=b\circ a\)</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <p>题 2 的条件看起来只有一句 \(x*x=e\)，证明时要拆成两件事：先说明它已经是群，再说明运算可交换。</p>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>阿贝尔群就是可交换的群。</strong>定义 5-5.1：群 \(\langle G,*\rangle\) 中的运算若满足交换律，即对任意 \(a,b\in G\) 都有
+                            \[
+                            a*b=b*a,
+                            \]
+                            则称它为阿贝尔群，也叫交换群。交换律是额外条件。有的群可交换，例如整数加法群；有的群不可交换，例如可逆矩阵在矩阵乘法下构成的群。所以“已经是群”还不等于“已经是阿贝尔群”。</li>
+                        <li><strong>独异点离群只差逆元。</strong>题目已经给出 \(\langle G,*\rangle\) 是独异点，所以封闭、结合、幺元 \(e\) 都已经有了。要证明它是群，只需再证明：每一个 \(x\in G\) 都有逆元。</li>
+                        <li><strong>\(x*x=e\) 说明逆元就是 \(x\) 自己。</strong>逆元要同时满足左乘和右乘都得到幺元。这里
+                            \[
+                            x*x=e
+                            \]
+                            既是 \(x\) 从左边乘 \(x\)，也是 \(x\) 从右边乘 \(x\)。所以 \(x\) 的左逆和右逆都是 \(x\)，于是
+                            \[
+                            x^{-1}=x.
+                            \]
+                            这句话要对 \(G\) 中每一个元素都成立，不能只对某一个元素成立。</li>
+                        <li><strong>先确认是群，再使用逆元的运算规则。</strong>后面要用到“乘积的逆元”。这条规则是群里的定理，要求每个元素已经有逆元。因此证明顺序是：先由 \(x^{-1}=x\) 得到每个元素有逆元，再结合独异点已有的三条，得出它是群，然后才写乘积的逆元。</li>
+                        <li><strong>穿脱原理：乘积的逆元要把次序倒过来。</strong>若 \(a\)、\(b\) 都有逆元，则 \(a*b\) 也有逆元，并且
+                            \[
+                            (a*b)^{-1}=b^{-1}*a^{-1}.
+                            \]
+                            为什么次序要反过来？直接验证右边确实能把 \(a*b\) 变回幺元：
+                            \[
+                            \begin{aligned}
+                            (a*b)*(b^{-1}*a^{-1})
+                            &=a*(b*b^{-1})*a^{-1}\\
+                            &=a*e*a^{-1}\\
+                            &=a*a^{-1}\\
+                            &=e.
+                            \end{aligned}
+                            \]
+                            另一侧 \((b^{-1}*a^{-1})*(a*b)=e\) 同样成立。这好像先穿袜子再穿鞋，脱的时候要先脱鞋、再脱袜子。</li>
+                        <li><strong>每个逆元都是自身时，穿脱原理就变成交换律。</strong>任取 \(a,b\in G\)。由封闭性，\(b*a\) 仍在 \(G\) 中，所以它的逆元也是它自己：
+                            \[
+                            (b*a)^{-1}=b*a.
+                            \]
+                            另一方面，由穿脱原理和 \(a^{-1}=a\)、\(b^{-1}=b\)，
+                            \[
+                            (b*a)^{-1}=a^{-1}*b^{-1}=a*b.
+                            \]
+                            同一个元素的逆元唯一，所以
+                            \[
+                            a*b=b*a.
+                            \]
+                            对任意 \(a,b\) 都成立，运算就可交换。</li>
+                        <li><strong>教材还有一个交换群的判定，今天可以当作对照。</strong>定理 5-5.1：群是阿贝尔群，当且仅当对任意 \(a,b\) 都有
+                            \[
+                            (a*b)*(a*b)=(a*a)*(b*b).
+                            \]
+                            充分性的想法是：左边展开后变成 \(a*(b*a)*b\)，再用消去律去掉最外面的 \(a\) 和 \(b\)，得到 \(b*a=a*b\)。今天题 2 的条件更强，每个元素都满足 \(x*x=e\)，用上面的“逆元是自身”已经够写，不必先改走这个判定。</li>
+                        <li><strong>阿贝尔群和循环群不是一回事。</strong>循环群要求存在一个生成元 \(a\)，使得群里每个元素都能写成 \(a\) 的幂。定理 5-5.2：循环群一定是阿贝尔群，因为
+                            \[
+                            a^{r}*a^{s}=a^{r+s}=a^{s+r}=a^{s}*a^{r}.
+                            \]
+                            反过来不成立：运算可交换，并不能保证所有元素都由同一个元素生成。循环群放到明天再练。今天只要证明到“群，并且可交换”。</li>
+                    </ol>
+                    <p>题 2 按这个顺序写：先证每个元素的逆元是它自己，再说明独异点已经成为群，然后用 \((b*a)^{-1}=b*a\) 推出交换。每一步都写依据。</p>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（同型 · 换记号）：</strong> 设 \(\langle S,\circ\rangle\) 是独异点，幺元记为 \(1\)。若对每个 \(x\in S\) 都有 \(x\circ x=1\)，证明 \(\langle S,\circ\rangle\) 是阿贝尔群。
+                    </div>
+                    <ol>
+                        <li><strong>逆元是自身</strong>：任取 \(x\in S\)。已知 \(x\circ x=1\)，而 \(1\) 是幺元，所以
+                            \[
+                            x\circ x=1.
+                            \]
+                            按逆元定义，\(x\) 的逆元就是 \(x\)，即 \(x^{-1}=x\)。每个元素都有逆元。</li>
+                        <li><strong>独异点已经成为群</strong>：\(\langle S,\circ\rangle\) 已经封闭、结合、有幺元，现在每个元素又有逆元，所以它是群。</li>
+                        <li><strong>两个元素的乘积仍以自身为逆</strong>：任取 \(a,b\in S\)。由封闭性，\(b\circ a\in S\)，因而
+                            \[
+                            (b\circ a)^{-1}=b\circ a.
+                            \]
+                            另一方面，群里
+                            \[
+                            (b\circ a)^{-1}=a^{-1}\circ b^{-1}.
+                            \]
+                            再代入 \(a^{-1}=a\)、\(b^{-1}=b\)，得到
+                            \[
+                            (b\circ a)^{-1}=a\circ b.
+                            \]</li>
+                        <li><strong>交换</strong>：于是
+                            \[
+                            a\circ b=(b\circ a)^{-1}=b\circ a.
+                            \]
+                            对任意 \(a,b\) 都成立，所以运算可交换。</li>
+                        <li><strong>结论</strong>：\(\langle S,\circ\rangle\) 是群，并且运算可交换，因此是阿贝尔群。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2：集合是 \(G\)，运算是 \(*\)，幺元是 \(e\)，条件是 \(x*x=e\)。按同样五步写：先证逆元是自身，再说明是群，然后用 \((b*a)^{-1}=b*a\) 推出交换。不要照抄本例的记号 \(S,\circ,1\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
