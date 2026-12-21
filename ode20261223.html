@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261223">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>常微分复习 - 2026-12-23</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">常微分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261223">2026-12-23 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+                <div id="sec-12-23" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-23 练习题（Day D1 · 基解矩阵，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">先验证每一列都是解，再看行列式。只有 \(\det\Phi(t)\neq 0\) 时，解矩阵才是基解矩阵。题面按王高雄第三版习题原文。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（王高雄习题 5.1 第 1 题原题）：</strong> 给定方程组
+                    \[
+                    \mathbf{x}'=
+                    \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}
+                    \mathbf{x},\qquad
+                    \mathbf{x}=
+                    \begin{pmatrix} x_1 \\ x_2 \end{pmatrix},
+                    \tag{*}
+                    \]
+                    <p style="margin:8px 0 0;">（1）试验证
+                    \[
+                    \mathbf{u}(t)=
+                    \begin{pmatrix} \cos t \\ -\sin t \end{pmatrix},\qquad
+                    \mathbf{v}(t)=
+                    \begin{pmatrix} \sin t \\ \cos t \end{pmatrix}
+                    \]
+                    分别是方程组（*）的满足初值条件
+                    \[
+                    \mathbf{u}(0)=
+                    \begin{pmatrix} 1 \\ 0 \end{pmatrix},\qquad
+                    \mathbf{v}(0)=
+                    \begin{pmatrix} 0 \\ 1 \end{pmatrix}
+                    \]
+                    的解；</p>
+                    <p style="margin:8px 0 0;">（2）试验证 \(\mathbf{w}(t)=c_1\mathbf{u}(t)+c_2\mathbf{v}(t)\) 是方程组（*）的满足初值条件
+                    \[
+                    \mathbf{w}(0)=
+                    \begin{pmatrix} c_1 \\ c_2 \end{pmatrix}
+                    \]
+                    的解，其中 \(c_1,c_2\) 是任意常数。</p>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（王高雄习题 5.2 第 1 题原题）：</strong> 试验证
+                    \[
+                    \Phi(t)=
+                    \begin{pmatrix} t^{2} & t \\ 2t & 1 \end{pmatrix}
+                    \]
+                    是方程组
+                    \[
+                    \mathbf{x}'=
+                    \begin{pmatrix} 0 & 1 \\ -\dfrac{2}{t^{2}} & \dfrac{2}{t} \end{pmatrix}
+                    \mathbf{x}
+                    \]
+                    在任何不包含原点的区间 \(a\leqslant t\leqslant b\) 上的基解矩阵。
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：验证解和线性组合（对应题 1）</strong>
+                    <span class="method-title">方法：先核对初值 → 求导 → 与 \(A\mathbf{x}\) 比较 → 线性组合先加初值，再对组合求导</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>齐次方程组写成 \(\mathbf{x}'=A(t)\mathbf{x}\)。要验证一个向量函数是解，就分别计算左右两边，并核对题目给出的初值。</li>
+                        <li>若 \(\mathbf{u}\) 和 \(\mathbf{v}\) 都是解，则对任意常数 \(c_1,c_2\)，\(\mathbf{w}=c_1\mathbf{u}+c_2\mathbf{v}\) 也是解。这是齐次方程组的叠加。</li>
+                        <li>初值也按同样的线性组合来算：\(\mathbf{w}(0)=c_1\mathbf{u}(0)+c_2\mathbf{v}(0)\)。</li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与作业同型，换方程组）：</strong> 给定方程组
+                        \[
+                        \mathbf{x}'=
+                        \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+                        \mathbf{x}.
+                        \]
+                        验证
+                        \[
+                        \mathbf{u}(t)=
+                        \begin{pmatrix} \cos t \\ \sin t \end{pmatrix},\qquad
+                        \mathbf{v}(t)=
+                        \begin{pmatrix} -\sin t \\ \cos t \end{pmatrix}
+                        \]
+                        分别是满足 \(\mathbf{u}(0)=(1,0)^{T}\)、\(\mathbf{v}(0)=(0,1)^{T}\) 的解，再验证 \(\mathbf{w}=c_1\mathbf{u}+c_2\mathbf{v}\) 满足 \(\mathbf{w}(0)=(c_1,c_2)^{T}\)。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：核对初值</strong>
+                            \[
+                            \mathbf{u}(0)=
+                            \begin{pmatrix} 1 \\ 0 \end{pmatrix},\qquad
+                            \mathbf{v}(0)=
+                            \begin{pmatrix} 0 \\ 1 \end{pmatrix}.
+                            \]
+                        </li>
+                        <li><strong>第二步：验证 \(\mathbf{u}\) 是解</strong>
+                            \[
+                            \begin{aligned}
+                            \mathbf{u}'(t)&=
+                            \begin{pmatrix} -\sin t \\ \cos t \end{pmatrix},\\
+                            \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+                            \mathbf{u}(t)&=
+                            \begin{pmatrix} -\sin t \\ \cos t \end{pmatrix}.
+                            \end{aligned}
+                            \]
+                            两边相同，所以 \(\mathbf{u}\) 是解。
+                        </li>
+                        <li><strong>第三步：验证 \(\mathbf{v}\) 是解</strong>
+                            \[
+                            \begin{aligned}
+                            \mathbf{v}'(t)&=
+                            \begin{pmatrix} -\cos t \\ -\sin t \end{pmatrix},\\
+                            \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+                            \mathbf{v}(t)&=
+                            \begin{pmatrix} -\cos t \\ -\sin t \end{pmatrix}.
+                            \end{aligned}
+                            \]
+                        </li>
+                        <li><strong>第四步：验证线性组合</strong>
+                            \[
+                            \mathbf{w}(0)=c_1\mathbf{u}(0)+c_2\mathbf{v}(0)=
+                            \begin{pmatrix} c_1 \\ c_2 \end{pmatrix},
+                            \]
+                            \[
+                            \begin{aligned}
+                            \mathbf{w}'&=c_1\mathbf{u}'+c_2\mathbf{v}'\\
+                            &=
+                            \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+                            (c_1\mathbf{u}+c_2\mathbf{v})\\
+                            &=
+                            \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+                            \mathbf{w}.
+                            \end{aligned}
+                            \]
+                        </li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 1 的矩阵是 \(\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}\)，两个解是原题给出的 \(\mathbf{u}\) 和 \(\mathbf{v}\)。按本例的四步重算，不要照抄本例的正弦和余弦位置。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：用行列式判断基解矩阵（对应题 2）</strong>
+                    <span class="method-title">方法：逐列代入方程 → 确认是解矩阵 → 计算行列式 → 在指定区间上说明行列式不为零</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>解矩阵的每一列都是 \(\mathbf{x}'=A(t)\mathbf{x}\) 的解。再满足 \(\det\Phi(t)\neq 0\)，才是基解矩阵。通解是 \(\Phi(t)\mathbf{c}\)。</li>
+                        <li>教材定理：解矩阵 \(\Phi(t)\) 是基解矩阵的充要条件是行列式在所讨论区间内处处不为零。因此验证时两件事都要写。先验证矩阵的每一列都是原方程组的解，确认它是解矩阵。再验证行列式在整个讨论区间内处处不为零。两个条件同时满足，才能判定它是该区间上的基解矩阵。行列式不恒等于零，只说明它不是处处为零；行列式处处不为零，才是这里要用的条件。两者含义不同。</li>
+                        <li>系数里若出现 \(\dfrac{1}{t}\) 或 \(\dfrac{1}{t^{2}}\)，区间不能包含原点。题目说「不包含原点」，就是这个意思。</li>
+                        <li>Liouville 公式：在系数矩阵 \(A(t)\) 于所讨论区间连续的条件下，解矩阵的行列式 \(W(t)=\det\Phi(t)\) 满足
+                            \[
+                            W'(t)=\operatorname{tr} A(t)\,W(t).
+                            \]
+                            所以
+                            \[
+                            W(t)=W(t_0)\exp\int_{t_0}^{t}\operatorname{tr} A(s)\,\mathrm{d}s.
+                            \]
+                            当 \(\operatorname{tr} A(t)\equiv 0\) 时，\(W(t)\) 是常数。若该解矩阵是基解矩阵，则这个常数非零。本题只需直接计算行列式，不要求使用 Liouville 公式。
+                        </li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与作业同型，换矩阵）：</strong> 试验证
+                        \[
+                        \Phi(t)=
+                        \begin{pmatrix} e^{2t} & 0 \\ 0 & e^{-t} \end{pmatrix}
+                        \]
+                        是方程组
+                        \[
+                        \mathbf{x}'=
+                        \begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}
+                        \mathbf{x}
+                        \]
+                        在 \((-\infty,+\infty)\) 上的基解矩阵。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：验证第一列</strong>：令 \(\boldsymbol{\varphi}_1(t)=(e^{2t},0)^{T}\)。先求导：
+                            \[
+                            \boldsymbol{\varphi}_1'(t)=
+                            \begin{pmatrix} 2e^{2t} \\ 0 \end{pmatrix}.
+                            \]
+                            再把第一列代入右端，按分量相乘：
+                            \[
+                            \begin{aligned}
+                            \begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}
+                            \begin{pmatrix} e^{2t} \\ 0 \end{pmatrix}
+                            &=
+                            \begin{pmatrix} 2\cdot e^{2t}+0\cdot 0 \\ 0\cdot e^{2t}+(-1)\cdot 0 \end{pmatrix}\\
+                            &=
+                            \begin{pmatrix} 2e^{2t} \\ 0 \end{pmatrix}.
+                            \end{aligned}
+                            \]
+                            两边相同，所以第一列是解。</li>
+                        <li><strong>第二步：验证第二列</strong>：令 \(\boldsymbol{\varphi}_2(t)=(0,e^{-t})^{T}\)。先求导：
+                            \[
+                            \boldsymbol{\varphi}_2'(t)=
+                            \begin{pmatrix} 0 \\ -e^{-t} \end{pmatrix}.
+                            \]
+                            再把第二列代入右端，按分量相乘：
+                            \[
+                            \begin{aligned}
+                            \begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}
+                            \begin{pmatrix} 0 \\ e^{-t} \end{pmatrix}
+                            &=
+                            \begin{pmatrix} 2\cdot 0+0\cdot e^{-t} \\ 0\cdot 0+(-1)\cdot e^{-t} \end{pmatrix}\\
+                            &=
+                            \begin{pmatrix} 0 \\ -e^{-t} \end{pmatrix}.
+                            \end{aligned}
+                            \]
+                            两边相同，所以第二列也是解。两列都是解，所以 \(\Phi(t)\) 是解矩阵。</li>
+                        <li><strong>第三步：计算行列式</strong>：二阶行列式按 \(ad-bc\) 计算：
+                            \[
+                            \det\Phi(t)=e^{2t}\cdot e^{-t}-0\cdot 0=e^{t}.
+                            \]
+                            指数函数 \(e^{t}\) 在整个实轴上都大于 \(0\)，所以 \(\det\Phi(t)\neq 0\)。系数矩阵在整个实轴上都有定义。因此 \(\Phi(t)\) 是 \((-\infty,+\infty)\) 上的基解矩阵。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 的两列是 \((t^{2},2t)^{T}\) 和 \((t,1)^{T}\)，系数矩阵里有 \(\dfrac{1}{t}\) 和 \(\dfrac{1}{t^{2}}\)。先在不含原点的区间上逐列验证，再计算行列式，并说明它为什么不为零。不要照抄本例的 \(e^{2t}\) 和 \(e^{-t}\)。</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
