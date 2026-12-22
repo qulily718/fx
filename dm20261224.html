@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261224">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离散复习 - 2026-12-24</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .knowledge-review p { margin: 8px 0 0; }
+        .knowledge-review ul { margin: 6px 0 0 1.1em; padding-left: 1.1em; }
+        .knowledge-review li { margin-bottom: 10px; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .cayley {
+            border-collapse: collapse;
+            margin: 10px 0 4px;
+            font-size: 0.95em;
+        }
+        .cayley th, .cayley td {
+            border: 1px solid #d0d7de;
+            padding: 4px 10px;
+            text-align: center;
+            min-width: 2.2em;
+        }
+        .cayley th { background: #f4f7f6; }
+
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+        /* === 四种命题变换可视化图解 === */
+        .prop4-box {
+            margin: 10px 0 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5dde0;
+            border-radius: 8px;
+        }
+        .prop4-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.98em;
+        }
+        .prop4-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-card {
+            width: 100%;
+            max-width: 280px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cfd8dc;
+            background: #f8fafb;
+            text-align: center;
+        }
+        .prop4-card.is-orig {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .prop4-card.is-contra {
+            background: #e8f8f5;
+            border-color: #27ae60;
+        }
+        .prop4-card-head {
+            font-weight: 700;
+            font-size: 0.92em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .prop4-card.is-orig .prop4-card-head { color: #1565c0; }
+        .prop4-card.is-contra .prop4-card-head { color: #1e8449; }
+        .prop4-formula {
+            font-size: 1.05em;
+            margin: 4px 0;
+            color: #111;
+        }
+        .prop4-desc {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.45;
+        }
+        .prop4-mid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-mid .prop4-card {
+            max-width: none;
+        }
+        .prop4-eq-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #8e44ad;
+            background: #f5eef8;
+            border: 1px dashed #9b59b6;
+            border-radius: 999px;
+            padding: 4px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .prop4-arrows {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #607d8b;
+            padding: 0 18px;
+        }
+        .prop4-equiv-notes {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f4f9f4;
+            border-left: 3px solid #27ae60;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .prop4-memo {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #fff8e1;
+            border-left: 3px solid #f39c12;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #444;
+            line-height: 1.6;
+        }
+        .prop4-memo ul {
+            margin: 4px 0 6px 1.2em;
+            padding: 0;
+        }
+        .prop4-memo li {
+            margin-bottom: 3px;
+        }
+        @media (max-width: 560px) {
+            .prop4-mid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .prop4-arrows {
+                justify-content: space-around;
+                padding: 0 6px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">离散复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261224">2026-12-24 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+                                <div id="sec-12-24" class="content-section">
+
+<div class="today-practice-box">
+                <h2>🔥 2026-12-24 练习题（Day D2 · 欧拉图与哈密尔顿图，共 2 题）</h2>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">欧拉图看边，哈密尔顿图看结点。作图时先数结点数和边数，再逐个核对度数，最后写出那条回路的结点序列。题面按模拟卷原文。教材把哈密尔顿写作汉密尔顿，两处指的是同一个概念。</p>
+
+                <div class="today-question-item">
+                    <strong>题1（模拟卷第七大题第 2 问原题）：</strong>
+                    <p style="margin:8px 0 0;">（1）请画出一个结点数为奇数、边数为偶数的欧拉图，但不是哈密尔顿图；</p>
+                    <p style="margin:8px 0 0;">（2）请画出一个结点数为偶数、边数为奇数的哈密尔顿图，但不是欧拉图。</p>
+                    <p style="margin:8px 0 0;">每张图的结点用 \(a,b,c,\ldots\) 标注。图旁写出结点数、边数和每个结点的度数。若是欧拉图，写出一条欧拉回路的结点序列；若是哈密尔顿图，写出一条哈密尔顿回路的结点序列。对于题目要求“不是”的那一项，写出理由。</p>
+                </div>
+                <div class="today-question-item">
+                    <strong>题2（模拟卷判断第 8 题原题）：</strong> 判断：不存在点数和边数分别为偶数和奇数的欧拉图 \(G\)。
+                    <p style="margin:8px 0 0;">先写出判断结果。再用定理 7-1.1 说明度数和与边数的关系。若你认为这句话不对，画出一个反例，并核对点数、边数和每个结点的度数。</p>
+                </div>
+            </div>
+
+            <h1>思路讲解（先看这里）</h1>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解1：欧拉图，但不是哈密尔顿图（对应题 1 第（1）问）</strong>
+                    <span class="method-title">方法：先让图连通并且每个度数都是偶数 → 写出结点数和边数 → 再说明不存在哈密尔顿回路</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li><strong>定义 7-4.1</strong>：给定无孤立结点的图 \(G\)，若存在一条路经过图中每边一次且仅一次，这条路称为欧拉路；若存在一条回路经过图中每边一次且仅一次，这条回路称为欧拉回路。具有欧拉回路的图称作欧拉图。欧拉回路是闭迹：边不重复，首尾结点相同，结点可以重复。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 420 120" role="img" aria-label="欧拉路 a-b-c-d">
+                                    <line x1="55" y1="68" x2="155" y2="68" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="155" y1="68" x2="255" y2="68" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="255" y1="68" x2="355" y2="68" stroke="#c0392b" stroke-width="3"/>
+                                    <circle cx="55" cy="68" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="155" cy="68" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="255" cy="68" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="355" cy="68" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <text x="55" y="73" text-anchor="middle" font-size="14">a</text>
+                                    <text x="155" y="73" text-anchor="middle" font-size="14">b</text>
+                                    <text x="255" y="73" text-anchor="middle" font-size="14">c</text>
+                                    <text x="355" y="73" text-anchor="middle" font-size="14">d</text>
+                                    <text x="105" y="48" text-anchor="middle" font-size="12" fill="#c0392b">1</text>
+                                    <text x="205" y="48" text-anchor="middle" font-size="12" fill="#c0392b">2</text>
+                                    <text x="305" y="48" text-anchor="middle" font-size="12" fill="#c0392b">3</text>
+                                </svg>
+                                <div class="fig-cap">红边按序号走，得到欧拉路 \(a-b-c-d\)。三条边各走一次。起点是 \(a\)，终点是 \(d\)，没有回到出发点，所以这是欧拉路，还不是欧拉回路。</div>
+                            </div>
+                            <div class="region-fig">
+                                <svg viewBox="0 0 420 170" role="img" aria-label="三角形上的欧拉回路 a-b-c-a">
+                                    <line x1="80" y1="120" x2="200" y2="40" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="200" y1="40" x2="320" y2="120" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="320" y1="120" x2="80" y2="120" stroke="#c0392b" stroke-width="3"/>
+                                    <circle cx="80" cy="120" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="200" cy="40" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="320" cy="120" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <text x="80" y="125" text-anchor="middle" font-size="14">a</text>
+                                    <text x="200" y="45" text-anchor="middle" font-size="14">b</text>
+                                    <text x="320" y="125" text-anchor="middle" font-size="14">c</text>
+                                    <text x="128" y="72" font-size="13" fill="#c0392b">1</text>
+                                    <text x="262" y="72" font-size="13" fill="#c0392b">2</text>
+                                    <text x="196" y="142" font-size="13" fill="#c0392b">3</text>
+                                </svg>
+                                <div class="fig-cap">红边旁边的 \(1,2,3\) 只表示行走次序，边本身没有方向。结点序列 \(a-b-c-a\) 依次走过边 \(ab\)、\(bc\)、\(ca\)，每条边恰好一次，并且回到出发点。这是欧拉回路。在更大的图里，欧拉回路经过边时，结点可以重复。</div>
+                            </div>
+                        </li>
+                        <li><strong>定理 7-4.1 的推论</strong>：对于无孤立结点的无向图 \(G\)，\(G\) 具有一条欧拉回路，当且仅当 \(G\) 是连通的，并且所有结点的度数全为偶数。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 360 180" role="img" aria-label="连通且度数全为偶数的三角形">
+                                    <line x1="80" y1="130" x2="180" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="180" y1="48" x2="280" y2="130" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="280" y1="130" x2="80" y2="130" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="80" cy="130" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="180" cy="48" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="280" cy="130" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <text x="80" y="135" text-anchor="middle" font-size="14">a</text>
+                                    <text x="180" y="53" text-anchor="middle" font-size="14">b</text>
+                                    <text x="280" y="135" text-anchor="middle" font-size="14">c</text>
+                                    <text x="80" y="164" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="180" y="24" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="280" y="164" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                </svg>
+                                <div class="fig-cap">这个图连通，三个结点的度数都是 \(2\)，全是偶数。由推论，它有欧拉回路。</div>
+                            </div>
+                            <div class="region-fig">
+                                <svg viewBox="0 0 360 140" role="img" aria-label="连通但有奇度数结点的路 a-b-c">
+                                    <line x1="70" y1="62" x2="180" y2="62" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="180" y1="62" x2="290" y2="62" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="70" cy="62" r="16" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+                                    <circle cx="180" cy="62" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="290" cy="62" r="16" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+                                    <text x="70" y="67" text-anchor="middle" font-size="14">a</text>
+                                    <text x="180" y="67" text-anchor="middle" font-size="14">b</text>
+                                    <text x="290" y="67" text-anchor="middle" font-size="14">c</text>
+                                    <text x="70" y="108" text-anchor="middle" font-size="12" fill="#c0392b">度数 1</text>
+                                    <text x="180" y="108" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="290" y="108" text-anchor="middle" font-size="12" fill="#c0392b">度数 1</text>
+                                </svg>
+                                <div class="fig-cap">这个图也连通，但 \(a\) 和 \(c\) 的度数是奇数。有奇度数结点，就没有欧拉回路。</div>
+                            </div>
+                        </li>
+                        <li><strong>定义 7-4.3</strong>：若存在一条路经过图中每个结点恰好一次，这条路称作汉密尔顿路。若存在一条回路经过图中每个结点恰好一次，这条回路称作汉密尔顿回路。具有汉密尔顿回路的图称作汉密尔顿图。模拟卷写作哈密尔顿图。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 360 180" role="img" aria-label="汉密尔顿路 a-b-c-d，灰边 da 没有走">
+                                    <line x1="80" y1="42" x2="250" y2="42" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="250" y1="42" x2="250" y2="138" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="250" y1="138" x2="80" y2="138" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="80" y1="138" x2="80" y2="42" stroke="#c5ced6" stroke-width="2"/>
+                                    <circle cx="80" cy="42" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="250" cy="42" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="250" cy="138" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="80" cy="138" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <text x="80" y="47" text-anchor="middle" font-size="14">a</text>
+                                    <text x="250" y="47" text-anchor="middle" font-size="14">b</text>
+                                    <text x="250" y="143" text-anchor="middle" font-size="14">c</text>
+                                    <text x="80" y="143" text-anchor="middle" font-size="14">d</text>
+                                    <text x="165" y="28" text-anchor="middle" font-size="12" fill="#c0392b">1</text>
+                                    <text x="272" y="94" text-anchor="middle" font-size="12" fill="#c0392b">2</text>
+                                    <text x="165" y="162" text-anchor="middle" font-size="12" fill="#c0392b">3</text>
+                                </svg>
+                                <div class="fig-cap">红边按序号走，得到汉密尔顿路 \(a-b-c-d\)。四个结点都恰好经过一次。灰边 \(da\) 没有走，这条路没有回到起点。汉密尔顿路不要求走遍每一条边。</div>
+                            </div>
+                            <div class="region-fig">
+                                <svg viewBox="0 0 360 180" role="img" aria-label="汉密尔顿回路 a-b-c-d-a">
+                                    <line x1="80" y1="42" x2="250" y2="42" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="250" y1="42" x2="250" y2="138" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="250" y1="138" x2="80" y2="138" stroke="#c0392b" stroke-width="3"/>
+                                    <line x1="80" y1="138" x2="80" y2="42" stroke="#c0392b" stroke-width="3"/>
+                                    <circle cx="80" cy="42" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="250" cy="42" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="250" cy="138" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="80" cy="138" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <text x="80" y="47" text-anchor="middle" font-size="14">a</text>
+                                    <text x="250" y="47" text-anchor="middle" font-size="14">b</text>
+                                    <text x="250" y="143" text-anchor="middle" font-size="14">c</text>
+                                    <text x="80" y="143" text-anchor="middle" font-size="14">d</text>
+                                    <text x="165" y="28" text-anchor="middle" font-size="12" fill="#c0392b">1</text>
+                                    <text x="272" y="94" text-anchor="middle" font-size="12" fill="#c0392b">2</text>
+                                    <text x="165" y="162" text-anchor="middle" font-size="12" fill="#c0392b">3</text>
+                                    <text x="58" y="94" text-anchor="middle" font-size="12" fill="#c0392b">4</text>
+                                </svg>
+                                <div class="fig-cap">红边按序号走，得到汉密尔顿回路 \(a-b-c-d-a\)。四个结点都恰好经过一次，最后回到起点 \(a\)。</div>
+                            </div>
+                        </li>
+                        <li>哈密尔顿回路看的是结点，每个结点恰好经过一次。它没有一条只看度数的简单判定。欧拉回路看的是边，每个边恰好经过一次。</li>
+                        <li><strong>定理 7-4.3</strong>：若图有哈密尔顿回路，则对结点集的每个非空子集 \(S\)，都有 \(W(G-S)\leqslant |S|\)。\(W(G-S)\) 是删去 \(S\) 以后的连通分支数。这个不等式是必要条件，不是充分条件。若能找到一个 \(S\) 使这个不等式不成立，图就不是哈密尔顿图。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 360 190" role="img" aria-label="两个三角形用边 cd 相连的原图">
+                                    <line x1="58" y1="48" x2="58" y2="142" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="58" y1="48" x2="140" y2="95" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="58" y1="142" x2="140" y2="95" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="140" y1="95" x2="220" y2="95" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="220" y1="95" x2="302" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="220" y1="95" x2="302" y2="142" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="302" y1="48" x2="302" y2="142" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="58" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="58" cy="142" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="140" cy="95" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="220" cy="95" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="302" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="302" cy="142" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <text x="58" y="53" text-anchor="middle" font-size="14">a</text>
+                                    <text x="58" y="147" text-anchor="middle" font-size="14">b</text>
+                                    <text x="140" y="100" text-anchor="middle" font-size="14">c</text>
+                                    <text x="220" y="100" text-anchor="middle" font-size="14">d</text>
+                                    <text x="302" y="53" text-anchor="middle" font-size="14">e</text>
+                                    <text x="302" y="147" text-anchor="middle" font-size="14">f</text>
+                                </svg>
+                                <div class="fig-cap">原图。蓝色结点 \(c\) 是准备删去的结点。\(c\) 的度数是 \(3\)，\(d\) 的度数也是 \(3\)。</div>
+                            </div>
+                            <div class="region-fig">
+                                <svg viewBox="0 0 360 200" role="img" aria-label="删去结点 c 以后剩下两个连通分支">
+                                    <line x1="70" y1="48" x2="70" y2="142" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="190" y1="95" x2="280" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="190" y1="95" x2="280" y2="142" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="280" y1="48" x2="280" y2="142" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="70" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="70" cy="142" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="190" cy="95" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="280" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="280" cy="142" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <text x="70" y="53" text-anchor="middle" font-size="14">a</text>
+                                    <text x="70" y="147" text-anchor="middle" font-size="14">b</text>
+                                    <text x="190" y="100" text-anchor="middle" font-size="14">d</text>
+                                    <text x="280" y="53" text-anchor="middle" font-size="14">e</text>
+                                    <text x="280" y="147" text-anchor="middle" font-size="14">f</text>
+                                    <text x="70" y="184" text-anchor="middle" font-size="12" fill="#555">一个分支</text>
+                                    <text x="235" y="184" text-anchor="middle" font-size="12" fill="#555">另一个分支</text>
+                                </svg>
+                                <div class="fig-cap">取 \(S=\{c\}\)。删去 \(c\) 以后，边 \(ac\)、\(bc\)、\(cd\) 也一起去掉。剩下两个连通分支：\(a\) 与 \(b\) 仍相连，\(d,e,f\) 仍连成三角形。于是 \(W(G-S)=2\)，\(|S|=1\)，\(2&gt;1\)，不等式不成立，所以原图不是哈密尔顿图。这张图只说明删点后怎样数连通分支，有奇度数结点，不能当作作业要交的图。</div>
+                            </div>
+                        </li>
+                        <li>哈密尔顿图删去任意一个结点后，其余结点仍可由原来的哈密尔顿回路连在一起，所以哈密尔顿图没有割点。有割点的图不是哈密尔顿图。</li>
+                        <li>定理 7-1.1：结点度数的总和等于边数的两倍。所以度数和永远是偶数。边数本身可以是奇数，也可以是偶数。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 420 190" role="img" aria-label="四个结点的图，度数为 2、2、3、1">
+                                    <line x1="90" y1="58" x2="220" y2="58" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="90" y1="58" x2="155" y2="138" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="220" y1="58" x2="155" y2="138" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="155" y1="138" x2="290" y2="138" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="90" cy="58" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="220" cy="58" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="155" cy="138" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="290" cy="138" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <text x="90" y="63" text-anchor="middle" font-size="14">a</text>
+                                    <text x="220" y="63" text-anchor="middle" font-size="14">b</text>
+                                    <text x="155" y="143" text-anchor="middle" font-size="14">c</text>
+                                    <text x="290" y="143" text-anchor="middle" font-size="14">d</text>
+                                    <text x="90" y="28" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="220" y="28" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="118" y="168" text-anchor="middle" font-size="12" fill="#555">度数 3</text>
+                                    <text x="330" y="143" font-size="12" fill="#555">度数 1</text>
+                                </svg>
+                                <div class="fig-cap">边是 \(ab\)、\(ac\)、\(bc\)、\(cd\)，共 \(4\) 条。四个度数相加是 \(2+2+3+1=8\)，边数的两倍是 \(2\times 4=8\)。每条边在两端各计入一次。</div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与第（1）问奇偶条件相同）：</strong> 画出一个 \(5\) 个结点、\(6\) 条边的欧拉图，并说明它不是哈密尔顿图。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：选定图</strong>：两个三角形共用一个结点 \(a\)。左边三角形是 \(abc\)，右边三角形是 \(ade\)。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 400 240" role="img" aria-label="两个三角形 abc 和 ade 共用结点 a">
+                                    <line x1="200" y1="118" x2="78" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="200" y1="118" x2="78" y2="188" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="78" y1="48" x2="78" y2="188" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="200" y1="118" x2="322" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="200" y1="118" x2="322" y2="188" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="322" y1="48" x2="322" y2="188" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="200" cy="118" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="78" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="78" cy="188" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="322" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="322" cy="188" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <text x="200" y="123" text-anchor="middle" font-size="14">a</text>
+                                    <text x="78" y="53" text-anchor="middle" font-size="14">b</text>
+                                    <text x="78" y="193" text-anchor="middle" font-size="14">c</text>
+                                    <text x="322" y="53" text-anchor="middle" font-size="14">d</text>
+                                    <text x="322" y="193" text-anchor="middle" font-size="14">e</text>
+                                    <text x="128" y="74" font-size="12" fill="#555">ab</text>
+                                    <text x="128" y="168" font-size="12" fill="#555">ac</text>
+                                    <text x="42" y="122" font-size="12" fill="#555">bc</text>
+                                    <text x="248" y="74" font-size="12" fill="#555">ad</text>
+                                    <text x="248" y="168" font-size="12" fill="#555">ae</text>
+                                    <text x="338" y="122" font-size="12" fill="#555">de</text>
+                                    <text x="200" y="92" text-anchor="middle" font-size="12" fill="#555">度数 4</text>
+                                    <text x="78" y="24" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="78" y="224" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="322" y="24" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="322" y="224" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                </svg>
+                                <div class="fig-cap">左边是三角形 \(abc\)，右边是三角形 \(ade\)，两个三角形共用结点 \(a\)。边是 \(ab,ac,bc,ad,ae,de\)。\(a\) 的度数是 \(4\)，其余结点的度数都是 \(2\)。</div>
+                            </div>
+                        </li>
+                        <li><strong>第二步：核对结点数和边数</strong>：结点是 \(a,b,c,d,e\)，共 \(5\) 个，是奇数。边是 \(ab,ac,bc,ad,ae,de\)，共 \(6\) 条，是偶数。</li>
+                        <li><strong>第三步：核对连通和度数</strong>：从 \(a\) 可以走到 \(b,c,d,e\)，所以图连通。\(a\) 与 \(b,c,d,e\) 各连一条边，度数是 \(4\)。\(b\) 与 \(a,c\) 相连，度数是 \(2\)。\(c,d,e\) 的度数也都是 \(2\)。五个度数都是偶数。</li>
+                        <li><strong>第四步：判定欧拉图</strong>：图连通，并且每个结点的度数都是偶数。由定理 7-4.1 的推论，这个图是欧拉图。一条欧拉回路可以写成
+                            \[
+                            a-b-c-a-d-e-a.
+                            \]
+                            这条回路依次走过边 \(ab,bc,ca,ad,de,ea\)，全部 \(6\) 条边各一次，最后回到 \(a\)。这里看的是边，结点 \(a\) 在中间重复出现，这与欧拉回路的定义一致。
+                        </li>
+                        <li><strong>第五步：说明不是哈密尔顿图</strong>：\(a\) 是割点。删去 \(a\) 以及边 \(ab,ac,ad,ae\) 以后，剩下边 \(bc\) 和边 \(de\)，得到两个连通分支。哈密尔顿图没有割点，所以这个图不是哈密尔顿图。也可以用定理 7-4.3：取 \(S=\{a\}\)，则
+                            \[
+                            W(G-S)=2,\qquad |S|=1,\qquad 2&gt;1.
+                            \]
+                            不等式不成立，同样说明这个图不是哈密尔顿图。定理 7-4.3 是必要条件，不等式成立并不能反过来判定图是哈密尔顿图。</li>
+                        <li><strong>第六步：和作业的条件对照</strong>：本例有 \(5\) 个结点、\(6\) 条边，结点数是奇数，边数是偶数，与作业第（1）问的奇偶条件一致。作图步骤是：先保证连通且度数全为偶，再说明图不是哈密尔顿图。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业第（1）问要自己画图，并按结点数、边数、度数和回路序列逐项核对。不要只抄例题里的结论。</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="original-question">
+                    <strong>📝 讲解2：哈密尔顿图，但不是欧拉图（对应题 1 第（2）问和题 2）</strong>
+                    <span class="method-title">方法：先画出一条经过全部结点的回路 → 再找出度数为奇数的结点 → 判断题先算度数和，再决定要不要画反例</span>
+                </div>
+                <div class="knowledge-review">
+                    <strong>📖 知识点：</strong>
+                    <ol style="margin:8px 0 0 1.2em;">
+                        <li>要说明一个图是哈密尔顿图，写出一条哈密尔顿回路的结点序列。序列里每个结点恰好出现一次，最后回到起点，并且相邻两个结点之间都有边。</li>
+                        <li>要说明一个图不是欧拉图，指出它不连通，或者指出至少一个结点的度数是奇数。有了奇度数结点，就不存在欧拉回路。</li>
+                        <li>判断“不存在某种欧拉图”时，先看度数和。度数和等于 \(2e\)，永远是偶数，所以边数是奇数这件事本身不会让度数和变成奇数。判断还要落到具体的图：点数、边数、连通性和每个度数都要核对。</li>
+                    </ol>
+                    <div class="region-fig">
+                        <svg viewBox="0 0 420 180" role="img" aria-label="五边形哈密尔顿回路 a-b-c-d-e-a">
+                            <line x1="210" y1="28" x2="330" y2="78" stroke="#1a5276" stroke-width="2"/>
+                            <line x1="330" y1="78" x2="282" y2="150" stroke="#1a5276" stroke-width="2"/>
+                            <line x1="282" y1="150" x2="138" y2="150" stroke="#1a5276" stroke-width="2"/>
+                            <line x1="138" y1="150" x2="90" y2="78" stroke="#1a5276" stroke-width="2"/>
+                            <line x1="90" y1="78" x2="210" y2="28" stroke="#1a5276" stroke-width="2"/>
+                            <circle cx="210" cy="28" r="15" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                            <circle cx="330" cy="78" r="15" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                            <circle cx="282" cy="150" r="15" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                            <circle cx="138" cy="150" r="15" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                            <circle cx="90" cy="78" r="15" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                            <text x="210" y="33" text-anchor="middle" font-size="14">a</text>
+                            <text x="330" y="83" text-anchor="middle" font-size="14">b</text>
+                            <text x="282" y="155" text-anchor="middle" font-size="14">c</text>
+                            <text x="138" y="155" text-anchor="middle" font-size="14">d</text>
+                            <text x="90" y="83" text-anchor="middle" font-size="14">e</text>
+                        </svg>
+                        <div class="fig-cap">五边形的哈密尔顿回路是 \(a-b-c-d-e-a\)。五个结点都恰好经过一次。每个结点的度数都是 \(2\)，所以这个图也是欧拉图。它有 \(5\) 个结点、\(5\) 条边，两个数都是奇数。</div>
+                    </div>
+                </div>
+                <div class="combined-block">
+                    <h4>✍️ 例题拆解</h4>
+                    <div class="practice-question">
+                        <strong>例题（与第（2）问奇偶条件相同）：</strong> 画出一个 \(4\) 个结点、\(5\) 条边的哈密尔顿图，并说明它不是欧拉图。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：先画哈密尔顿回路</strong>：结点 \(a,b,c,d\) 依次连成正方形，再加一条对角线 \(ac\)。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 380 230" role="img" aria-label="正方形 abcd 加对角线 ac">
+                                    <line x1="90" y1="52" x2="270" y2="52" stroke="#1a5276" stroke-width="2"/>
+                                    <line x1="270" y1="52" x2="270" y2="178" stroke="#1a5276" stroke-width="2"/>
+                                    <line x1="270" y1="178" x2="90" y2="178" stroke="#1a5276" stroke-width="2"/>
+                                    <line x1="90" y1="178" x2="90" y2="52" stroke="#1a5276" stroke-width="2"/>
+                                    <line x1="90" y1="52" x2="270" y2="178" stroke="#c0392b" stroke-width="2"/>
+                                    <circle cx="90" cy="52" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="270" cy="52" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="270" cy="178" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="90" cy="178" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <text x="90" y="57" text-anchor="middle" font-size="14">a</text>
+                                    <text x="270" y="57" text-anchor="middle" font-size="14">b</text>
+                                    <text x="270" y="183" text-anchor="middle" font-size="14">c</text>
+                                    <text x="90" y="183" text-anchor="middle" font-size="14">d</text>
+                                    <text x="180" y="40" text-anchor="middle" font-size="12" fill="#555">ab</text>
+                                    <text x="292" y="118" font-size="12" fill="#555">bc</text>
+                                    <text x="180" y="204" text-anchor="middle" font-size="12" fill="#555">cd</text>
+                                    <text x="52" y="118" font-size="12" fill="#555">da</text>
+                                    <text x="188" y="108" font-size="12" fill="#c0392b">ac</text>
+                                    <text x="90" y="24" text-anchor="middle" font-size="12" fill="#555">度数 3</text>
+                                    <text x="270" y="24" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="270" y="222" text-anchor="middle" font-size="12" fill="#555">度数 3</text>
+                                    <text x="90" y="222" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                </svg>
+                                <div class="fig-cap">蓝边是正方形 \(abcd\)。红边是对角线 \(ac\)。边是 \(ab,bc,cd,da,ac\)。\(a,c\) 的度数是 \(3\)，\(b,d\) 的度数是 \(2\)。</div>
+                            </div>
+                        </li>
+                        <li><strong>第二步：核对结点数和边数</strong>：结点是 \(a,b,c,d\)，共 \(4\) 个，是偶数。边是 \(ab,bc,cd,da,ac\)，共 \(5\) 条，是奇数。</li>
+                        <li><strong>第三步：写出哈密尔顿回路</strong>：序列 \(a-b-c-d-a\) 经过每个结点恰好一次，并且回到 \(a\)。相邻结点之间都有边。所以这个图是哈密尔顿图。这条回路没有走对角线 \(ac\)。哈密尔顿回路看的是结点，不要求每条边都走到。</li>
+                        <li><strong>第四步：核对度数</strong>：\(a\) 与 \(b,d,c\) 相连，度数是 \(3\)。\(c\) 与 \(b,d,a\) 相连，度数是 \(3\)。\(b\) 与 \(a,c\) 相连，度数是 \(2\)。\(d\) 与 \(c,a\) 相连，度数是 \(2\)。出现了奇度数结点。</li>
+                        <li><strong>第五步：判定不是欧拉图</strong>：\(a\) 的度数是奇数。连通无向图要成为欧拉图，每个度数都必须是偶数。所以这个图不是欧拉图。</li>
+                        <li><strong>第六步：和作业的条件对照</strong>：本例有 \(4\) 个结点、\(5\) 条边，结点数是偶数，边数是奇数，与作业第（2）问的奇偶条件一致。作图步骤是：先写出一条哈密尔顿回路，再指出至少一个奇度数结点。</li>
+                    </ol>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>补充例题（判断题 2 的原句）：</strong> 判断：不存在点数和边数分别为偶数和奇数的欧拉图 \(G\)。
+                    </div>
+                    <ol>
+                        <li><strong>第一步：先看度数和</strong>：由定理 7-1.1，度数和等于 \(2e\)。无论 \(e\) 是奇数还是偶数，\(2e\) 都是偶数。边数是奇数，不会使度数和变成奇数。</li>
+                        <li><strong>第二步：给出一个具体图</strong>：三角形 \(abc\) 和正方形 \(a\text{-}d\text{-}e\text{-}f\) 共用结点 \(a\)。
+                            <div class="region-fig">
+                                <svg viewBox="0 0 420 240" role="img" aria-label="三角形 abc 和正方形 adef 共用结点 a">
+                                    <line x1="168" y1="118" x2="58" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="58" y1="48" x2="58" y2="188" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="58" y1="188" x2="168" y2="118" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="168" y1="118" x2="268" y2="48" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="268" y1="48" x2="352" y2="118" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="352" y1="118" x2="268" y2="188" stroke="#2c3e50" stroke-width="2"/>
+                                    <line x1="268" y1="188" x2="168" y2="118" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="168" cy="118" r="16" fill="#eaf4fb" stroke="#1a5276" stroke-width="2"/>
+                                    <circle cx="58" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="58" cy="188" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="268" cy="48" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="352" cy="118" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <circle cx="268" cy="188" r="16" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+                                    <text x="168" y="123" text-anchor="middle" font-size="14">a</text>
+                                    <text x="58" y="53" text-anchor="middle" font-size="14">b</text>
+                                    <text x="58" y="193" text-anchor="middle" font-size="14">c</text>
+                                    <text x="268" y="53" text-anchor="middle" font-size="14">d</text>
+                                    <text x="352" y="123" text-anchor="middle" font-size="14">e</text>
+                                    <text x="268" y="193" text-anchor="middle" font-size="14">f</text>
+                                    <text x="100" y="74" font-size="12" fill="#555">ab</text>
+                                    <text x="28" y="122" font-size="12" fill="#555">bc</text>
+                                    <text x="100" y="168" font-size="12" fill="#555">ca</text>
+                                    <text x="206" y="74" font-size="12" fill="#555">ad</text>
+                                    <text x="312" y="74" font-size="12" fill="#555">de</text>
+                                    <text x="312" y="168" font-size="12" fill="#555">ef</text>
+                                    <text x="206" y="168" font-size="12" fill="#555">fa</text>
+                                    <text x="168" y="92" text-anchor="middle" font-size="12" fill="#555">度数 4</text>
+                                    <text x="58" y="24" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="58" y="224" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="268" y="24" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="352" y="158" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                    <text x="268" y="224" text-anchor="middle" font-size="12" fill="#555">度数 2</text>
+                                </svg>
+                                <div class="fig-cap">左边是三角形 \(abc\)，右边是正方形 \(a\text{-}d\text{-}e\text{-}f\)，共用结点 \(a\)。边是 \(ab,bc,ca,ad,de,ef,fa\)。\(a\) 的度数是 \(4\)，其余结点的度数都是 \(2\)。</div>
+                            </div>
+                            结点是 \(a,b,c,d,e,f\)，共 \(6\) 个，是偶数。边共 \(7\) 条，是奇数。</li>
+                        <li><strong>第三步：核对它是欧拉图</strong>：图连通。\(a\) 与 \(b,c,d,f\) 相连，度数是 \(4\)。\(b,c,d,e,f\) 的度数都是 \(2\)。六个度数都是偶数，所以它是欧拉图。一条欧拉回路可以写成
+                            \[
+                            a-b-c-a-d-e-f-a.
+                            \]
+                            这条回路依次走过全部 \(7\) 条边，每条边恰好一次，最后回到 \(a\)。</li>
+                        <li><strong>第四步：下结论</strong>：这个图有 \(6\) 个结点、\(7\) 条边，并且是欧拉图。它就是题 2 所否定的那种图。因此“不存在点数为偶数、边数为奇数的欧拉图”这句话是错的。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;">作业题 2 要自己写出判断，并核对反例的点数、边数和每个结点的度数。判断理由里要写上定理 7-1.1。</p>
+                </div>
+            </div>
+
+                </div>
+
+
+</main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
