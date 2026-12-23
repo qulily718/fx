@@ -242,6 +242,70 @@
         .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
         .highlight { color: #c0392b; font-weight: bold; }
 
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+            overflow-wrap: anywhere;
+        }
+        .grade-box mjx-container {
+            max-width: 100%;
+        }
+        .grade-box mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         .region-fig {
             margin: 12px 0 14px;
             background: #fff;
@@ -467,6 +531,102 @@
                         <li>汇总全部解分支：\(k=0\) 时有非零解 \(y=-\dfrac{1}{x+C}\) 以及 \(y=0\)；\(k&gt;0\) 时有上面的正切解；\(k&lt;0\) 时有上面的对数解，另有 \(y=\pm c\)。降阶时检查 \(p=0\)，得到任意常数解 \(y\equiv C_0\)；当 \(k&lt;0\) 时，分离变量过程中检查 \(y^{2}-c^{2}=0\)，得到 \(y=\pm c\)。\(y=\pm c\) 实际上已经包含在任意常数解族中，只是在固定 \(k=-c^{2}\) 的一阶方程中表现为两个特殊平衡解。最终汇总时不要重复计数，也不能遗漏这些解。三种 \(k\) 都要写进最终答案。</li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">作业题 2 是 \(y''=yy'\)，积分一次得 \(p=\dfrac12 y^{2}+k\)（系数是 \(\dfrac12\)，不是补充例题的 \(1\)）。务必把 \(k\) 写成 \(\dfrac12 c^{2}\)、\(0\)、\(-\dfrac12 c^{2}\) 三种再积分。不要只做 \(k=0\) 一种，也不要把补充例题的 \(y^{2}+k\) 系数直接套用。特别注意：当 \(k=0\) 时，分离变量不能遗漏 \(y=0\)；当 \(k&lt;0\) 时，除以 \(y^{2}-c^{2}\) 之前，必须检查 \(y=\pm c\)。这些常数解也属于前面 \(p=0\) 得到的常数解族。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页题 1、题 2 的手写解答。照片上先写了题 1，下面接着写的是题 2 的方程 \(y''=yy'\)。下面按「你写了什么 → 对应步骤哪里对/不足 → 要怎么改补」逐条说明。</p>
+
+                <div class="grade-item">
+                    <h3>题1：求方程的通解<br>\(yy''=(y')^{2}\)</h3>
+                    <p><span class="grade-ok">你用 \(\left(\dfrac{y'}{y}\right)'\) 来解，方法正确，最后的指数形式也对</span>。不足在于：在将方程除以 \(y^{2}\) 之前，应先检查 \(y=0\) 是否为解。最后写成 \(y=C e^{c_1 x}\) 后，按任意常数的通常用法，零解已经包含在内，不必再把「没有写明 \(C\) 可以取 \(0\)」单独算成错误。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(yy''=(y')^{2}\) 的通解。　—— 题目抄对</li>
+                            <li>\(\dfrac{yy''-(y')^{2}}{y^{2}}=0\)。　—— 式子本身对；<span class="grade-bad">不足：在将方程除以 \(y^{2}\) 之前，应先检查 \(y=0\) 是否为解</span></li>
+                            <li>右边写 \(\dfrac{yy''-(y')^{2}}{y^{2}}\) 为 \(\left(\dfrac{y'}{y}\right)'\)。　—— 对。这是商的求导公式</li>
+                            <li>\(\left(\dfrac{y'}{y}\right)'=0\)。　—— 对</li>
+                            <li>\(\dfrac{y'}{y}=c_1\)。　—— 对</li>
+                            <li>\(\dfrac{dy}{y}=c_1\,dx\)。　—— 对。这一步仍要求 \(y\neq 0\)</li>
+                            <li>\(\ln|y|=c_1 x+c_2\)。　—— 对</li>
+                            <li>\(y=C e^{c_1 x}\)。　—— 对。由 \(\ln|y|=c_1 x+c_2\) 直接得到的是 \(y=\pm e^{c_2}e^{c_1 x}\)，正负号并进任意常数 \(C\) 后，这个指数形式可以作为通解。中间少写绝对值，不影响结果，不属于实质性错误。按任意常数的通常用法，\(C\) 可以取 \(0\)，所以这个式子本身包含零解。卷面上没有写明 \(C\) 可以取 \(0\)，不单独算成错误。在将方程除以 \(y^{2}\) 之前，应先检查 \(y=0\) 是否为解。订正时仍要补上这一检验，并说明 \(C=0\) 时就是 \(y=0\)</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>先把 \(y=0\) 代入原方程。左右两边都是 \(0\)，所以 \(y=0\) 是解。</li>
+                            <li>在 \(y\neq 0\) 时，保留你现在的求导和积分：\(\left(\dfrac{y'}{y}\right)'=0\)，\(\dfrac{y'}{y}=c_1\)，\(\ln|y|=c_1 x+c_2\)。</li>
+                            <li>保留你已经写出的 \(y=C e^{c_1 x}\)，并注明 \(C\) 为任意常数。检验 \(y=0\) 之后，说明 \(C=0\) 时就是 \(y=0\)，它包含在最终解族中。</li>
+                            <li>不必改用 \(p=y'\) 重做。你现在的方法正确，补上 \(y=0\) 的检验即可。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>题2：求方程的通解<br>\(y''=yy'\)</h3>
+                    <p><span class="grade-ok">降阶得到 \(y'=\dfrac12 y^{2}+k\)，三种情形都算了。\(k=0\) 积到 \(-\dfrac{1}{y}=\dfrac{x}{2}+C_1\)，并且写出了 \(y=0\)</span>。<span class="grade-bad">\(k&gt;0\) 和 \(k&lt;0\) 时多写了 \(\pm\)；\(k&gt;0\) 最后 \(y\) 后面的符号看不清；\(k=0\) 最后分式的分母看不清；\(k&lt;0\) 的积分右边写成了 \(cx\)，最后系数写成了 \(C\)，并且漏了 \(y=c\)</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>\(y''=yy'\)。　—— 这是题 2 的方程，抄对。卷面没有写「题 2」，不影响结果，不属于实质性错误</li>
+                            <li>\(y''-yy'=0\Rightarrow \left(y'-\dfrac12 y^{2}\right)'=0\)。　—— 对</li>
+                            <li>\(y'-\dfrac12 y^{2}=k\)。　—— 对</li>
+                            <li>\(y'=\dfrac12 y^{2}+k\)。　—— 对</li>
+                            <li>（i）\(k&gt;0\) 时，令 \(k=\dfrac12 c^{2}\)。　—— 对；<span class="grade-bad">不足：宜注明 \(c&gt;0\)</span></li>
+                            <li>\(y'=\pm\dfrac12(y^{2}+c^{2})\)。　—— <span class="grade-bad">错</span>。由 \(k=\dfrac12 c^{2}&gt;0\) 得 \(y'=\dfrac12(y^{2}+c^{2})\)。因为 \(y^{2}+c^{2}&gt;0\)，所以 \(y'&gt;0\)，没有负号这一支</li>
+                            <li>\(\dfrac{2\,dy}{y^{2}+c^{2}}=dx\)。　—— 对。这一步与正确的 \(y'=\dfrac12(y^{2}+c^{2})\) 一致，后面也是按正号继续算的</li>
+                            <li>\(\dfrac{2}{c}\arctan\dfrac{y}{c}=x+C_1\)。　—— 对</li>
+                            <li>\(y\) 后面的符号看不清，后面写着 \(c\tan\left(\dfrac{c}{2}x+C_2\right)\)。　—— 正切里的 \(\dfrac{c}{2}x+C_2\) 与正确结果一致，但这一处符号看不清，不能当作已经写出等号。<span class="grade-bad">不足：订正时写成 \(y=c\tan\left(\dfrac{c}{2}x+C_2\right)\)，并注明 \(c&gt;0\)，以及写在使 \(\cos\left(\dfrac{c}{2}x+C_2\right)\neq 0\) 的区间上</span>。从上一行到这一行，中间少写了把 \(\dfrac{2}{c}\) 除过去的一步。若最后写成上面的等式，这一步不影响结果，不属于实质性错误</li>
+                            <li>（ii）\(k=0\) 时，\(y'=\dfrac12 y^{2}\)。　—— 对</li>
+                            <li>\(\dfrac{dy}{y^{2}}=\dfrac12\,dx\)。　—— 对，但默认了 \(y\neq 0\)</li>
+                            <li>\(\displaystyle\int y^{-2}\,dy=\int\dfrac12\,dx\)。　—— 对</li>
+                            <li>\(-\dfrac{1}{y}=\dfrac{x}{2}+C_1\)。　—— 对</li>
+                            <li>\(y=-\) 一个分式，或 \(y=0\)。分式分子是 \(1\)，分母开头和常数下标看不清。　—— \(y=0\) 对，分离变量时丢掉的这一解已经补回来。<span class="grade-bad">不足：分母看不清，不能确认你写成了上一行的 \(\dfrac{x}{2}+C_1\)。订正时写成 \(y=-\dfrac{1}{\dfrac{x}{2}+C_1}\) 或 \(y=0\)</span></li>
+                            <li>（iii）\(k&lt;0\) 时，令 \(k=-\dfrac12 c^{2}\)。　—— 对；<span class="grade-bad">不足：宜注明 \(c&gt;0\)</span></li>
+                            <li>\(y'=\pm\dfrac12(y^{2}-c^{2})\)。　—— <span class="grade-bad">错</span>。应为 \(y'=\dfrac12(y^{2}-c^{2})\)。正负号已经由 \(y^{2}-c^{2}\) 决定，不必再加 \(\pm\)</li>
+                            <li>\(\dfrac{2\,dy}{y^{2}-c^{2}}=dx\)。　—— 分离本身对；<span class="grade-bad">不足：除以 \(y^{2}-c^{2}\) 之前，必须先检查 \(y=\pm c\)。这两个常数都满足 \(y'=0\)，也都满足原方程</span></li>
+                            <li>\(\dfrac{1}{c}\ln\left|\dfrac{y-c}{y+c}\right|=cx+C_2\)。　—— <span class="grade-bad">错</span>。左边积分正确。由 \(\dfrac{2\,dy}{y^{2}-c^{2}}=dx\) 积分，右边应是 \(x+C_2\)，不是 \(cx+C_2\)</li>
+                            <li>\(\dfrac{y-c}{y+c}=C_3 e^{cx}\)。　—— <span class="grade-bad">不足</span>。指数 \(cx\) 是正确通解需要的指数，但不能由你上一行的 \(cx+C_2\) 直接得到。只有积分右边是 \(x+C_2\) 时，取指数后才得到 \(e^{cx}\)。去掉绝对值后 \(C_3\) 可正可负，不影响结果，不属于实质性错误。若后面分式的系数是 \(c\)，\(C_3=0\) 才对应 \(y=c\)。你后面把系数写成了 \(C\)，并且没有单独写出 \(y=c\)</li>
+                            <li>\(y(1-C_3 e^{cx})=C(1+C_3 e^{cx})\)。　—— <span class="grade-bad">错</span>。由 \(\dfrac{y-c}{y+c}=C_3 e^{cx}\) 去分母，右边应是 \(c(1+C_3 e^{cx})\)。这里的 \(c\) 是前面令 \(k=-\dfrac12 c^{2}\) 的同一个 \(c\)，不是新的任意常数 \(C\)</li>
+                            <li>\(y=C\dfrac{1+C_3 e^{cx}}{1-C_3 e^{cx}}\) 或 \(y=-c\)。　—— <span class="grade-bad">错，并且不足</span>。分式的分子、分母和指数都对，系数应改成 \(c\)。\(y=-c\) 对。你写出的分式系数是 \(C\)，即使取 \(C_3=0\) 也只得到 \(y=C\)，得不到 \(y=c\)，所以 \(y=c\) 仍然漏了</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>保留你已经写对的降阶：由 \(\left(y'-\dfrac12 y^{2}\right)'=0\) 得到 \(y'=\dfrac12 y^{2}+k\)。</li>
+                            <li>\(k&gt;0\) 时，删掉 \(\pm\)，写成 \(y'=\dfrac12(y^{2}+c^{2})\)，\(c&gt;0\)。后面的分离和积分可以保留。最后一行把 \(y\) 后面写成等号，得到 \(y=c\tan\left(\dfrac{c}{2}x+C_2\right)\)，并补上定义区间。</li>
+                            <li>\(k=0\) 时，前面已经写对的分离和积分保留。最后一行写清楚：\(y=-\dfrac{1}{\dfrac{x}{2}+C_1}\) 或 \(y=0\)。</li>
+                            <li>\(k&lt;0\) 时，删掉 \(\pm\)，写成 \(y'=\dfrac12(y^{2}-c^{2})\)，\(c&gt;0\)。先写出 \(y=c\) 和 \(y=-c\)。再分离变量，把积分改成
+                                \[
+                                \frac{1}{c}\ln\left|\frac{y-c}{y+c}\right|=x+C.
+                                \]
+                                然后得到 \(\dfrac{y-c}{y+c}=C_3 e^{cx}\)。去分母后系数用 \(c\)，不要写成新的任意常数 \(C\)。最后保留
+                                \[
+                                y=c\frac{1+C_3 e^{cx}}{1-C_3 e^{cx}},\qquad C_3\neq 0,
+                                \]
+                                并单独列出 \(y=c\)、\(y=-c\)。分式在形式上令 \(C_3=0\)，确实得到 \(y=c\)。分离变量时除以了 \(y^{2}-c^{2}\)，原来的对数积分只适用于 \(y\neq\pm c\) 的非恒定分支。为了分类清楚且不重复，非恒定分支写 \(C_3\neq 0\)，并另外列出 \(y=c\)、\(y=-c\) 两个常数解。分式代入 \(C_3=0\) 得到 \(y=c\)，这和原对数积分式包含 \(y=c\) 是两件不同的事。\(y=-c\) 不能由任何有限的 \(C_3\) 得到。分式解只能定义在分母 \(1-C_3 e^{cx}\neq 0\) 的区间上，解的定义区间不能跨过分母为零的点。</li>
+                            <li>三种情形都要保留，不要只留下其中一种。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>题 1 会用商的导数处理，题 2 会降阶并按 \(k\) 的符号分类。</li>
+                        <li><strong>需要加强：</strong>特殊解检查、正负号判断，以及积分系数和任意常数的区分。具体例子见下面的总体评价。</li>
+                        <li><strong>练习建议：</strong>按订正要求改两题。题 1 补上 \(y=0\) 的检验。题 2 把 \(k&gt;0\) 最后一行写成等式，把 \(k=0\) 最后的分母写清楚，并改正 \(k&lt;0\) 的积分右边、系数 \(c\) 和漏掉的 \(y=c\)。订正后取 \(C_3\neq 0\)，再单独列出 \(y=\pm c\)。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>你已经掌握了两题的主要方法：题 1 会用商的导数处理，题 2 会降阶并按 \(k\) 的符号分类。目前不需要重新学习这两题的解法，重点是把计算过程做得更严谨。需要加强的有三个方面：</p>
+                    <ol style="margin:6px 0 0 1.2em;">
+                        <li><strong>特殊解检查：</strong>约分、除以含未知函数的表达式或分离变量时，检查是否遗漏常数解或特殊解。题 1 在将方程除以 \(y^{2}\) 之前，应先检查 \(y=0\) 是否为解。题 2 在 \(k&lt;0\) 时除以 \(y^{2}-c^{2}\) 之前要检查 \(y=\pm c\)，最后还要补上漏掉的 \(y=c\)。\(k=0\) 时你已经写出了 \(y=0\)。</li>
+                        <li><strong>正负号判断：</strong>积分、开方和整理解时，注意正负号和绝对值，不要无依据地添加或遗漏 \(\pm\)。题 2 在 \(k&gt;0\) 和 \(k&lt;0\) 时多写的 \(\pm\) 要删掉。题 1 从绝对值写到 \(y=C e^{c_1 x}\) 时少写了一步，这一处不影响结果，不属于实质性错误。</li>
+                        <li><strong>积分系数及任意常数的区分：</strong>积分时核对常数因子，并分清前面取定的常数和后面的任意常数。题 2 的 \(k&lt;0\) 积分右边写成了 \(cx+C_2\)，应改为 \(x+C_2\)；去分母后系数写成了 \(C\)，应改回前面取定的 \(c\)。</li>
+                    </ol>
                 </div>
             </div>
 
