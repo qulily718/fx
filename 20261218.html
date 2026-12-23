@@ -343,14 +343,14 @@
 
             <div class="today-practice-box">
                 <h2>🔥 2026-12-18 练习题（Day D1 · 含参积分连续性，共 2 题）</h2>
-                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">含参积分先确定参数的<strong>定义范围</strong>，再在定义范围内证明连续性。若积分存在反常点，先检查收敛性；证明连续性时，可利用与参数无关的可积控制函数和<strong>控制收敛定理</strong>。积分限含参时用<strong>莱布尼茨公式</strong>，注意变限项和被积函数对参数的偏导。</p>
+                <p style="color:#666;font-size:0.9em;margin-bottom:12px;">题 1 的被积函数在两个端点都可能无界。先确定积分收敛的参数范围，再在这个范围内部的闭区间上证明连续性。题 2 的积分限含参数，用<strong>莱布尼茨公式</strong>求导，注意变限项和被积函数对参数的偏导。</p>
 
                 <div class="today-question-item">
-                    <strong>题1（2022 第 7 题原题）：</strong> 设
+                    <strong>题1（2022 第 7 题原题）：</strong> 确定函数
                     \[
-                    F(y)=\int_0^{\pi}\frac{\sin x}{x^{2}+y^{2}}\,\mathrm{d}x.
+                    F(y)=\int_0^{\pi}\frac{\sin x}{x^{y}(\pi-x)^{2-y}}\,\mathrm{d}x
                     \]
-                    确定 \(F(y)\) 的连续范围。（提示：先看 \(y=0\) 时积分是否仍收敛；\(y\neq 0\) 时利用控制收敛定理证明连续性。）
+                    的连续范围。
                 </div>
                 <div class="today-question-item">
                     <strong>题2（变限 + 被积含参）：</strong> 令
@@ -365,71 +365,75 @@
 
             <div class="question-card">
                 <div class="original-question">
-                    <strong>📝 讲解1：控制收敛 · 含参积分的连续性（对应题 1）</strong>
-                    <span class="method-title">方法：先检查 \(y=0\) 时积分是否收敛；再对 \(y\neq 0\)，在参数局部邻域内寻找与 \(y\) 无关的可积控制函数，利用控制收敛定理证明连续性</span>
+                    <strong>📝 讲解1：两端都可能无界的含参积分（对应题 1）</strong>
+                    <span class="method-title">方法：两端分别与幂函数比较，求出积分收敛的参数范围 → 在这个范围内部取闭区间 → 分段找与参数无关的可积控制函数 → 用魏尔斯特拉斯判别得一致收敛 → 推出连续</span>
                 </div>
                 <div class="knowledge-review">
                     <strong>📖 知识点：</strong>
                     <ol style="margin:8px 0 0 1.2em;">
-                        <li><strong>定义域 / 收敛</strong>：含参积分 \(F(y)=\int_a^b f(x,y)\,\mathrm{d}x\) 只在「对每个固定 \(y\)，关于 \(x\) 的积分收敛」的那些 \(y\) 上才有意义。作业型 \(\sin x/(x^{2}+y^{2})\)：先单独检查 \(y=0\) 与 \(y\neq 0\)。注意：当 \(y\neq 0\) 时分母 \(\ge y^{2}\gt 0\)，在 \([0,\pi]\) 上是<strong>正常定积分</strong>，不要误当成反常积分再谈「一致收敛」。</li>
-                        <li><strong>控制收敛定理</strong>：若对参数序列 \(y_{n}\to y_{0}\)，被积函数 \(f(x,y_{n})\) 对几乎处处的 \(x\) 收敛到 \(f(x,y_{0})\)，且存在可积函数 \(g(x)\ge 0\)，使得在所考虑的参数邻域内 \(\lvert f(x,y)\rvert\le g(x)\)，则可交换极限与积分号：
-                            \[
-                            \lim_{n\to\infty}\int_a^b f(x,y_{n})\,\mathrm{d}x
-                            =\int_a^b f(x,y_{0})\,\mathrm{d}x.
-                            \]
-                            因此，在被积函数关于参数连续且满足上述控制条件时，含参积分关于参数连续。</li>
-                        <li><strong>典型控制</strong>：任取 \(y_{0}\neq 0\)，在其邻域内可取 \(\delta=\lvert y_{0}\rvert/2\)，使邻域内 \(\lvert y\rvert\gt\delta\)，从而 \(\bigl|\sin x/(x^{2}+y^{2})\bigr|\le 1/\delta^{2}\)，右端与参数无关且在 \([0,\pi]\) 可积。</li>
-                        <li>对每个 \(y_{0}\neq 0\) 用控制收敛证明连续后，再并成 \((-\infty,0)\cup(0,\infty)\)；\(y=0\) 是否纳入，取决于该点积分是否收敛。</li>
+                        <li><strong>先定定义域</strong>：含参积分只在「对每个固定的参数，关于 \(x\) 的积分收敛」时才有定义。积分发散的参数不在定义域里，也就谈不上连续。</li>
+                        <li><strong>用等价无穷小比较</strong>：\(x\to 0^{+}\) 时 \(\sin x\sim x\)。靠近右端点时，令 \(t=\pi-x\)，则 \(x\to\pi^{-}\) 相当于 \(t\to 0^{+}\)，并且 \(\sin x=\sin t\sim t\)。把被积函数换成 \(t\) 的幂，再用 \(p\) 积分判断。</li>
+                        <li><strong>一元 \(p\) 积分</strong>（\(\delta\gt 0\)）：\(\displaystyle\int_0^{\delta}t^{\alpha-1}\,\mathrm{d}t\) 在 \(\alpha\gt 0\) 时收敛，在 \(\alpha\leqslant 0\) 时发散。</li>
+                        <li><strong>连续性定理</strong>：被积函数在瑕点以外连续。若含参反常积分在闭区间 \([a,b]\) 上<strong>一致收敛</strong>，则它在 \([a,b]\) 上连续。</li>
+                        <li><strong>魏尔斯特拉斯判别</strong>：若 \(\lvert f(x,y)\rvert\leqslant g(x)\)，\(g\) 与 \(y\) 无关，并且 \(\int g\) 收敛，则原积分关于 \(y\) 一致收敛。</li>
+                        <li><strong>底数小于 1 时，指数越大幂越小</strong>：\(0\lt u\leqslant 1\) 且 \(y\leqslant\beta\) 时，\(u^{y}\geqslant u^{\beta}\)。控制函数必须在整个参数区间上都成立，指数要按最不利的一端来取。</li>
                     </ol>
                 </div>
                 <div class="combined-block">
                     <h4>✍️ 例题拆解</h4>
                     <div class="practice-question">
-                        <strong>例题（与作业同型，换分子）：</strong> 设 \(G(y)=\displaystyle\int_0^{\pi}\frac{\cos x}{x^{2}+y^{2}}\,\mathrm{d}x\)。讨论 \(G\) 在何处连续；并说明 \(y=0\) 时积分是否作为反常积分收敛。
+                        <strong>例题（同型，右端指数改为 \(3-y\)）：</strong> 确定
+                        \[
+                        G(y)=\int_0^{\pi}\frac{\sin x}{x^{y}(\pi-x)^{3-y}}\,\mathrm{d}x
+                        \]
+                        的连续范围。
                     </div>
                     <ol>
-                        <li><strong>第一步：检查 \(y=0\) 是否有定义</strong>
-                            <ul style="margin:6px 0 0 1.1em;">
-                                <li>若形式地写 \(G(0)=\displaystyle\int_0^{\pi}\dfrac{\cos x}{x^{2}}\,\mathrm{d}x\)，唯一可疑点是 \(x\to 0^{+}\)（\(x=\pi\) 处 \(\cos\pi/ \pi^{2}\) 正常）。</li>
-                                <li>极限比较：\(\displaystyle\lim_{x\to 0^{+}}\frac{\cos x/x^{2}}{1/x^{2}}=\lim_{x\to 0^{+}}\cos x=1\in(0,\infty)\)。故 \(\int_0^{\delta}\dfrac{\cos x}{x^{2}}\,\mathrm{d}x\) 与 \(\int_0^{\delta}x^{-2}\,\mathrm{d}x\) 同敛散。</li>
-                                <li>\(\displaystyle\int_0^{\delta}x^{-2}\,\mathrm{d}x=\lim_{\varepsilon\to 0^{+}}\bigl[-x^{-1}\bigr]_{\varepsilon}^{\delta}=+\infty\) <strong>发散</strong>。因此 \(y=0\) 时积分不收敛，\(G(0)\) <strong>无定义</strong>，更谈不上在 \(0\) 连续。</li>
-                            </ul>
-                        </li>
-                        <li><strong>第二步：对 \(|y|\ge\delta\gt 0\) 找控制函数</strong>
-                            <ul style="margin:6px 0 0 1.1em;">
-                                <li>固定 \(\delta\gt 0\)。当 \(|y|\ge\delta\) 时，对一切 \(x\in[0,\pi]\) 有 \(x^{2}+y^{2}\ge y^{2}\ge\delta^{2}\gt 0\)。</li>
-                                <li>于是
-                                    \[
-                                    \Bigl|\frac{\cos x}{x^{2}+y^{2}}\Bigr|
-                                    =\frac{|\cos x|}{x^{2}+y^{2}}
-                                    \le\frac{1}{x^{2}+y^{2}}
-                                    \le\frac{1}{y^{2}}
-                                    \le\frac{1}{\delta^{2}}.
-                                    \]
-                                </li>
-                                <li>取 \(g(x)=\dfrac{1}{\delta^{2}}\)（常数）。则 \(\displaystyle\int_0^{\pi}g(x)\,\mathrm{d}x=\dfrac{\pi}{\delta^{2}}\lt\infty\)，且 \(g\) <strong>与 \(y\) 无关</strong>。</li>
-                            </ul>
-                        </li>
-                        <li><strong>第三步：在任意非零参数点附近使用控制</strong>：任取 \(y_{0}\neq 0\)，令 \(\delta=\lvert y_{0}\rvert/2\gt 0\)。当参数满足 \(\lvert y-y_{0}\rvert\lt\delta\) 时，有
+                        <li><strong>第一步：左端点</strong>。当 \(x\to 0^{+}\) 时
                             \[
-                            \lvert y\rvert\ge\lvert y_{0}\rvert-\lvert y-y_{0}\rvert\gt\delta.
+                            \frac{\sin x}{x^{y}(\pi-x)^{3-y}}
+                            \sim \pi^{y-3}\,x^{1-y}.
                             \]
-                            因此（同第二步的不等式链）
-                            \[
-                            \Bigl|\frac{\cos x}{x^{2}+y^{2}}\Bigr|\le\frac{1}{\delta^{2}}=g(x),
-                            \]
-                            其中 \(g(x)=1/\delta^{2}\) 在 \([0,\pi]\) 上可积，且与参数 \(y\) 无关。这里是正常定积分上的控制，不要说成反常积分一致收敛。
+                            \(\displaystyle\int_0^{\delta}x^{1-y}\,\mathrm{d}x\) 当且仅当 \(2-y\gt 0\) 即 \(y\lt 2\) 时收敛。
                         </li>
-                        <li><strong>第四步：被积对参数连续</strong>：在上述局部邻域 \(\lvert y-y_{0}\rvert\lt\delta\) 内，分母 \(x^{2}+y^{2}\ge\delta^{2}\gt 0\)，故 \(f(x,y)=\cos x/(x^{2}+y^{2})\) 作为二元函数连续（从而对每个固定 \(x\) 关于 \(y\) 连续）。</li>
-                        <li><strong>第五步：由控制收敛得该点连续</strong>：对任意满足 \(y_{n}\to y_{0}\) 的参数序列（不妨设最终落在上述邻域内），被积函数受到同一个可积函数 \(g\) 控制，且对每个固定的 \(x\)，有 \(f(x,y_{n})\to f(x,y_{0})\)。由控制收敛定理，
+                        <li><strong>第二步：右端点</strong>。令 \(t=\pi-x\)。当 \(t\to 0^{+}\) 时
                             \[
-                            \lim_{n\to\infty}G(y_{n})=G(y_{0}),
+                            \frac{\sin t}{(\pi-t)^{y}\,t^{3-y}}
+                            \sim \pi^{-y}\,t^{y-2}.
                             \]
-                            即 \(G\) 在任意 \(y_{0}\neq 0\) 处连续。
+                            \(\displaystyle\int_0^{\delta}t^{y-2}\,\mathrm{d}t\) 当且仅当 \(y-1\gt 0\) 即 \(y\gt 1\) 时收敛。所以 \(G(y)\) 的定义域是 \(1\lt y\lt 2\)。
                         </li>
-                        <li><strong>第六步：结论</strong>：由于 \(y_{0}\neq 0\) 任意，且 \(y=0\) 时积分发散，所以 \(G\) 的连续范围为 \(\mathbb{R}\setminus\{0\}\)。</li>
+                        <li><strong>第三步：取内部闭区间</strong>。任取 \(1\lt\alpha\lt\beta\lt 2\)。下面证明积分在 \([\alpha,\beta]\) 上一致收敛。中间一段 \([1,\pi-1]\) 上，\(x\) 和 \(\pi-x\) 都不靠近 \(0\)，被积函数对 \(x\) 和 \(y\) 都连续，积分自然一致收敛。</li>
+                        <li><strong>第四步：左端的控制</strong>（\(0\lt x\leqslant 1\)，\(\alpha\leqslant y\leqslant\beta\)）
+                            \[
+                            \begin{aligned}
+                            0\lt\frac{\sin x}{x^{y}(\pi-x)^{3-y}}
+                            &amp;\leqslant\frac{x}{x^{\beta}(\pi/2)^{3-\beta}}\\
+                            &amp;=C\,x^{1-\beta}.
+                            \end{aligned}
+                            \]
+                            这里用了 \(\sin x\leqslant x\)、\(x^{y}\geqslant x^{\beta}\)（因为 \(x\leqslant 1\) 且 \(y\leqslant\beta\)），以及 \(\pi-x\geqslant\pi/2\gt 1\)。\(\beta\lt 2\)，所以 \(\displaystyle\int_0^{1}x^{1-\beta}\,\mathrm{d}x\) 收敛。
+                        </li>
+                        <li><strong>第五步：右端的控制</strong>（\(0\lt t\leqslant 1\)，\(\alpha\leqslant y\leqslant\beta\)）。此时 \(\pi-t\geqslant\pi-1\)，且 \(t^{3-y}\geqslant t^{3-\alpha}\)，因为 \(3-y\leqslant 3-\alpha\) 而底数不大于 1。
+                            \[
+                            \begin{aligned}
+                            &amp;\frac{\sin t}{(\pi-t)^{y}\,t^{3-y}}\\
+                            &amp;\leqslant\frac{t}{(\pi-1)^{\alpha}\,t^{3-\alpha}}\\
+                            &amp;=C'\,t^{\alpha-2}.
+                            \end{aligned}
+                            \]
+                            \(\alpha\gt 1\)，所以 \(\displaystyle\int_0^{1}t^{\alpha-2}\,\mathrm{d}t\) 收敛。
+                        </li>
+                        <li><strong>第六步：结论</strong>。两端的控制函数都与 \(y\) 无关且可积，由魏尔斯特拉斯判别，积分在 \([\alpha,\beta]\) 上一致收敛，因而 \(G\) 在 \([\alpha,\beta]\) 上连续。\(\alpha,\beta\) 可以任意靠近 \(1\) 和 \(2\)，所以 \(G\) 在 \((1,2)\) 内连续。\(y\leqslant 1\) 或 \(y\geqslant 2\) 时积分发散，\(G(y)\) 没有定义。连续范围是 \((1,2)\)。</li>
                     </ol>
-                    <p style="font-size:0.88em;color:#666;margin-top:14px;">作业题 1（分子 \(\sin x\)）步骤完全仿上：<strong>（1）</strong> \(y=0\) 时对 \(\sin x/x^{2}\) 做极限比较（注意 \(\sim 1/x\)，与本例 \(1/x^{2}\) 不同，需自己算极限）；<strong>（2）–（5）</strong> 对任意 \(y_{0}\neq 0\) 取局部邻域写控制函数并用控制收敛。不要照抄本例「\(\sim 1/x^{2}\)」或把 \(y=0\) 算进连续范围。</p>
+                    <div class="practice-question" style="margin-top:14px;">
+                        <strong>补充例题（只在一端无界）：</strong> 讨论 \(\displaystyle\int_0^{1}\frac{\mathrm{d}x}{x^{y}}\) 对哪些 \(y\) 收敛。
+                    </div>
+                    <ol>
+                        <li>这是 \(p\) 积分，\(p=y\)。当且仅当 \(y\lt 1\) 时收敛。</li>
+                        <li>在 \((-\infty,1)\) 的内部闭区间 \([a,b]\) 上，\(x\leqslant 1\) 时 \(x^{-y}\leqslant x^{-b}\)，而 \(\int_0^{1}x^{-b}\,\mathrm{d}x\) 收敛，所以这个积分在 \((-\infty,1)\) 上连续。</li>
+                    </ol>
+                    <p style="font-size:0.88em;color:#666;margin-top:14px;">作业题 1 的右端指数是 \(2-y\)，两端的收敛条件和例题不同。比较的幂次、定义域和内部闭区间都要重新算，不要照抄本例的 \((1,2)\)。</p>
                 </div>
             </div>
 
