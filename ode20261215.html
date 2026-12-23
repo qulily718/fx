@@ -272,6 +272,70 @@
             border-radius: 0 4px 4px 0;
         }
         
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+            overflow-wrap: anywhere;
+        }
+        .grade-box mjx-container {
+            max-width: 100%;
+        }
+        .grade-box mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         /* 列表项手机端适配 */
         ol { padding-left: 20px; margin-bottom: 10px; }
         li { margin-bottom: 8px; }
@@ -368,14 +432,14 @@
                 <div class="knowledge-review">
                     <strong>📖 知识点（认类型口诀）：</strong>
                     <ol style="margin:8px 0 0 1.2em;">
-                        <li><strong>可分离</strong>：能整理成 \(f(y)\,dy=g(x)\,dx\)。分离变量时如果除以某个关于 \(y\) 的因式，必须检查该因式等于 0 的情形；这些候选值要<strong>代回原方程</strong>验证，有的是特殊解，有的可能不满足原方程。注意：分母为 0 只表示需要检查，并不代表该值一定是原方程的解，必须代回原方程验证。例如题 (1) 中，虽然 \(y=-1\) 会使分离变量时出现的因式 \(y+1\) 为零，但代回原方程得到 \(0=x^{2}\)，不可能在一个区间上恒成立，因此 \(y=-1\) 不是原方程的解。</li>
+                        <li><strong>可分离</strong>：能整理成 \(f(y)\,dy=g(x)\,dx\)。分离变量时如果除以某个关于 \(y\) 的因式，必须检查该因式等于 0 的情形；这些候选值要<strong>代回原方程</strong>验证，有的是特殊解，有的可能不满足原方程。注意：分母为 0 只表示需要检查，并不代表该值一定是原方程的解，必须代回原方程验证。题 (1) 由 \((y+1)y'=x^{2}\) 直接写成 \((y+1)\,dy=x^{2}\,dx\)，是两边乘以 \(dx\)，并没有除以 \(y+1\)。把 \(y=-1\) 代回原方程得到 \(0=x^{2}\)，所以 \(y=-1\) 不是解；这只是额外验证，不是这道题分离步骤必然产生的漏项。</li>
                         <li><strong>一阶线性</strong>：\(y'+P(x)y=Q(x)\)。先写通式或常数变易；若 \(Q\equiv 0\) 可先看出齐次指数解。</li>
                         <li><strong>恰当方程</strong>：\(M\,dx+N\,dy=0\) 且 \(M_y=N_x\)。不恰当时，可进一步检查是否存在只依赖单一变量的积分因子 \(\mu(x)\) 或 \(\mu(y)\)（看 \(\dfrac{M_y-N_x}{N}\) 或 \(\dfrac{N_x-M_y}{M}\) 是否只含单变量）。</li>
                         <li><strong>伯努利</strong>：\(y'+P(x)y=Q(x)y^{n}\)（\(n\neq 0,1\)）。令 \(u=y^{1-n}\) 化线性；除以 \(y^{n}\) 前讨论 \(y=0\) 是否解。</li>
                         <li><strong>不显含 \(x\)</strong>：\(y''=f(y,y')\)。令 \(p=y'\)，\(y''=p\dfrac{dp}{dy}\)；<strong>同除以 \(p\) 前先讨论 \(p=0\)</strong>。</li>
                         <li><strong>不显含 \(y\)</strong>：\(y''=f(x,y')\)。令 \(p=y'\)，化为 \(p\) 对 \(x\) 的一阶方程。</li>
                     </ol>
-                    <p style="margin-top:10px;font-size:0.9em;color:#888;">做完六题后再翻回这里自查：是否每题都写了类型名，以及该讨论的特殊解（\(y=0\)、\(p=0\)、\(y=-1\) 等）。类型对错以下方例题的判定方法为准，不要先偷看选项式答案。</p>
+                    <p style="margin-top:10px;font-size:0.9em;color:#888;">做完六题后再翻回这里自查：是否每题都写了类型名，以及该讨论的特殊解（\(y=0\)、\(p=0\) 等）。类型对错以下方例题的判定方法为准，不要先偷看选项式答案。</p>
                 </div>
                 <div class="combined-block">
                     <h4>✍️ 认类型例题（与作业方程不同）</h4>
@@ -418,6 +482,122 @@
                         <li><strong>先</strong> \(p=0\)（常数解）；再在 \(p\neq 0\) 时约去 \(p\)。这与作业 (6) 精神相同，但方程系数不同。</li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">小测六题重在「秒判类型 + 点名讨论」，不要把时间花在通解上。(4) 先写 \(M,N\) 再查积分因子；原方程允许 \(y=0\) 且 \(y=0\) 是解——若用 \(\mu(y)=1/y^{2}\) 只能在 \(y\neq 0\) 区域进行，必须单独保留 \(y=0\)。(5) 伯努利 \(n=2\)，令 \(u=y^{-1}\)；原方程允许 \(y=0\) 且 \(y=0\) 是特解。对比：有的方程里 \(y=0\) 是特解，有的（如例题 3）\(y=0\) 根本不在定义域。(6) 不显含 \(x\)，\(p=0\) 必须写在第一行。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页小测 (1) 到 (6)。这六题只要求写出类型和关键讨论或第一步，不必求通解。下面按「你写了什么 → 这一步对、不足或错」逐条说明。</p>
+
+                <div class="grade-item">
+                    <h3>(1) \((y+1)y'=x^{2}\)</h3>
+                    <p><span class="grade-ok">类型和分离后的式子都对</span>。你写的 \((y+1)\,dy=x^{2}\,dx\) 是由原方程两边乘以 \(dx\) 得到的，并没有除以 \(y+1\)，所以不能据此判定你漏掉了因除法而必须进行的特殊解检查。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>左边写了「分离变量」，后面几个字较草，能看出是在写方程类型。　—— 对。这是可分离变量方程</li>
+                            <li>\((y+1)\,dy=x^{2}\,dx\)。　—— 对。这一步是两边乘以 \(dx\)</li>
+                            <li>没有写 \(y=-1\)。　—— 不作为本题的必改项。若另外把 \(y=-1\) 代入原方程，得到 \(0=x^{2}\)，所以 \(y=-1\) 不是解。这只是额外验证，不是你已经写出的分离步骤里漏掉的除法检查</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>这一题不用改。保留你已经写对的类型和分离式。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>(2) \(y'+2y=e^{-x}\)</h3>
+                    <p><span class="grade-ok">类型和积分因子都对</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>左边写了一阶线性。后面几个字较草，不影响类型判断。　—— 对</li>
+                            <li>\(\mu(x)=e^{\int 2\,dx}=e^{2x}\)。　—— 对。方程已经是 \(y'+P(x)y=Q(x)\)，这里 \(P(x)=2\)</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>这一题不用改。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>(3) \((2x+y)\,dx+(x+2y)\,dy=0\)</h3>
+                    <p><span class="grade-ok">类型写对了</span>。<span class="grade-bad">右边只写了要检验，没有算出两个偏导数</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>左边写了「恰当方程」。　—— 对</li>
+                            <li>右边写了「恰当方程检验」。　—— <span class="grade-bad">不足</span>。检验本身还没有做。应写出 \(M=2x+y\)，\(N=x+2y\)，再算 \(M_y=1\)，\(N_x=1\)。两者相等，才能确认是恰当方程</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>保留「恰当方程」。把检验写成：\(M_y=1\)，\(N_x=1\)，所以方程是恰当的。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>(4) \((y+xy^{2})\,dx-x\,dy=0\)</h3>
+                    <p><span class="grade-ok">你看出这是伯努利方程，代换 \(z=y^{-1}\) 的方向也对</span>。<span class="grade-bad">改写后的方程写错了，也没有检查 \(y=0\)</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>左边写了「伯努利方程」。　—— 对</li>
+                            <li>\(y'-xy=y^{2}\)。　—— <span class="grade-bad">错</span>。由原方程得 \(x y'=y+xy^{2}\)。在 \(x\neq 0\) 时两边除以 \(x\)，应是 \(y'-\dfrac{1}{x}y=y^{2}\)，不是 \(y'-xy=y^{2}\)</li>
+                            <li>令 \(z=y^{-1}\)。　—— 对标准形 \(y'+P(x)y=Q(x)y^{2}\) 来说，这个代换是对的。你是按自己写出的方程来代换的，订正时要先把方程改对</li>
+                            <li>没有写 \(y=0\)。　—— <span class="grade-bad">不足</span>。原方程在 \(y=0\) 时两边都是 \(0\)，所以 \(y=0\) 是解。后面若除以 \(y^{2}\)，必须先把这个解单独留下</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>先把 \(y=0\) 代入原方程，确认它是解。</li>
+                            <li>把方程改成 \(y'-\dfrac{1}{x}y=y^{2}\)，并注明这里用了 \(x\neq 0\)。</li>
+                            <li>保留令 \(z=y^{-1}\)。本题只要求类型和第一步，不必继续求出 \(z\)。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>(5) \(y'+y=xy^{2}\)</h3>
+                    <p><span class="grade-ok">方程、类型和代换都对</span>。<span class="grade-bad">没有检查 \(y=0\)</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>左边写了「伯努利方程」。　—— 对</li>
+                            <li>\(y'+y=xy^{2}\)。　—— 对。这就是原方程</li>
+                            <li>令 \(z=y^{-1}\)。　—— 对。这里 \(n=2\)</li>
+                            <li>没有写 \(y=0\)。　—— <span class="grade-bad">不足</span>。代入原方程成立，\(y=0\) 是解。令 \(z=y^{-1}\) 时默认了 \(y\neq 0\)，这个解要单独留下</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>保留类型、方程和代换。补上：\(y=0\) 代入成立，所以 \(y=0\) 是解。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>(6) \(y''=yy'\)</h3>
+                    <p><span class="grade-ok">降阶代换写对了</span>。<span class="grade-bad">没有先讨论 \(p=0\)</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>左边写了「二阶降阶」。　—— 写法略宽，但能看出你按降阶来做。更准确的类型是：方程不显含 \(x\)。这一处不影响后面的代换，不属于实质性错误</li>
+                            <li>令 \(p=y'\)，\(y''=p\dfrac{dp}{dy}\)。　—— 对</li>
+                            <li>没有写 \(p=0\)。　—— <span class="grade-bad">不足</span>。代入得 \(p\dfrac{dp}{dy}=yp\)。同除以 \(p\) 之前要先讨论 \(p=0\)。若 \(p\equiv 0\) 在一个区间上成立，则 \(y'=0\)，所以 \(y\) 在该区间上为常数。任意常数代入原方程均成立，因此任意常数都是原方程的解</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>保留令 \(p=y'\) 和 \(y''=p\dfrac{dp}{dy}\)。补上：先讨论 \(p=0\)。若 \(p\equiv 0\) 在一个区间上成立，则 \(y'=0\)，所以 \(y\) 在该区间上为常数。任意常数代入原方程均成立，因此任意常数都是原方程的解。然后再在 \(p\neq 0\) 时继续。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>六题的类型都能认出来。(1) 的分离、(2) 的积分因子、(5) 的方程和代换、(6) 的降阶公式都写对了。</li>
+                        <li><strong>需要加强：</strong>关键讨论还没有写全。(4)(5) 要检查 \(y=0\)，(6) 要先讨论 \(p=0\)。(3) 要把两个偏导数算出来。(4) 改写成伯努利标准形时，系数应是 \(\dfrac{1}{x}\)，不能写成 \(x\)。</li>
+                        <li><strong>练习建议：</strong>按上面各题的订正要求补写。补完后只核对讨论有没有写上，不必把六题的通解都求出来。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>认类型这一步你已经会了，六题都判对了。(2) 可以保持原样。现在缺的是每类方程动手前的那一步检查或计算。把这些补上，这页小测就完整了。</p>
                 </div>
             </div>
 
