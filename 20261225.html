@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261225">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数学分析复习 - 2026-12-25</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">数分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261225">2026-12-25 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <div id="sec-12-25" class="content-section">
+
+        <div class="today-practice-box">
+            <h2>🔥 2026-12-25 练习题（第二轮 R2 · 三重积分与反常二重积分，共 2 题）</h2>
+            <p style="color:#666;font-size:0.9em;margin-bottom:12px;">题 1 先画过 \(z\) 轴的截面图，再定上下限。题 2 的被积函数是否在边界圆周附近无界取决于参数 \(p\)。要利用比较判别法，讨论收敛和发散两种情形。题面按 20181 试卷原文。</p>
+            <div class="today-question-item">
+                <strong>题1（20181 第 4 题 (2) 原题）：</strong> 计算
+                \[
+                \iiint_{\Omega} z^{2}\,\mathrm{d}x\,\mathrm{d}y\,\mathrm{d}z,
+                \]
+                其中 \(\Omega\) 为球体 \(x^2+y^2+z^2\leqslant R^2\) 和 \(x^2+y^2+z^2\leqslant 2Rz\) \((R\gt 0)\) 的公共部分。
+            </div>
+            <div class="today-question-item">
+                <strong>题2（20181 第 6 题原题）：</strong> 讨论以下积分的敛散性：
+                \[
+                \iint_{x^2+y^2\leqslant 1}\frac{\varphi(x,y)}{(1-x^2-y^2)^{p}}\,\mathrm{d}x\,\mathrm{d}y,
+                \]
+                其中 \(0\lt m\leqslant\lvert\varphi(x,y)\rvert\leqslant M\)，\(m,M\) 为常数。
+            </div>
+        </div>
+
+        <h1>思路讲解（先看这里）</h1>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解1：两个球的公共部分（对应题 1）</strong>
+                <span class="method-title">方法：被积函数只含 \(z\) → 用“先二后一” → 求两球面交线的高度 → 每个高度取半径较小的圆盘 → 分段积分</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li><strong>先二后一</strong>：若被积函数只含 \(z\)，立体 \(\Omega\) 在高度 \(z\) 处的截面是 \(D_z\)，截面面积记作 \(S(z)\)，则
+                        \[
+                        \begin{aligned}
+                        &amp;\iiint_{\Omega} f(z)\,\mathrm{d}V\\
+                        &amp;=\int_{z_1}^{z_2} f(z)\left(\iint_{D_z}\mathrm{d}x\,\mathrm{d}y\right)\mathrm{d}z\\
+                        &amp;=\int_{z_1}^{z_2} f(z)\,S(z)\,\mathrm{d}z.
+                        \end{aligned}
+                        \]
+                    </li>
+                    <li><strong>认球心和半径</strong>：先配方。例如 \(x^2+y^2+z^2\leqslant 6z\) 就是 \(x^2+y^2+(z-3)^2\leqslant 9\)，球心 \((0,0,3)\)，半径 \(3\)。球 \(x^2+y^2+(z-c)^2\leqslant a^2\) 在高度 \(z\) 处的截面是圆盘 \(x^2+y^2\leqslant a^2-(z-c)^2\)。</li>
+                    <li><strong>公共部分的截面</strong>：两个球心都在 \(z\) 轴上时，同一高度的两个截面是同心圆盘。它们的公共部分就是半径较小的那个圆盘。</li>
+                    <li><strong>分界高度</strong>：把两个球面方程相减，消去 \(x^2+y^2+z^2\)，得到交线所在的平面。积分在这个高度分成两段。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（同型，换两个球和被积函数）：</strong> 计算 \(\displaystyle\iiint_{\Omega} z\,\mathrm{d}V\)，其中 \(\Omega\) 为球体 \(x^2+y^2+z^2\leqslant 4\) 和 \(x^2+y^2+z^2\leqslant 6z\) 的公共部分。
+                </div>
+                <div class="region-fig">
+                    <svg viewBox="0 0 400 310" role="img" aria-label="两个球在 xz 平面的截面及公共部分">
+                        <line x1="60" y1="220" x2="345" y2="220" stroke="#95a5a6" stroke-width="1.2"/>
+                        <line x1="200" y1="298" x2="200" y2="20" stroke="#95a5a6" stroke-width="1.2"/>
+                        <polygon points="345,220 336,216 336,224" fill="#95a5a6"/>
+                        <polygon points="200,20 196,29 204,29" fill="#95a5a6"/>
+                        <path d="M143.4,200 A60,60 0 0 1 256.6,200 Z" fill="#d6eaf8"/>
+                        <path d="M256.6,200 A90,90 0 0 1 143.4,200 Z" fill="#fdebd0"/>
+                        <circle cx="200" cy="220" r="60" fill="none" stroke="#1a5276" stroke-width="2"/>
+                        <circle cx="200" cy="130" r="90" fill="none" stroke="#d35400" stroke-width="2"/>
+                        <line x1="128" y1="200" x2="272" y2="200" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5 4"/>
+                        <circle cx="200" cy="130" r="3" fill="#d35400"/>
+                        <text x="351" y="224" font-size="13" fill="#555">x</text>
+                        <text x="208" y="24" font-size="13" fill="#555">z</text>
+                        <text x="208" y="134" font-size="12" fill="#d35400">球心 z=3</text>
+                        <text x="296" y="100" font-size="12" fill="#d35400">半径 3</text>
+                        <text x="262" y="262" font-size="12" fill="#1a5276">半径 2</text>
+                        <text x="278" y="198" font-size="12" fill="#c0392b">z = 2/3</text>
+                        <text x="192" y="156" text-anchor="end" font-size="12" fill="#333">z=2</text>
+                        <text x="192" y="236" text-anchor="end" font-size="12" fill="#333">O</text>
+                    </svg>
+                    <div class="fig-cap">这是过 \(z\) 轴的截面。填色部分绕 \(z\) 轴旋转一周得到 \(\Omega\)。虚线以下（橙色）的侧面是上面那个球的球面，虚线以上（蓝色）的侧面是球心在原点的球面。</div>
+                </div>
+                <ol>
+                    <li><strong>第一步：认两个球</strong>：第一个球心在原点，半径 \(2\)。第二个配方得 \(x^2+y^2+(z-3)^2\leqslant 9\)，球心 \((0,0,3)\)，半径 \(3\)。</li>
+                    <li><strong>第二步：求交线高度</strong>：两球面方程 \(x^2+y^2+z^2=4\) 与 \(x^2+y^2+z^2=6z\) 相减，得 \(6z=4\)，即 \(z=\dfrac23\)。</li>
+                    <li><strong>第三步：定 \(z\) 的总范围</strong>：第二个球要求 \(z\geqslant 0\)，第一个球要求 \(z\leqslant 2\)，所以 \(0\leqslant z\leqslant 2\)。</li>
+                    <li><strong>第四步：比较两个截面半径</strong>：半径的平方分别是 \(4-z^2\) 和 \(6z-z^2\)，两者之差
+                        \[
+                        (6z-z^2)-(4-z^2)=6z-4.
+                        \]
+                        所以
+                        \[
+                        S(z)=
+                        \begin{cases}
+                        \pi(6z-z^2), &amp; 0\leqslant z\leqslant \dfrac23,\\[4pt]
+                        \pi(4-z^2), &amp; \dfrac23\leqslant z\leqslant 2.
+                        \end{cases}
+                        \]
+                    </li>
+                    <li><strong>第五步：分段积分</strong>
+                        \[
+                        \begin{aligned}
+                        I_1&amp;=\pi\int_0^{2/3}z(6z-z^2)\,\mathrm{d}z\\
+                        &amp;=\pi\left[2z^3-\frac{z^4}{4}\right]_0^{2/3}
+                        =\frac{44\pi}{81},
+                        \end{aligned}
+                        \]
+                        \[
+                        \begin{aligned}
+                        I_2&amp;=\pi\int_{2/3}^{2}z(4-z^2)\,\mathrm{d}z\\
+                        &amp;=\pi\left[2z^2-\frac{z^4}{4}\right]_{2/3}^{2}
+                        =\frac{256\pi}{81}.
+                        \end{aligned}
+                        \]
+                    </li>
+                    <li><strong>第六步：相加</strong>：
+                        \[
+                        \iiint_{\Omega}z\,\mathrm{d}V=I_1+I_2=\frac{100\pi}{27}.
+                        \]
+                    </li>
+                </ol>
+                <div class="practice-question" style="margin-top:14px;">
+                    <strong>补充例题（两张旋转抛物面）：</strong> 计算 \(\displaystyle\iiint_{\Omega} z\,\mathrm{d}V\)，其中 \(\Omega\) 由 \(x^2+y^2\leqslant z\leqslant 2-x^2-y^2\) 确定。
+                </div>
+                <ol>
+                    <li>两张曲面在 \(x^2+y^2=1\)，即 \(z=1\) 处相交。</li>
+                    <li>\(0\leqslant z\leqslant 1\) 时截面半径的平方是 \(z\)；\(1\leqslant z\leqslant 2\) 时是 \(2-z\)。</li>
+                    <li>
+                        \[
+                        \begin{aligned}
+                        &amp;\iiint_{\Omega}z\,\mathrm{d}V\\
+                        &amp;=\pi\int_0^1 z^2\,\mathrm{d}z\\
+                        &amp;\quad+\pi\int_1^2 z(2-z)\,\mathrm{d}z\\
+                        &amp;=\frac{\pi}{3}+\frac{2\pi}{3}=\pi.
+                        \end{aligned}
+                        \]
+                    </li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">作业题 1 的两个球球心和半径与例题不同，被积函数是 \(z^2\)。交线高度、两段的 \(S(z)\) 和上下限都要重新求，不要照抄本例的数字。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解2：边界圆周附近的反常二重积分（对应题 2）</strong>
+                <span class="method-title">方法：用 \(\lvert\varphi\rvert\) 的上下界做比较 → 取内圆盘 → 极坐标换元 → 化成一元 \(p\) 积分 → 收敛、发散两边分别下结论</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li><strong>定义</strong>：被积函数在边界圆周附近无界时，先去掉靠近圆周的部分，在留下的内部区域上积分，再让这个区域扩大到整个圆盘。内部区域不论取什么形状（边界分段光滑），极限都存在且相同，才称积分收敛。对非负函数，只取同心圆盘 \(D_\rho:x^2+y^2\leqslant\rho^2\) 计算就可以。</li>
+                    <li><strong>反常二重积分收敛当且仅当绝对收敛</strong>（陈纪修《数学分析》下册第 237、241 页）。这一点和一元不同：一元反常积分可以靠正负抵消而条件收敛；二重积分的定义允许用任意形状的区域逼近，不能靠抵消收敛。所以只要研究 \(\lvert f\rvert\)。</li>
+                    <li><strong>比较判别法</strong>：设 \(0\leqslant g\leqslant\lvert f\rvert\leqslant h\)。若 \(\iint h\) 收敛，则 \(\iint f\) 收敛；若 \(\iint g\) 发散，则 \(\iint f\) 发散。</li>
+                    <li><strong>一元 \(p\) 积分</strong>（\(a\gt 0\)）：\(\displaystyle\int_0^a\frac{\mathrm{d}t}{t^{\alpha}}\) 当 \(\alpha\lt 1\) 时收敛，当 \(\alpha\geqslant 1\) 时发散。\(\alpha=1\) 时原函数是 \(\ln t\)，要单独写。</li>
+                    <li><strong>极坐标换元</strong>：\(\mathrm{d}x\,\mathrm{d}y=r\,\mathrm{d}r\,\mathrm{d}\theta\)。令 \(t=a^2-r^2\)，则 \(r\,\mathrm{d}r=-\dfrac12\,\mathrm{d}t\)。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（同型，换圆盘半径和指数）：</strong> 设 \(2\leqslant\lvert\psi(x,y)\rvert\leqslant 5\)，且 \(\psi\) 在圆内每个闭圆盘上可积。讨论
+                    \[
+                    \iint_{x^2+y^2\leqslant 4}\frac{\psi(x,y)}{(4-x^2-y^2)^{p/3}}\,\mathrm{d}x\,\mathrm{d}y
+                    \]
+                    的敛散性。
+                </div>
+                <div class="region-fig">
+                    <svg viewBox="0 0 360 250" role="img" aria-label="半径为 2 的圆盘，边界圆周是奇性线，内部取半径 rho 的圆盘">
+                        <line x1="50" y1="125" x2="320" y2="125" stroke="#95a5a6" stroke-width="1.2"/>
+                        <line x1="180" y1="235" x2="180" y2="12" stroke="#95a5a6" stroke-width="1.2"/>
+                        <circle cx="180" cy="125" r="84" fill="#d6eaf8" fill-opacity="0.75" stroke="#1a5276" stroke-width="1.5" stroke-dasharray="6 4"/>
+                        <circle cx="180" cy="125" r="100" fill="none" stroke="#c0392b" stroke-width="3"/>
+                        <line x1="180" y1="125" x2="239" y2="66" stroke="#1a5276" stroke-width="1.5"/>
+                        <text x="214" y="104" font-size="13" fill="#1a5276">ρ</text>
+                        <text x="286" y="66" font-size="12" fill="#c0392b">r = 2</text>
+                        <text x="286" y="84" font-size="12" fill="#c0392b">无界处</text>
+                        <text x="130" y="160" font-size="13" fill="#1a5276">D_ρ</text>
+                        <text x="324" y="129" font-size="13" fill="#555">x</text>
+                        <text x="188" y="18" font-size="13" fill="#555">y</text>
+                    </svg>
+                    <div class="fig-cap">红色圆周上分母为零。先在蓝色圆盘 \(D_\rho\) 上积分，再让 \(\rho\to 2^-\)。</div>
+                </div>
+                <ol>
+                    <li><strong>第一步：夹住 \(\lvert f\rvert\)</strong>
+记 \(g=(4-x^2-y^2)^{-p/3}\)，则
+                        \[
+                        2g\leqslant\lvert f\rvert\leqslant 5g.
+                        \]
+                        所以只需讨论 \(\iint g\)。
+                    </li>
+                    <li><strong>第二步：在 \(D_\rho\) 上化成一元积分</strong>（\(0\lt\rho\lt 2\)，\(t=4-r^2\)）
+                        \[
+                        \begin{aligned}
+                        J(\rho)
+                        &amp;=\int_0^{2\pi}\mathrm{d}\theta\int_0^{\rho}\frac{r\,\mathrm{d}r}{(4-r^2)^{p/3}}\\
+                        &amp;=\pi\int_{4-\rho^2}^{4}t^{-p/3}\,\mathrm{d}t.
+                        \end{aligned}
+                        \]
+                    </li>
+                    <li><strong>第三步：令 \(\rho\to 2^-\)</strong>：下限 \(4-\rho^2\to 0^+\)。由 \(p\) 积分，\(\dfrac p3\lt 1\) 即 \(p\lt 3\) 时 \(J(\rho)\) 有有限极限；\(p\gt 3\) 时趋于无穷。</li>
+                    <li><strong>第四步：单独看 \(p=3\)</strong>
+                        \[
+                        \begin{aligned}
+                        J(\rho)&amp;=\pi\bigl(\ln 4-\ln(4-\rho^2)\bigr)\\
+                        &amp;\to+\infty.
+                        \end{aligned}
+                        \]
+                    </li>
+                    <li><strong>第五步：回到原积分</strong>：\(p\lt 3\) 时，\(\iint 5g\) 收敛，故原积分绝对收敛，因而收敛。\(p\geqslant 3\) 时，\(\iint 2g\) 发散，故 \(\iint\lvert f\rvert\) 发散；由知识点第 2 条，原积分发散。</li>
+                </ol>
+                <div class="practice-question" style="margin-top:14px;">
+                    <strong>补充例题（奇点在圆心）：</strong> 讨论 \(\displaystyle\iint_{x^2+y^2\leqslant 1}\frac{\mathrm{d}x\,\mathrm{d}y}{(x^2+y^2)^{p/2}}\) 的敛散性。
+                </div>
+                <ol>
+                    <li>挖去小圆 \(r\lt\varepsilon\)，积分是 \(2\pi\displaystyle\int_{\varepsilon}^{1}r^{1-p}\,\mathrm{d}r\)。</li>
+                    <li>令 \(\varepsilon\to 0^+\)：当且仅当 \(p-1\lt 1\)，即 \(p\lt 2\) 时收敛。</li>
+                    <li>这里面积元里的 \(r\) 在奇点处趋于零，会抵消一部分无界性。奇性在整个圆周上时，圆周附近 \(r\) 不趋于零，没有这个抵消。两种情形的临界值要分开算。</li>
+                </ol>
+                <p class="region-note"><strong>题面提醒：</strong>题目只给出 \(m\leqslant\lvert\varphi(x,y)\rvert\leqslant M\)，没有说明 \(\varphi\) 连续或不变号。这里不需要额外要求 \(\varphi\) 连续或不变号，但使用反常二重积分定义时，仍须保证去掉边界奇性后的内部区域上，截断积分有定义（例如 \(\varphi\) 在每个内部闭圆盘上可积）。在教材采用的反常二重积分定义下，积分收敛当且仅当绝对收敛，因此 \(\iint\lvert f\rvert\) 发散就能推出原积分发散。</p>
+                <p style="font-size:0.88em;color:#666;">作业题 2 的圆盘半径和指数与例题不同。上下界、换元和临界情形都要按原题自己写一遍，不要照抄本例的结论。</p>
+            </div>
+        </div>
+
+      </div>
+
+</main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
