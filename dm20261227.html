@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261227">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离散复习 - 2026-12-27</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .knowledge-review p { margin: 8px 0 0; }
+        .knowledge-review ul { margin: 6px 0 0 1.1em; padding-left: 1.1em; }
+        .knowledge-review li { margin-bottom: 10px; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .cayley {
+            border-collapse: collapse;
+            margin: 10px 0 4px;
+            font-size: 0.95em;
+        }
+        .cayley th, .cayley td {
+            border: 1px solid #d0d7de;
+            padding: 4px 10px;
+            text-align: center;
+            min-width: 2.2em;
+        }
+        .cayley th { background: #f4f7f6; }
+
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+        /* === 四种命题变换可视化图解 === */
+        .prop4-box {
+            margin: 10px 0 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5dde0;
+            border-radius: 8px;
+        }
+        .prop4-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.98em;
+        }
+        .prop4-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-card {
+            width: 100%;
+            max-width: 280px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cfd8dc;
+            background: #f8fafb;
+            text-align: center;
+        }
+        .prop4-card.is-orig {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .prop4-card.is-contra {
+            background: #e8f8f5;
+            border-color: #27ae60;
+        }
+        .prop4-card-head {
+            font-weight: 700;
+            font-size: 0.92em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .prop4-card.is-orig .prop4-card-head { color: #1565c0; }
+        .prop4-card.is-contra .prop4-card-head { color: #1e8449; }
+        .prop4-formula {
+            font-size: 1.05em;
+            margin: 4px 0;
+            color: #111;
+        }
+        .prop4-desc {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.45;
+        }
+        .prop4-mid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-mid .prop4-card {
+            max-width: none;
+        }
+        .prop4-eq-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #8e44ad;
+            background: #f5eef8;
+            border: 1px dashed #9b59b6;
+            border-radius: 999px;
+            padding: 4px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .prop4-arrows {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #607d8b;
+            padding: 0 18px;
+        }
+        .prop4-equiv-notes {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f4f9f4;
+            border-left: 3px solid #27ae60;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .prop4-memo {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #fff8e1;
+            border-left: 3px solid #f39c12;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #444;
+            line-height: 1.6;
+        }
+        .prop4-memo ul {
+            margin: 4px 0 6px 1.2em;
+            padding: 0;
+        }
+        .prop4-memo li {
+            margin-bottom: 3px;
+        }
+        @media (max-width: 560px) {
+            .prop4-mid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .prop4-arrows {
+                justify-content: space-around;
+                padding: 0 6px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">离散复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261227">2026-12-27 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <div id="sec-12-27" class="content-section">
+
+        <div class="today-practice-box">
+            <h2>🔥 2026-12-27 练习题（Day E1 · 模拟卷里还没按原题做过的题）</h2>
+            <p style="color:#666;font-size:0.9em;margin-bottom:12px;">今天只做 <code>离散数学模拟卷 _9799.pdf</code> 里前面复习页还没有按原卷题面出过的题。前面已经按原题做过的题不再重做。选择第 3 题、判断第 5 题、第五大题以前只做过改写，今天按原卷题面做。先独立做完，再看本日讲解，也先不打开答案 PDF。判断题每题写一句理由。卷上用 \(\Phi\) 表示空集。</p>
+
+            <div class="today-question-item">
+                <strong>题1（模拟卷判断第 1、2、5、7、9、10 题原题）：</strong> 判断对错，并各写一句理由。正确打“√”，错误打“×”。
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(\{1,3,\text{甲},\text{牛}\}-\{3,5,\text{甲},\text{丙}\}=\{1,\text{牛}\}\)。</li>
+                    <li>\((P\to\neg Q)\land(R\lor Q)\Rightarrow(\neg R\to P)\)。</li>
+                    <li>有限集合 \(A\) 上不同的划分个数和不同的等价关系个数不相等。</li>
+                    <li>\(\forall x A(x)\lor\forall x B(x)\Rightarrow\forall x\bigl(A(x)\lor B(x)\bigr)\)。</li>
+                    <li>连通平面图的边数 \(e\) 和点数 \(v\) 满足关系式 \(e>3v-6\)。</li>
+                    <li>群中每个元素都含有逆元。</li>
+                </ol>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题2（模拟卷选择第 1 题原题）：</strong> 下列选项正确的是（　　）。
+                <p style="margin:8px 0 0;">A. \(\Phi\cap\{\Phi\}=\Phi\)　　B. \(\Phi\cup\{\Phi\}=\Phi\)　　C. \(\{2\}\in\{1,2,3\}\)　　D. \(\Phi\in\{1,2,3\}\)</p>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题3（模拟卷选择第 3 题原题）：</strong> 已知复合函数 \(g\circ f\) 是满射的，\(f\) 为入射的，那么成立（　　）。
+                <p style="margin:8px 0 0;">A. \(g\) 是入射的；　　B. \(g\) 是满射的；　　C. \(g\) 不是入射的；　　D. \(g\) 未必是满射的。</p>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题4（模拟卷选择第 6 题原题）：</strong> 设 \(L(x)\)：\(x\) 是人；\(E(x)\)：\(x\) 是食物；\(F(x,y)\)：\(x\) 对 \(y\) 过敏。则命题“不是所有人对所有食物都不过敏。”可符号化为（　　）。
+                <p style="margin:8px 0 0;">A. \((\exists x)\bigl(L(x)\to F(x,y)\bigr)\)<br>B. \((\exists x)(\exists y)\bigl(L(x)\to E(y)\land F(x,y)\bigr)\)<br>C. \((\exists x)(\exists y)\bigl(L(x)\land E(y)\to F(x,y)\bigr)\)<br>D. \((\exists x)(\exists y)\bigl(L(x)\land E(y)\land F(x,y)\bigr)\)</p>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题5（模拟卷第四大题第 2 题原题）：</strong> 求 \(\neg\bigl((P\to Q)\land(R\to P)\bigr)\lor\neg\bigl((R\to\neg Q)\to\neg P\bigr)\) 的主合取范式和主析取范式。
+            </div>
+
+            <div class="today-question-item">
+                <strong>题6（模拟卷第五大题原题，10 分）：</strong> 已知集合 \(A=\{1,2,3,4,5,\ldots,98,99,100\}\)，以及 \(A\) 上的“同余模 3”的关系
+                \[
+                R=\{\langle x,y\rangle\mid x\equiv y\pmod{3},\ x,y\in A\}.
+                \]
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>证明“同余模 3”关系 \(R\) 是等价关系。</li>
+                    <li>求出集合 \(A\) 中所有 100 个元素的等价类。</li>
+                    <li>试求出从 \(A\) 中不重复地任取 3 个数，满足 3 个数之和能被 3 整除的取法种数。</li>
+                </ol>
+            </div>
+
+            <div class="today-question-item">
+                <strong>九、前缀码的应用</strong>
+                <p style="margin:8px 0 0;">原卷这一大题只印了标题“九、前缀码的应用”，下面没有题干，也没有分数。答案 PDF 里也没有这一大题的解答。今天没有可做的题面。前缀码的定义放到 12 月 29 日默写。</p>
+            </div>
+        </div>
+
+        <h1>思路讲解（今天的题做完再看）</h1>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解1：判断和选择先写依据（对应题 1 到题 4）</strong>
+                <span class="method-title">方法：先按定义把句子拆开 → 成立就指出用的是哪一条 → 不成立就给出一个具体反例</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>题 1 第（1）句：差集 \(A-B\) 是属于 \(A\) 并且不属于 \(B\) 的元素。判断一个具体等式时，把左右两边的元素分别列出来。</li>
+                    <li>题 1 第（2）句：蕴含式 \(P\Rightarrow Q\) 只在 \(P\) 真而 \(Q\) 假时不成立。判断题可以找这一组赋值。</li>
+                    <li>题 1 第（3）句：有限集合上，一个划分对应一个等价关系。判断“个数不相等”时，回到这个对应。</li>
+                    <li>题 1 第（4）句：量词和 \(\lor\) 写在一起时，先分清量词管的是哪一块。\(\forall x A(x)\lor\forall x B(x)\) 与 \(\forall x\bigl(A(x)\lor B(x)\bigr)\) 要分开核对。</li>
+                    <li>题 1 第（5）句：连通简单平面图在 \(v\geqslant 3\) 时，边数和点数满足 \(e\leqslant 3v-6\)。判断题先把题目里的不等号和这条不等式逐字对照。具体反例：取三角形图 \(K_3\)，它是连通简单平面图，点数 \(v=3\)，边数 \(e=3\)。因此 \(3v-6=3\)，即 \(e=3v-6\)，而不是 \(e>3v-6\)。所以原题中的严格不等式不成立。</li>
+                    <li>题 1 第（6）句：群的定义要求每个元素都有逆元。半群只要求封闭和结合律，定义里没有逆元这一条。</li>
+                    <li>题 2：空集 \(\Phi\) 与集合 \(\{\Phi\}\) 不同。\(\Phi\) 是 \(\{\Phi\}\) 的元素。\(\in\) 看元素，集合相等看两边元素是否相同。</li>
+                    <li>题 3：复合函数选择先分清 \(g\circ f\) 的次序，再分别用满射、入射的定义检查四个选项。</li>
+                    <li>题 4：谓词符号化时，全称通常配蕴含，存在通常配合取。“不是所有”先改成存在一个反例。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（与题 1 到题 4 一一对应）</h4>
+
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题1 第（1）句：</strong> 判断对错，并写一句理由。\(\{1,3,\text{甲},\text{牛}\}-\{3,5,\text{甲},\text{丙}\}=\{1,\text{牛}\}\)。
+                </div>
+                <div class="practice-question"><strong>例1（对应题 1 第（1）句）：</strong> 判断：\(\{2,4,\text{乙},\text{马}\}-\{4,6,\text{乙},\text{羊}\}=\{2,\text{马}\}\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>差集 \(A-B=\{x\mid x\in A\text{ 且 }x\notin B\}\)。</li>
+                    <li>判断具体等式时，先列出左边差集里剩下的元素，再和右边逐个对照。</li>
+                    <li>两边元素完全相同，等式才成立。少一个或多一个，等式都不成立。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>左边差集留下 \(2\) 和马，\(4\) 与乙被减掉。</li>
+                    <li>右边也是 \(\{2,\text{马}\}\)，两边相同，所以这句对。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（2）句：</strong> 判断对错，并写一句理由。\((P\to\neg Q)\land(R\lor Q)\Rightarrow(\neg R\to P)\)。
+                </div>
+                <div class="practice-question"><strong>例2（对应题 1 第（2）句）：</strong> 判断：\((A\to B)\land(C\lor\neg B)\Rightarrow(\neg C\to A)\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(P\to Q\) 只在 \(P\) 真、\(Q\) 假时为假，其余三种赋值都为真。</li>
+                    <li>\(P\land Q\) 要两边都真才真；\(P\lor Q\) 只要有一边真就真。</li>
+                    <li>蕴含式 \(P\Rightarrow Q\) 不成立，当且仅当能找到一组赋值，使前提真而结论假。找到这样一组，就说明这句错。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>取 \(A\) 假、\(B\) 假、\(C\) 假。</li>
+                    <li>这时 \(A\to B\) 为真，\(C\lor\neg B\) 为真，前提为真。</li>
+                    <li>\(\neg C\to A\) 为假，结论为假。前提真而结论假，所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（3）句：</strong> 判断对错，并写一句理由。有限集合 \(A\) 上不同的划分个数和不同的等价关系个数不相等。
+                </div>
+                <div class="practice-question"><strong>例3（对应题 1 第（3）句）：</strong> 判断：任何有限集合上，等价关系的个数都等于该集合的划分个数。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>等价关系要同时满足自反、对称、传递。</li>
+                    <li>一个等价关系的全部等价类，构成集合的一个划分：块与块不交，并且并起来等于全集。</li>
+                    <li>反过来，一个划分里，同一块中的元素互相有关系，也得到一个等价关系。</li>
+                    <li>有限集合上，划分和等价关系一一对应，所以个数相等。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>一个等价关系的全部等价类构成一个划分。</li>
+                    <li>一个划分里，同一块中的元素互相等价，也得到一个等价关系。</li>
+                    <li>这两个方向一一对应，所以这句对。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（4）句：</strong> 判断对错，并写一句理由。\(\forall x A(x)\lor\forall x B(x)\Rightarrow\forall x\bigl(A(x)\lor B(x)\bigr)\)。
+                </div>
+                <div class="practice-question"><strong>例4（对应题 1 第（4）句）：</strong> 判断：\(\forall x E(x)\lor\forall x F(x)\Rightarrow\forall x\bigl(E(x)\lor F(x)\bigr)\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(\forall x E(x)\) 表示每一个 \(x\) 都使 \(E(x)\) 成立。</li>
+                    <li>\(\forall x E(x)\lor\forall x F(x)\) 的意思是：要么每个 \(x\) 都满足 \(E\)，要么每个 \(x\) 都满足 \(F\)。</li>
+                    <li>\(\forall x\bigl(E(x)\lor F(x)\bigr)\) 的意思是：每一个 \(x\) 至少满足 \(E\) 或 \(F\) 中的一个，不同的 \(x\) 可以满足不同的那个。</li>
+                    <li>判断蕴含时，先看左边为真能不能推出右边为真。左边为假时，蕴含式本身也成立。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>若左边为真，则要么每个 \(x\) 都使 \(E(x)\) 成立，要么每个 \(x\) 都使 \(F(x)\) 成立。</li>
+                    <li>无论哪一种，每个 \(x\) 都使 \(E(x)\lor F(x)\) 成立，右边为真。</li>
+                    <li>左边为假时，蕴含式也成立。所以这句对。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（5）句：</strong> 判断对错，并写一句理由。连通平面图的边数 \(e\) 和点数 \(v\) 满足关系式 \(e>3v-6\)。
+                </div>
+                <div class="practice-question"><strong>例5（对应题 1 第（5）句）：</strong> 判断：点数不少于 3 的连通简单平面图，边数 \(e\) 和点数 \(v\) 满足 \(e\leqslant 3v-6\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>简单图没有环，也没有重边。</li>
+                    <li>平面图可以画在平面上，并且边只在结点处相交。</li>
+                    <li>连通简单平面图在 \(v\geqslant 3\) 时，边数满足 \(e\leqslant 3v-6\)。</li>
+                    <li>判断题把题目写出的不等号和方向，与这条结论逐字对照。方向反了，或把 \(\leqslant\) 改成严格大于，结论就不成立。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>连通简单平面图在 \(v\geqslant 3\) 时，常用结论就是 \(e\leqslant 3v-6\)。</li>
+                    <li>题目写的不等号与这条结论一致，所以这句对。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（6）句：</strong> 判断对错，并写一句理由。群中每个元素都含有逆元。
+                </div>
+                <div class="practice-question"><strong>例6（对应题 1 第（6）句）：</strong> 判断：半群中每个元素都有逆元。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>半群：运算封闭，并且满足结合律。</li>
+                    <li>独异点：半群再加上幺元。</li>
+                    <li>群：独异点，并且每个元素都有逆元。</li>
+                    <li>判断“每个元素都有逆元”时，先看题目说的是哪一种代数结构，再按它的定义写理由。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>半群只要求运算封闭，并且满足结合律。</li>
+                    <li>逆元要先有幺元，再要求每个元素都有逆元。半群的定义里没有这两条。</li>
+                    <li>所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题2：</strong> 下列选项正确的是（　　）。
+                    <p style="margin:8px 0 0;">A. \(\Phi\cap\{\Phi\}=\Phi\)　　B. \(\Phi\cup\{\Phi\}=\Phi\)　　C. \(\{2\}\in\{1,2,3\}\)　　D. \(\Phi\in\{1,2,3\}\)</p>
+                </div>
+                <div class="practice-question"><strong>例7（对应题 2）：</strong> 下列选项正确的是（　　）。</div>
+                <p style="margin:4px 0 0;">A. \(\Phi\cup\{\Phi\}=\Phi\)　　B. \(\Phi\cap\{\Phi\}=\Phi\)　　C. \(\{3\}\in\{1,2,3\}\)　　D. \(\Phi\in\{1,2\}\)</p>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>空集 \(\Phi\) 里没有元素。\(\{\Phi\}\) 只有一个元素，这个元素就是 \(\Phi\)。</li>
+                    <li>\(A\cup B\) 收集属于 \(A\) 或属于 \(B\) 的元素。\(A\cap B\) 只留下同时属于两边的元素。</li>
+                    <li>空集与任何集合的交仍是空集。空集与 \(\{\Phi\}\) 的并是 \(\{\Phi\}\)。</li>
+                    <li>\(x\in A\) 表示 \(x\) 是 \(A\) 的一个元素。\(\{2\}\) 是集合，要先看右边集合的元素是不是它。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>A 错：\(\Phi\cup\{\Phi\}=\{\Phi\}\)。</li>
+                    <li>B 对：空集与任何集合的交仍是空集。</li>
+                    <li>C 错：\(\{3\}\) 是集合，\(\{1,2,3\}\) 的元素是 \(1,2,3\)。</li>
+                    <li>D 错：\(\{1,2\}\) 的元素是 \(1\) 和 \(2\)。</li>
+                    <li>所以选 B。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题3：</strong> 已知复合函数 \(g\circ f\) 是满射的，\(f\) 为入射的，那么成立（　　）。
+                    <p style="margin:8px 0 0;">A. \(g\) 是入射的；　　B. \(g\) 是满射的；　　C. \(g\) 不是入射的；　　D. \(g\) 未必是满射的。</p>
+                </div>
+                <div class="practice-question"><strong>例8（对应题 3）：</strong> 已知复合函数 \(s\circ t\) 是入射的，\(s\) 为满射的，那么成立（　　）。</div>
+                <p style="margin:4px 0 0;">A. \(t\) 是满射的；　　B. \(t\) 是入射的；　　C. \(t\) 不是满射的；　　D. \(t\) 未必是入射的。</p>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(s\circ t\) 表示先做 \(t\)，再做 \(s\)，也就是 \(s(t(x))\)。</li>
+                    <li>入射：不同的自变量得到不同的函数值。若 \(f(x_1)=f(x_2)\)，则 \(x_1=x_2\)。</li>
+                    <li>满射：值域里每一个元素都有原象。</li>
+                    <li>若复合 \(s\circ t\) 是入射的，则先做的那个函数 \(t\) 一定是入射的。</li>
+                    <li>若复合 \(g\circ f\) 是满射的，则后做的那个函数 \(g\) 一定是满射的。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(s\circ t\) 入射，意思是 \(s(t(x_1))=s(t(x_2))\) 能推出 \(x_1=x_2\)。</li>
+                    <li>若 \(t(x_1)=t(x_2)\)，则 \(s(t(x_1))=s(t(x_2))\)，于是 \(x_1=x_2\)。所以 \(t\) 是入射的，B 成立。</li>
+                    <li>\(s\) 满射并不能推出 \(t\) 满射，A 和 C 都不一定成立。</li>
+                    <li>B 已经成立，D 不成立。所以选 B。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题4：</strong> 设 \(L(x)\)：\(x\) 是人；\(E(x)\)：\(x\) 是食物；\(F(x,y)\)：\(x\) 对 \(y\) 过敏。则命题“不是所有人对所有食物都不过敏。”可符号化为（　　）。
+                    <p style="margin:8px 0 0;">A. \((\exists x)\bigl(L(x)\to F(x,y)\bigr)\)<br>B. \((\exists x)(\exists y)\bigl(L(x)\to E(y)\land F(x,y)\bigr)\)<br>C. \((\exists x)(\exists y)\bigl(L(x)\land E(y)\to F(x,y)\bigr)\)<br>D. \((\exists x)(\exists y)\bigl(L(x)\land E(y)\land F(x,y)\bigr)\)</p>
+                </div>
+                <div class="practice-question"><strong>例9（对应题 4）：</strong> 设 \(S(x)\)：\(x\) 是学生；\(C(y)\)：\(y\) 是课程；\(T(x,y)\)：\(x\) 选修 \(y\)。则命题“不是所有学生对所有课程都选修。”可符号化为（　　）。</div>
+                <p style="margin:4px 0 0;">A. \((\exists x)\bigl(S(x)\to\neg T(x,y)\bigr)\)<br>B. \((\exists x)(\exists y)\bigl(S(x)\to C(y)\land\neg T(x,y)\bigr)\)<br>C. \((\exists x)(\exists y)\bigl(S(x)\land C(y)\to\neg T(x,y)\bigr)\)<br>D. \((\exists x)(\exists y)\bigl(S(x)\land C(y)\land\neg T(x,y)\bigr)\)</p>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>“所有 \(A\) 都 \(B\)”通常写成 \(\forall x\bigl(A(x)\to B(x)\bigr)\)。</li>
+                    <li>“有的 \(A\) 是 \(B\)”通常写成 \(\exists x\bigl(A(x)\land B(x)\bigr)\)。</li>
+                    <li>“不是所有”先把全称命题整体否定，再把否定号推进去：\(\neg\forall x\,P(x)\) 变成 \(\exists x\,\neg P(x)\)。</li>
+                    <li>否定 \(P\to Q\) 得到 \(P\land\neg Q\)。所以“不是所有学生对所有课程都选修”，要写成存在某个学生和某门课程，并且这个学生没有选修这门课。</li>
+                    <li>自由变元不能留在选项里。\(y\) 若没有量词约束，这个式子就不是原命题。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>“所有学生对所有课程都选修”写成 \(\forall x\forall y\bigl((S(x)\land C(y))\to T(x,y)\bigr)\)。</li>
+                    <li>否定以后，两个全称都变成存在，并且合取保持，选修变成不选修。</li>
+                    <li>得到 \((\exists x)(\exists y)\bigl(S(x)\land C(y)\land\neg T(x,y)\bigr)\)，所以选 D。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 1 的六句、题 2、题 3、题 4 都和上面的例题换了集合、公式或选项。做完后再按原题自己判断，不要把例题的对错或选项字母抄过去。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解2：等价类和同余计数（对应题 6）</strong>
+                <span class="method-title">方法：先按自反、对称、传递证明 → 再按余数写出等价类并数清个数 → 三个数之和看三个余数</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>等价关系要同时有自反、对称、传递。证明按这三条分开写，每行右边写依据。</li>
+                    <li>等价类按代表元把所有等价的元素放在一起。模 3 时按余数 0、1、2 分成三类。</li>
+                    <li>从 1 数到 100，每一类的个数要单独数清。\(100=3\times 33+1\)，三类的个数并不相同。</li>
+                    <li>三个数之和能被 3 整除，当且仅当三个余数相同，或者三个余数分别是 0、1、2。</li>
+                    <li>不重复取 3 个数，用组合数。三类余数各取一个时，取法数是三个类的个数相乘。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（与题 6 的三问一一对应）</h4>
+
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题6 第（1）问：</strong> 已知集合 \(A=\{1,2,3,4,5,\ldots,98,99,100\}\)，以及 \(A\) 上的“同余模 3”的关系
+                    \[
+                    R=\{\langle x,y\rangle\mid x\equiv y\pmod{3},\ x,y\in A\}.
+                    \]
+                    证明“同余模 3”关系 \(R\) 是等价关系。
+                </div>
+                <div class="practice-question"><strong>例1（对应题 6 第（1）问）：</strong> 已知集合 \(B=\{1,2,3,4,5,6,7,8,9,10\}\)，以及 \(B\) 上的“同余模 3”的关系
+                \[
+                S=\{\langle x,y\rangle\mid x\equiv y\pmod{3},\ x,y\in B\}.
+                \]
+                证明“同余模 3”关系 \(S\) 是等价关系。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>等价关系要同时满足三条：自反、对称、传递。证明按这三条分开写。</li>
+                    <li>自反：对集合里每一个 \(x\)，都有 \(x\,S\,x\)。</li>
+                    <li>对称：若 \(x\,S\,y\)，则 \(y\,S\,x\)。</li>
+                    <li>传递：若 \(x\,S\,y\) 且 \(y\,S\,z\)，则 \(x\,S\,z\)。</li>
+                    <li>\(x\equiv y\pmod{3}\) 表示 \(3\) 整除 \(x-y\)，也就是存在整数 \(k\)，使 \(x-y=3k\)。</li>
+                    <li>三条都成立，这个关系才是等价关系。少一条就不是。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>自反：任取 \(x\in B\)，\(x-x=0=3\cdot 0\)，所以 \(x\equiv x\pmod{3}\)，即 \(x\,S\,x\)。</li>
+                    <li>对称：若 \(x\,S\,y\)，则存在整数 \(k\) 使 \(x-y=3k\)。于是 \(y-x=3(-k)\)，所以 \(y\equiv x\pmod{3}\)，即 \(y\,S\,x\)。</li>
+                    <li>传递：若 \(x\,S\,y\) 且 \(y\,S\,z\)，则 \(x-y=3k_1\)，\(y-z=3k_2\)。两式相加得 \(x-z=3(k_1+k_2)\)，所以 \(x\equiv z\pmod{3}\)，即 \(x\,S\,z\)。</li>
+                    <li>三条都成立，所以 \(S\) 是等价关系。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题6 第（2）问：</strong> 已知集合 \(A=\{1,2,3,4,5,\ldots,98,99,100\}\)，以及 \(A\) 上的“同余模 3”的关系
+                    \[
+                    R=\{\langle x,y\rangle\mid x\equiv y\pmod{3},\ x,y\in A\}.
+                    \]
+                    求出集合 \(A\) 中所有 100 个元素的等价类。
+                </div>
+                <div class="practice-question"><strong>例2（对应题 6 第（2）问）：</strong> 仍用上面的集合 \(B\) 和关系 \(S\)。求出集合 \(B\) 中所有 10 个元素的等价类，并分别数清每一类有几个元素。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>等价类 \([a]=\{x\in B\mid x\,S\,a\}\)，也就是和 \(a\) 有关系的全部元素。</li>
+                    <li>模 3 同余时，等价类按余数分成三类：余 \(0\)、余 \(1\)、余 \(2\)。</li>
+                    <li>虽然集合 \(A\) 有 \(100\) 个元素，但在“同余模 3”关系下只有三个不同的等价类，分别对应余数 \(0\)、\(1\)、\(2\)。</li>
+                    <li>同一余数类中的不同元素所确定的等价类是相同的。例如，若 \(a\equiv b\pmod{3}\)，则 \([a]=[b]\)。</li>
+                    <li>因此只需要列出三个不同的等价类，并核对它们两两不交，并且并集等于整个集合 \(A\)。</li>
+                    <li>写等价类时，把这一类里的元素全部列出来，一个不漏。</li>
+                    <li>数个数时，用“最小元加上 \(3\) 的倍数”，并且卡在集合的最大元以内。不要只写“大约三分之一”。</li>
+                    <li>三类的个数加起来，应当等于集合里元素的总数。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>余 \(1\) 的元素形如 \(1+3k\)，并且 \(1\leqslant 1+3k\leqslant 10\)，所以 \(k=0,1,2,3\)。这一类是 \(\{1,4,7,10\}\)，共 \(4\) 个。</li>
+                    <li>余 \(2\) 的元素形如 \(2+3k\)，并且 \(2+3k\leqslant 10\)，所以 \(k=0,1,2\)。这一类是 \(\{2,5,8\}\)，共 \(3\) 个。</li>
+                    <li>余 \(0\) 的元素形如 \(3+3k\)，并且 \(3+3k\leqslant 10\)，所以 \(k=0,1,2\)。这一类是 \(\{3,6,9\}\)，共 \(3\) 个。</li>
+                    <li>核对：\(4+3+3=10\)，\(B\) 里的 10 个元素都出现了，并且三类两两不交。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题6 第（3）问：</strong> 已知集合 \(A=\{1,2,3,4,5,\ldots,98,99,100\}\)，以及 \(A\) 上的“同余模 3”的关系
+                    \[
+                    R=\{\langle x,y\rangle\mid x\equiv y\pmod{3},\ x,y\in A\}.
+                    \]
+                    试求出从 \(A\) 中不重复地任取 3 个数，满足 3 个数之和能被 3 整除的取法种数。
+                </div>
+                <div class="practice-question"><strong>例3（对应题 6 第（3）问）：</strong> 仍用集合 \(B=\{1,2,3,4,5,6,7,8,9,10\}\)。试求出从 \(B\) 中不重复地任取 3 个数，满足 3 个数之和能被 3 整除的取法种数。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>三个整数之和能被 \(3\) 整除，当且仅当三个余数之和能被 \(3\) 整除。</li>
+                    <li>余数只能是 \(0,1,2\)。三个余数之和能被 \(3\) 整除，只有两种情形：三个余数相同，或者三个余数分别是 \(0,1,2\)。</li>
+                    <li>题目要求不重复取 \(3\) 个数，取法是无序的，用组合数，不要排成有序三元组。</li>
+                    <li>从同一类里取 \(3\) 个，取法数是 \(\binom{n}{3}\)。某一类不足 \(3\) 个时，这一项记 \(0\)。</li>
+                    <li>三类余数各取 \(1\) 个时，先选定三个元素，集合就已经确定，取法数是三个类的个数相乘，不要再乘 \(3!\)。</li>
+                    <li>最后把四种情形的取法数加起来。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>由例 2，三类个数是 \(n_1=4\)，\(n_2=3\)，\(n_0=3\)。</li>
+                    <li>三个余数都是 \(1\)：\(\binom{4}{3}=4\)。</li>
+                    <li>三个余数都是 \(2\)：\(\binom{3}{3}=1\)。</li>
+                    <li>三个余数都是 \(0\)：\(\binom{3}{3}=1\)。</li>
+                    <li>三个余数分别是 \(0,1,2\)：\(4\times 3\times 3=36\)。</li>
+                    <li>合计：\(4+1+1+36=42\)。所以本例有 \(42\) 种取法。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 6 的集合是 \(1\) 到 \(100\)，三类的个数和本例不同。证明仍按自反、对称、传递写；等价类仍按余数 \(0,1,2\) 列；计数仍看三个余数。不要把本例的类、个数或 \(42\) 抄过去。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解3：主范式（对应题 5）</strong>
+                <span class="method-title">方法：先固定变元顺序 → 把 \(\to\) 改写成 \(\neg A\lor B\) → 列出 8 个指派的真假 → 成真编号写成 \(\Sigma\) → 剩下的编号写成 \(\Pi\)</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>三元公式的变元按 \(P,Q,R\) 排列，\(P\) 是最高位。编号从 \(000\) 到 \(111\)，也就是 \(0\) 到 \(7\)。</li>
+                    <li>小项是每个变元或其否定恰好出现一次的合取。指派 \(101\) 对应小项 \(P\land\neg Q\land R\)，编号 \(5\)。</li>
+                    <li>主析取写成 \(\Sigma\) 加上成真指派的编号。主合取写成 \(\Pi\)，编号是 \(0\) 到 \(7\) 里没有出现在主析取中的那些。</li>
+                    <li>\(A\to B\) 先改写成 \(\neg A\lor B\)。外面的 \(\neg\) 用德摩根律推进去：\(\neg(A\land B)\) 变成 \(\neg A\lor\neg B\)，\(\neg(A\lor B)\) 变成 \(\neg A\land\neg B\)。</li>
+                    <li>求主范式可以先改写公式，再对 8 个指派逐个判断真假。主合取不要另起一套真值表，用主析取的下标取补。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（对应题 5）</h4>
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题5：</strong> 求 \(\neg\bigl((P\to Q)\land(R\to P)\bigr)\lor\neg\bigl((R\to\neg Q)\to\neg P\bigr)\) 的主合取范式和主析取范式。
+                </div>
+                <div class="practice-question"><strong>例题（对应题 5）：</strong> 求 \(\neg\bigl((P\to R)\land(Q\to P)\bigr)\lor\neg\bigl((Q\to\neg R)\to\neg P\bigr)\) 的主析取范式和主合取范式。变元按 \(P,Q,R\) 排列。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>这个公式有三个变元，一共 8 个指派。编号约定：\(000\) 是 \(0\)，\(001\) 是 \(1\)，一直到 \(111\) 是 \(7\)。</li>
+                    <li>\(A\to B\) 为假，只发生在 \(A\) 真并且 \(B\) 假的时候。</li>
+                    <li>\(\neg A\) 为真，当且仅当 \(A\) 为假。\(A\land B\) 要两边都真才真。\(A\lor B\) 只要有一边真就真。</li>
+                    <li>主析取收集使公式为真的编号。主合取收集使公式为假的编号。</li>
+                    <li>两套编号合在一起应当是 \(0\) 到 \(7\)，并且没有公共编号。用这一点核对。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>先改写蕴含。\(P\to R\) 写成 \(\neg P\lor R\)，\(Q\to P\) 写成 \(\neg Q\lor P\)，\(Q\to\neg R\) 写成 \(\neg Q\lor\neg R\)。</li>
+                    <li>原式变成
+                    \[
+                    \neg\bigl((\neg P\lor R)\land(\neg Q\lor P)\bigr)\lor\neg\bigl((\neg Q\lor\neg R)\to\neg P\bigr).
+                    \]
+                    后一个蕴含还可以再写成 \(\neg(\neg Q\lor\neg R)\lor\neg P\)。</li>
+                    <li>对 8 个指派逐个判断。下面只记整个公式的真假。
+                        <ul style="margin:6px 0 0 1.1em;">
+                            <li>\(000\)：\(P\to R\) 为真，\(Q\to P\) 为真，左边否定为假。\(Q\to\neg R\) 为真，\(\neg P\) 为真，后面的蕴含为真，再否定为假。整个公式为假。</li>
+                            <li>\(001\)：左边合取仍为真，左边否定为假。\(Q\to\neg R\) 为真，\(\neg P\) 为真，后面的蕴含为真，否定为假。整个公式为假。</li>
+                            <li>\(010\)：\(Q\to P\) 为假，左边合取为假，否定为真。整个公式为真。</li>
+                            <li>\(011\)：\(Q\to P\) 仍为假，左边否定为真。整个公式为真。</li>
+                            <li>\(100\)：\(P\to R\) 为假，左边否定为真。整个公式为真。</li>
+                            <li>\(101\)：左边合取为真，左边否定为假。\(Q\to\neg R\) 为真，\(\neg P\) 为假，后面的蕴含为假，否定为真。整个公式为真。</li>
+                            <li>\(110\)：\(P\to R\) 为假，左边否定为真。整个公式为真。</li>
+                            <li>\(111\)：\(P\to R\) 为真，\(Q\to P\) 为真，左边否定为假。\(Q\to\neg R\) 为假，后面的蕴含为真，否定为假。整个公式为假。</li>
+                        </ul>
+                    </li>
+                    <li>成真编号是 \(2,3,4,5,6\)，所以主析取范式是 \(\Sigma(2,3,4,5,6)\)。</li>
+                    <li>\(0\) 到 \(7\) 里剩下 \(0,1,7\)，所以主合取范式是 \(\Pi(0,1,7)\)。</li>
+                    <li>\(\Sigma(2,3,4,5,6)\) 是主析取范式的编号简写。变元按 \(P,Q,R\) 排列，\(P\) 为最高位。成真编号 \(2,3,4,5,6\) 分别对应指派 \(010,011,100,101,110\)。逐项写出小项，并用析取连接，完整主析取范式是
+                    \[
+                    (\neg P\land Q\land\neg R)\lor(\neg P\land Q\land R)\lor(P\land\neg Q\land\neg R)\lor(P\land\neg Q\land R)\lor(P\land Q\land\neg R).
+                    \]</li>
+                    <li>大项的构造规则：某一行赋值为假时，该行对应的大项应当为假；变量取 \(0\) 时写变量本身，取 \(1\) 时写变量的否定。仍按 \(P,Q,R\) 顺序，\(P\) 为最高位。</li>
+                    <li>\(\Pi(0,1,7)\) 是主合取范式的编号简写。成假编号 \(0,1,7\) 分别对应指派 \(000,001,111\)。逐项写出大项，并用合取连接，完整主合取范式是
+                    \[
+                    (P\lor Q\lor R)\land(P\lor Q\lor\neg R)\land(\neg P\lor\neg Q\lor\neg R).
+                    \]</li>
+                    <li>\(\Sigma\)、\(\Pi\) 是完整主范式的编号简写。写出编号简写，或写出上面的完整展开式，都是这个主范式的写法。</li>
+                    <li>核对：\(\{2,3,4,5,6\}\) 与 \(\{0,1,7\}\) 没有公共编号，合起来正好是 \(0\) 到 \(7\)。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 5 的公式和本例不同，成真编号也不同。仍按改写蕴含、列出 8 个指派、先写 \(\Sigma\)、再用下标取补写 \(\Pi\) 的顺序做。不要把本例的 \(\Sigma(2,3,4,5,6)\) 和 \(\Pi(0,1,7)\) 抄过去。</p>
+            </div>
+        </div>
+
+
+      </div>
+
+</main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>

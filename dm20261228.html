@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261228">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离散复习 - 2026-12-28</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .knowledge-review p { margin: 8px 0 0; }
+        .knowledge-review ul { margin: 6px 0 0 1.1em; padding-left: 1.1em; }
+        .knowledge-review li { margin-bottom: 10px; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .cayley {
+            border-collapse: collapse;
+            margin: 10px 0 4px;
+            font-size: 0.95em;
+        }
+        .cayley th, .cayley td {
+            border: 1px solid #d0d7de;
+            padding: 4px 10px;
+            text-align: center;
+            min-width: 2.2em;
+        }
+        .cayley th { background: #f4f7f6; }
+
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+        /* === 四种命题变换可视化图解 === */
+        .prop4-box {
+            margin: 10px 0 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5dde0;
+            border-radius: 8px;
+        }
+        .prop4-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.98em;
+        }
+        .prop4-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-card {
+            width: 100%;
+            max-width: 280px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cfd8dc;
+            background: #f8fafb;
+            text-align: center;
+        }
+        .prop4-card.is-orig {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .prop4-card.is-contra {
+            background: #e8f8f5;
+            border-color: #27ae60;
+        }
+        .prop4-card-head {
+            font-weight: 700;
+            font-size: 0.92em;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .prop4-card.is-orig .prop4-card-head { color: #1565c0; }
+        .prop4-card.is-contra .prop4-card-head { color: #1e8449; }
+        .prop4-formula {
+            font-size: 1.05em;
+            margin: 4px 0;
+            color: #111;
+        }
+        .prop4-desc {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.45;
+        }
+        .prop4-mid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .prop4-mid .prop4-card {
+            max-width: none;
+        }
+        .prop4-eq-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #8e44ad;
+            background: #f5eef8;
+            border: 1px dashed #9b59b6;
+            border-radius: 999px;
+            padding: 4px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .prop4-arrows {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #607d8b;
+            padding: 0 18px;
+        }
+        .prop4-equiv-notes {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f4f9f4;
+            border-left: 3px solid #27ae60;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .prop4-memo {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #fff8e1;
+            border-left: 3px solid #f39c12;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.88em;
+            color: #444;
+            line-height: 1.6;
+        }
+        .prop4-memo ul {
+            margin: 4px 0 6px 1.2em;
+            padding: 0;
+        }
+        .prop4-memo li {
+            margin-bottom: 3px;
+        }
+        @media (max-width: 560px) {
+            .prop4-mid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .prop4-arrows {
+                justify-content: space-around;
+                padding: 0 6px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">离散复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261228">2026-12-28 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+      <div id="sec-12-28" class="content-section">
+
+        <div class="today-practice-box">
+            <h2>🔥 2026-12-28 练习题（Day E2 · 期末模拟卷里还没按原题做过的题）</h2>
+            <p style="color:#666;font-size:0.9em;margin-bottom:12px;">今天只做 <code>期末模拟卷.pdf</code> 里前面复习页还没有按原卷题面出过的题。前面已经按原题做过的题不再重做。期末选择第 5 题与 12 月 27 日的模拟卷选择第 6 题是同一道，今天不再重做。先独立做完，再看本日讲解。判断题写一句理由。讲解里不抄答案。</p>
+
+            <div class="today-question-item">
+                <strong>题1（期末模拟卷判断第 1、2、4、5 题原题）：</strong> 判断对错，并各写一句理由。
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>集合 \(P(\varnothing)\) 的幂集是 \(\{\varnothing,\{\varnothing\}\}\)。</li>
+                    <li>\((A-B)-C=A-(B\cup C)\)。</li>
+                    <li>如果复合函数 \(f\circ g\) 是入射的，则 \(g\) 是满射的。</li>
+                    <li>全序关系的逆关系仍然是全序关系。</li>
+                </ol>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题2（期末模拟卷判断第 7、8、9、10 题原题）：</strong> 判断对错，并各写一句理由。
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>对任何一个平面图 \(G\) 来说，欧拉公式 \(2=v-e+r\) 都成立。</li>
+                    <li>如果简单无向图 \(G\) 的色数为 6，那么 \(G\) 中必然含有 6 个点的完全图作为其子图出现。</li>
+                    <li>一个连通无向图 \(G\) 中的结点 \(v\) 是割点，当且仅当存在两个结点 \(u\) 和 \(w\)，使得结点 \(u\) 和 \(w\) 的每一条路都通过点 \(v\)。</li>
+                    <li>群中只有幺元 \(e\) 才满足“逆元就是其自身”这一性质。</li>
+                </ol>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题3（期末模拟卷选择第 1、4 题原题）：</strong> 选出答案，并各用一句话说明。
+                <p style="margin:8px 0 0;">（1）二元关系 \(R_{1}\)、\(R_{2}\) 是集合 \(A\) 上的两个不同的相容关系，下列选项中依然是相容关系的是（　　）。</p>
+                <p style="margin:4px 0 0;">（A）\(R_{1}-R_{2}\)　　（B）\(R_{1}\oplus R_{2}\)　　（C）\(R_{1}\cup R_{2}\)　　（D）\(R_{1}\circ R_{2}\)</p>
+                <p style="margin:8px 0 0;">（2）下列关于树的描述，唯一不正确的是（　　）。</p>
+                <p style="margin:4px 0 0;">（A）所谓树，就是指任何一条边都是割边的连通图；<br>
+                （B）任何一个前缀码未必都能对应一棵二叉树；<br>
+                （C）设 \(T\) 为带权 \(w_{1}\leqslant w_{2}\leqslant\cdots\leqslant w_{m}\) 的一棵最优树，则带权 \(w_{1}\)、\(w_{2}\) 的两片树叶在 \(T\) 中一定是兄弟；<br>
+                （D）所谓树，就是指满足“无圈，但增加一条新边之后即能得到一个且仅有一个圈。”这一特征的图。</p>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题4（期末模拟卷第三大题第 2 题原题）：</strong> 求证蕴含关系
+                \[
+                (P\to Q)\land(R\to Q)\Rightarrow(P\lor R)\to Q.
+                \]
+                证明按步编号，每行右边写依据。
+            </div>
+
+            <div class="today-question-item">
+                <strong>题5（期末模拟卷第四大题原题）：</strong> 令集合 \(A=\{x+yi\mid x,y\in\mathbb{R}\land x\neq 0,\ i\text{ 是虚数单位}\}\)，\(\mathbb{R}\) 是实数集合，在 \(A\) 上定义关系 \(R\)：
+                \[
+                \langle x+yi,\ u+vi\rangle\in R\Leftrightarrow xu>0.
+                \]
+                试证明：\(R\) 为等价关系。证明按步编号，每行右边写依据。
+            </div>
+
+            <div class="today-question-item">
+                <strong>题6（期末模拟卷第五大题原题）：</strong> 设有偏序集 \(\langle A,\leqslant\rangle\) 如下图所示，又设 \(A\) 的子集 \(B=\{b,4\}\)。试求：
+                <div class="region-fig">
+                    <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="期末模拟卷哈斯图">
+                        <line x1="70" y1="36" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="42" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="42" x2="200" y2="112" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="90" y1="100" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="112" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="112" x2="248" y2="176" stroke="#2c3e50" stroke-width="2"/>
+                        <circle cx="70" cy="36" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="70" y="41" text-anchor="middle" font-size="14">3</text>
+                        <circle cx="200" cy="42" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="200" y="47" text-anchor="middle" font-size="14">2</text>
+                        <circle cx="90" cy="100" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="90" y="105" text-anchor="middle" font-size="14">c</text>
+                        <circle cx="200" cy="112" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="200" y="117" text-anchor="middle" font-size="14">b</text>
+                        <circle cx="140" cy="168" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="140" y="173" text-anchor="middle" font-size="14">4</text>
+                        <circle cx="248" cy="176" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="248" y="181" text-anchor="middle" font-size="14">a</text>
+                    </svg>
+                    <div class="fig-cap">期末模拟卷原图：较大元在上。\(B=\{b,4\}\)。</div>
+                </div>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(B\) 的最大元、最小元；</li>
+                    <li>\(B\) 的极大元、极小元；</li>
+                    <li>\(B\) 的上界、下界；</li>
+                    <li>\(B\) 的上确界、下确界。</li>
+                </ol>
+            </div>
+
+            <div class="today-question-item">
+                <strong>题7（期末模拟卷第六大题原题）：</strong> 请画出一棵带权为 \(1,1,2,3,4,4,5,6,8,11\) 的最优 3 叉树。
+            </div>
+        </div>
+
+        <h1>思路讲解（期末原题做完再看）</h1>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解1：判断先写依据（对应题 1 和题 2）</strong>
+                <span class="method-title">方法：先按定义把句子拆开 → 成立就指出用的是哪一条 → 不成立就给出一个具体反例</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>题 1 第（1）句：幂集的元素是原集合的子集。先写出里面那个集合有哪些元素，再对它取幂集。</li>
+                    <li>题 1 第（2）句：集合差可以连续做。判断等式时，把差写成交，或用具体集合核对左右两边。</li>
+                    <li>题 1 第（3）句：\(f\circ g\) 表示先做 \(g\)，再做 \(f\)。入射和满射要按定义分开检查。</li>
+                    <li>题 1 第（4）句：逆关系把每个有序对 \(\langle x,y\rangle\) 改成 \(\langle y,x\rangle\)。全序还要看任意两个元素是否可比。</li>
+                    <li>题 2 第（1）句：欧拉公式 \(v-e+r=2\) 用在连通平面图上。题目写出的条件要逐字核对。</li>
+                    <li>题 2 第（2）句：色数是正常着色所需的最少颜色数。含有完全图和色数大，是两件要分开看的事。</li>
+                    <li>题 2 第（3）句：连通图里的割点，删去这个结点以及与它关联的边以后，图不再连通。</li>
+                    <li>题 2 第（4）句：群里 \(a*a=e\) 时，\(a\) 的逆元就是 \(a\)。判断“只有幺元才这样”时，找一个不是幺元的元素来核对。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（与题 1、题 2 的八句一一对应）</h4>
+
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题1 第（1）句：</strong> 判断对错，并写一句理由。集合 \(P(\varnothing)\) 的幂集是 \(\{\varnothing,\{\varnothing\}\}\)。
+                </div>
+                <div class="practice-question"><strong>例1（对应题 1 第（1）句）：</strong> 判断：集合 \(P(\{a\})\) 的幂集是 \(\{\{a\},\{\{a\}\}\}\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>幂集 \(P(X)\) 是 \(X\) 的全部子集组成的集合。</li>
+                    <li>\(P(\{a\})\) 有两个元素：\(\varnothing\) 和 \(\{a\}\)。</li>
+                    <li>再取一次幂集，要把这两个元素的全部子集都列出来。两个元素的集合，幂集有 \(4\) 个元素。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(\{a\}\) 的子集是 \(\varnothing\) 和 \(\{a\}\)，所以 \(P(\{a\})=\{\varnothing,\{a\}\}\)。</li>
+                    <li>它的幂集是 \(\{\varnothing,\{\varnothing\},\{\{a\}\},\{\varnothing,\{a\}\}\}\)，一共 4 个元素。</li>
+                    <li>题目右边只有 2 个元素，所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（2）句：</strong> 判断对错，并写一句理由。\((A-B)-C=A-(B\cup C)\)。
+                </div>
+                <div class="practice-question"><strong>例2（对应题 1 第（2）句）：</strong> 判断：\((A-B)-C=A-(B-C)\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(A-B\) 留下属于 \(A\) 并且不属于 \(B\) 的元素。</li>
+                    <li>判断两个差集表达式是否恒等，可以代入一组具体集合。</li>
+                    <li>找到一组使左右两边不相等的集合，等式就不恒成立。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>取 \(A=\{1,2,3\}\)，\(B=\{2\}\)，\(C=\{3\}\)。</li>
+                    <li>左边 \((A-B)-C=\{1,3\}-\{3\}=\{1\}\)。</li>
+                    <li>右边 \(A-(B-C)=A-\{2\}=\{1,3\}\)。两边不相等，所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（3）句：</strong> 判断对错，并写一句理由。如果复合函数 \(f\circ g\) 是入射的，则 \(g\) 是满射的。
+                </div>
+                <div class="practice-question"><strong>例3（对应题 1 第（3）句）：</strong> 判断：如果复合函数 \(p\circ q\) 是入射的，则 \(q\) 是满射的。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(p\circ q\) 表示先做 \(q\)，再做 \(p\)。</li>
+                    <li>入射：不同的自变量得到不同的函数值。</li>
+                    <li>满射：到达集合里每一个元素都有原象。</li>
+                    <li>\(p\circ q\) 入射，能推出先做的 \(q\) 入射。它推不出 \(q\) 满射。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>取 \(X=\{1\}\)，\(Y=\{a,b\}\)，\(Z=\{u\}\)。</li>
+                    <li>令 \(q(1)=a\)，\(p(a)=p(b)=u\)。这时 \(p(q(1))=u\)，定义域只有一个元素，所以 \(p\circ q\) 是入射的。</li>
+                    <li>\(b\) 不是 \(q\) 的函数值，\(q\) 不是满射。所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题1 第（4）句：</strong> 判断对错，并写一句理由。全序关系的逆关系仍然是全序关系。
+                </div>
+                <div class="practice-question"><strong>例4（对应题 1 第（4）句）：</strong> 判断：偏序关系的逆关系仍然是偏序关系。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>逆关系 \(R^{-1}=\{\langle y,x\rangle\mid\langle x,y\rangle\in R\}\)。</li>
+                    <li>偏序要同时满足自反、反对称、传递。</li>
+                    <li>自反对反过来还是自己。反对称和传递在把有序对全部反过来以后，仍然成立。</li>
+                    <li>全序还要求任意两个元素可比。逆关系把可比的方向反过来，可比这件事本身还在。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>偏序自反，每个 \(\langle x,x\rangle\) 反过来仍是 \(\langle x,x\rangle\)，所以逆关系自反。</li>
+                    <li>若 \(\langle x,y\rangle\) 和 \(\langle y,x\rangle\) 都在逆关系里，则原来的关系里也有这一对和反过来的一对，由反对称得 \(x=y\)。</li>
+                    <li>传递：若 \(\langle x,y\rangle\in R^{-1}\) 且 \(\langle y,z\rangle\in R^{-1}\)，根据逆关系的定义，原关系 \(R\) 中有 \(\langle y,x\rangle\) 和 \(\langle z,y\rangle\)。由于 \(R\) 满足传递性，所以 \(\langle z,x\rangle\in R\)，因此 \(\langle x,z\rangle\in R^{-1}\)。所以逆关系满足传递性。三条都成立，所以这句对。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题2 第（1）句：</strong> 判断对错，并写一句理由。对任何一个平面图 \(G\) 来说，欧拉公式 \(2=v-e+r\) 都成立。
+                </div>
+                <div class="practice-question"><strong>例5（对应题 2 第（1）句）：</strong> 判断：对任何一个连通平面图，都有 \(v-e+r=3\)。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(v\) 是结点数，\(e\) 是边数，\(r\) 是面数，外面的无限面也要算进去。</li>
+                    <li>连通平面图满足欧拉公式 \(v-e+r=2\)。</li>
+                    <li>判断题把题目写出的等号右边和条件，与这条公式逐字对照。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>取一个三角形。它连通，也是平面图，\(v=3\)，\(e=3\)，\(r=2\)。</li>
+                    <li>\(v-e+r=3-3+2=2\)，不等于 3。</li>
+                    <li>连通平面图的公式右边是 2。题目写成 3，所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题2 第（2）句：</strong> 判断对错，并写一句理由。如果简单无向图 \(G\) 的色数为 6，那么 \(G\) 中必然含有 6 个点的完全图作为其子图出现。
+                </div>
+                <div class="practice-question"><strong>例6（对应题 2 第（2）句）：</strong> 判断：如果简单无向图的色数为 3，那么它必然含有三角形。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>色数是给结点正常着色时，最少需要的颜色数。相邻结点颜色不同。</li>
+                    <li>图里含有 \(K_3\)，只能说明色数至少是 3。</li>
+                    <li>色数等于某个数，并不保证图里一定有同样大小的完全子图。</li>
+                    <li>奇圈的色数是 3，圈上没有三角形。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>取 5 个结点的圈 \(C_5\)。</li>
+                    <li>奇圈不能用 2 种颜色正常着色，用 3 种颜色可以，所以色数是 3。</li>
+                    <li>\(C_5\) 里没有三角形。所以这句错。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题2 第（3）句：</strong> 判断对错，并写一句理由。一个连通无向图 \(G\) 中的结点 \(v\) 是割点，当且仅当存在两个互不相同且都不同于 \(v\) 的结点 \(u\) 和 \(w\)，使得结点 \(u\) 和 \(w\) 的每一条路都通过点 \(v\)。
+                </div>
+                <div class="practice-question"><strong>例7（对应题 2 第（3）句）：</strong> 判断：连通无向图中的结点 \(v\) 是割点，当且仅当删去 \(v\) 以及与它关联的边以后，剩下的图不再连通。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>割点的定义看删点：删去这个结点以及关联边以后，连通图变成不连通。</li>
+                    <li>等价说法：存在两个互不相同且都不同于 \(v\) 的结点，它们之间的每一条路都经过 \(v\)。</li>
+                    <li>判断一句割点的话时，把这句话和定义逐句对照。定义里的条件缺了，或者多加了别的要求，都要单独核对。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>题目写的正是割点的删点定义。</li>
+                    <li>连通图删去割点后不再连通；反过来，删去以后不再连通的结点就是割点。</li>
+                    <li>所以这句对。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题2 第（4）句：</strong> 判断对错，并写一句理由。群中只有幺元 \(e\) 才满足“逆元就是其自身”这一性质。
+                </div>
+                <div class="practice-question"><strong>例8（对应题 2 第（4）句）：</strong> 判断：在任何一个群中，若元素 \(a\) 满足 \(a*a=e\)，则 \(a\) 一定是幺元。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>群有幺元 \(e\)，并且每个元素都有逆元。</li>
+                    <li>若 \(a*a=e\)，则 \(a\) 的逆元就是 \(a\) 自己。</li>
+                    <li>幺元满足 \(e*e=e\)。其他元素也可以满足自己乘自己等于幺元。</li>
+                    <li>判断“一定是幺元”时，找一个阶为 2 的元素作为反例。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>取整数模 2 加法群。幺元是 \(0\)。</li>
+                    <li>元素 \(1\) 满足 \(1+1=0\)，所以 \(1\) 的逆元就是 \(1\) 自己。</li>
+                    <li>\(1\) 不是幺元。所以这句错。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 1 和题 2 的八句都和上面的例题换了集合、公式或图。做完后再按原题自己判断，不要把例题的对错抄过去。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解2：选择先核对定义（对应题 3）</strong>
+                <span class="method-title">方法：相容只保留自反和对称 → 树回到连通、无圈和边数 → 四个选项逐个检查</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>题 3 第（1）问：相容关系满足自反和对称。两个相容关系做完运算以后，把结果再按这两条检查一遍。</li>
+                    <li>题 3 第（2）问：树的说法要回到定义。连通、无圈、边数等于结点数减 1，这几条要分开核对。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（与题 3 的两问一一对应）</h4>
+
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题3 第（1）问：</strong> 选出答案，并用一句话说明。二元关系 \(R_{1}\)、\(R_{2}\) 是集合 \(A\) 上的两个不同的相容关系，下列选项中依然是相容关系的是（　　）。
+                    <p style="margin:8px 0 0;">（A）\(R_{1}-R_{2}\)　　（B）\(R_{1}\oplus R_{2}\)　　（C）\(R_{1}\cup R_{2}\)　　（D）\(R_{1}\circ R_{2}\)</p>
+                </div>
+                <div class="practice-question"><strong>例1（对应题 3 第（1）问）：</strong> \(S_{1}\)、\(S_{2}\) 是集合 \(X\) 上的两个不同的相容关系，下列选项中依然是相容关系的是（　　）。</div>
+                <p style="margin:4px 0 0;">（A）\(S_{1}\cap S_{2}\)　　（B）\(S_{1}-S_{2}\)　　（C）\(S_{1}\oplus S_{2}\)　　（D）\(S_{1}\circ S_{2}\)</p>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>相容关系：自反并且对称。不要求传递。</li>
+                    <li>交：两个关系都有的有序对。两个相容关系的交仍含全部对角线，并且仍对称。</li>
+                    <li>差：从第一个关系里去掉第二个关系里的有序对。对角线可能被去掉，自反可能丢失。</li>
+                    <li>对称差：只属于其中一个关系的有序对。两个相容关系都含对角线，对称差里就没有对角线。</li>
+                    <li>复合：先按一个关系走一步，再按另一个关系走一步。对称可能丢失。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>A 对：交仍含全部 \(\langle x,x\rangle\)，并且两个关系都对称，交也对称。</li>
+                    <li>B 不一定：若某个 \(\langle x,x\rangle\) 也在 \(S_{2}\) 里，差就丢掉这个对角线元素。</li>
+                    <li>C 不对：\(\langle x,x\rangle\) 同时属于 \(S_{1}\) 和 \(S_{2}\)，对称差把它去掉，结果不自反。</li>
+                    <li>D 不一定：按教材，\(S_{1}\circ S_{2}\) 表示先按 \(S_{1}\) 走一步，再按 \(S_{2}\) 走一步。取 \(X=\{1,2,3\}\)，\(S_{1}\) 含全部 \(\langle x,x\rangle\) 以及 \(\langle 1,2\rangle\)、\(\langle 2,1\rangle\)，\(S_{2}\) 含全部 \(\langle x,x\rangle\) 以及 \(\langle 2,3\rangle\)、\(\langle 3,2\rangle\)。二者都自反、对称。\(\langle 1,2\rangle\in S_{1}\) 且 \(\langle 2,3\rangle\in S_{2}\)，所以 \(\langle 1,3\rangle\in S_{1}\circ S_{2}\)。从 \(3\) 出发，\(S_{1}\) 只能走到 \(3\)，而 \(\langle 3,1\rangle\notin S_{2}\)，所以 \(\langle 3,1\rangle\notin S_{1}\circ S_{2}\)。复合不对称。</li>
+                    <li>所以选 A。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题3 第（2）问：</strong> 选出答案，并用一句话说明。下列关于树的描述，唯一不正确的是（　　）。
+                    <p style="margin:4px 0 0;">（A）所谓树，就是指任何一条边都是割边的连通图；<br>
+                    （B）任何一个前缀码未必都能对应一棵二叉树；<br>
+                    （C）设 \(T\) 为带权 \(w_{1}\leqslant w_{2}\leqslant\cdots\leqslant w_{m}\) 的一棵最优树，则带权 \(w_{1}\)、\(w_{2}\) 的两片树叶在 \(T\) 中一定是兄弟；<br>
+                    （D）所谓树，就是指满足“无圈，但增加一条新边之后即能得到一个且仅有一个圈。”这一特征的图。</p>
+                </div>
+                <!-- 待核对：题3第（2）问选项 C 保留原题文字。选项 C 的“一定是兄弟”涉及量词：它表示任意一棵最优树都满足这一性质。常见的哈夫曼树性质通常表述为：存在一棵最优树，使权值最小的两片树叶互为兄弟。两种表述不能直接等同。必须对照本课程教材或原始试卷确认，不能自行把原题改成“存在一棵”，也不能在没有核实的情况下修改选项或答案。选项 B“任何一个前缀码未必都能对应一棵二叉树”需要结合课程中“前缀码”的字母表定义判断。二元前缀码可以对应二叉树；一般字母表上的前缀码则可能对应多叉树。选项 D“无圈，但增加一条新边之后即能得到一个且仅有一个圈”需要核对教材是否默认“任意两个原本不相邻的结点之间添加一条边”。不要脱离原题上下文自行判定。以上只是核对提醒，不改变原题选项文字，也不改变原题答案。 -->
+                <p style="font-size:0.88em;color:#666;">待核对：题 3 第（2）问选项 C 的原题文字先保留。选项 C 的“一定是兄弟”涉及量词：它表示任意一棵最优树都满足这一性质。常见的哈夫曼树性质通常表述为：存在一棵最优树，使权值最小的两片树叶互为兄弟。两种表述不能直接等同。必须对照本课程教材或原始试卷确认，不能自行把原题改成“存在一棵”，也不能在没有核实的情况下修改选项或答案。</p>
+                <p style="font-size:0.88em;color:#666;">待核对：选项 B“任何一个前缀码未必都能对应一棵二叉树”需要结合课程中“前缀码”的字母表定义判断。二元前缀码可以对应二叉树；一般字母表上的前缀码则可能对应多叉树。选项 D“无圈，但增加一条新边之后即能得到一个且仅有一个圈”需要核对教材是否默认“任意两个原本不相邻的结点之间添加一条边”。不要脱离原题上下文自行判定。以上只是核对提醒，不改变原题选项文字，也不改变原题答案。</p>
+                <div class="practice-question"><strong>例2（对应题 3 第（2）问）：</strong> 下列关于树的描述，唯一不正确的是（　　）。</div>
+                <p style="margin:4px 0 0;">（A）树是连通并且没有圈的图；<br>
+                （B）树中任意两个结点之间有且仅有一条路；<br>
+                （C）有 \(n\) 个结点的树有 \(n\) 条边；<br>
+                （D）树删去任何一条边以后不再连通。</p>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>树是连通并且无圈的图。</li>
+                    <li>树中任意两个结点之间有且仅有一条路。</li>
+                    <li>有 \(n\) 个结点的树恰有 \(n-1\) 条边。</li>
+                    <li>树的每一条边都是割边。删去一条边以后，图不再连通。</li>
+                    <li>选择题先把每个选项和定义对照，找出与定义不一致的那一句。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>A 对：这是树的定义。</li>
+                    <li>B 对：连通保证有路，无圈保证路只有一条。</li>
+                    <li>C 错：有 \(n\) 个结点的树，边数一定是 \(n-1\)。选项写成 \(n\) 条边，与树的边数公式矛盾，所以 C 错。</li>
+                    <li>D 对：树的每条边都是割边。</li>
+                    <li>所以选 C。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 3 的两问都换了选项。按原题自己逐项检查，不要把例题的选项字母抄过去。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解3：蕴含证明按步写依据（对应题 4）</strong>
+                <span class="method-title">方法：从前提往结论推 → 先把析取拆成两种情况 → 每行右边写依据</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>蕴含证明只向一个方向推，中间不写等价号。</li>
+                    <li>要得到 \(P\to Q\)，可以在前提之外再假设 \(P\)，最后推出 \(Q\)。</li>
+                    <li>前提里如果有析取，按析取的两种情况分别往下推。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（对应题 4）</h4>
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题4：</strong> 求证蕴含关系
+                    \[
+                    (P\to Q)\land(R\to Q)\Rightarrow(P\lor R)\to Q.
+                    \]
+                    证明按步编号，每行右边写依据。
+                </div>
+                <div class="practice-question"><strong>例题（对应题 4）：</strong> 求证蕴含关系 \((P\to R)\land(Q\to R)\Rightarrow(P\lor Q)\to R\)。证明按步编号，每行右边写依据。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>结论是 \((P\lor Q)\to R\)。可以先假设 \(P\lor Q\)，再推出 \(R\)。</li>
+                    <li>\(P\lor Q\) 为真时，分成 \(P\) 真、\(Q\) 真两种情况。两种情况都要能推出 \(R\)。</li>
+                    <li>前提里已有 \(P\to R\) 和 \(Q\to R\)。某一情况成立时，用假言推理得到 \(R\)。</li>
+                    <li>每一步右边写依据：前提引入、附加前提、假言推理、分类讨论（析取消去），或者条件证明。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\((P\to R)\land(Q\to R)\)　　前提引入</li>
+                    <li>\(P\to R\)　　由 1，化简</li>
+                    <li>\(Q\to R\)　　由 1，化简</li>
+                    <li>\(P\lor Q\)　　附加前提</li>
+                    <li>若 \(P\) 成立，由 2 和假言推理得 \(R\)。若 \(Q\) 成立，由 3 和假言推理得 \(R\)。两种情况都得到 \(R\)。　　由 4，分类讨论（析取消去）</li>
+                    <li>\((P\lor Q)\to R\)　　由 4、5，条件证明</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 4 的结论是 \((P\lor R)\to Q\)，前提里的两个蕴含也都指向 \(Q\)。步骤可以按本例的格式写，不要把本例的 \(R\) 抄成题 4 的结论。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解4：按三条证明等价关系（对应题 5）</strong>
+                <span class="method-title">方法：先写清关系成立的条件 → 自反、对称、传递分开证 → 每行右边写依据</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>等价关系要同时满足自反、对称、传递。</li>
+                    <li>题 5 的关系比较两个复数的实部。集合定义已经要求实部不为 0。</li>
+                    <li>证明时每一条都回到题目给出的那个不等式。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（对应题 5）</h4>
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题5：</strong> 令集合 \(A=\{x+yi\mid x,y\in\mathbb{R}\land x\neq 0,\ i\text{ 是虚数单位}\}\)，\(\mathbb{R}\) 是实数集合，在 \(A\) 上定义关系 \(R\)：
+                    \[
+                    \langle x+yi,\ u+vi\rangle\in R\Leftrightarrow xu>0.
+                    \]
+                    试证明：\(R\) 为等价关系。证明按步编号，每行右边写依据。
+                </div>
+                <div class="practice-question"><strong>例题（对应题 5）：</strong> 令集合 \(B=\{x+yi\mid x,y\in\mathbb{R}\land y\neq 0\}\)，在 \(B\) 上定义关系 \(S\)：
+                \[
+                \langle x+yi,\ u+vi\rangle\in S\Leftrightarrow yv>0.
+                \]
+                试证明：\(S\) 为等价关系。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>\(yv>0\) 表示两个复数的虚部同号，并且两个虚部都不是 0。集合 \(B\) 已经要求虚部不为 0。</li>
+                    <li>自反：任取 \(B\) 中一个元素，看它和自己是否满足这个不等式。</li>
+                    <li>对称：若第一个与第二个满足不等式，把两个虚部交换位置，乘积不变。</li>
+                    <li>传递：若第一个与第二个同号，第二个与第三个同号，则第一个与第三个同号。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>自反：任取 \(x+yi\in B\)，则 \(y\neq 0\)，所以 \(y\cdot y=y^{2}>0\)。故 \(\langle x+yi,x+yi\rangle\in S\)。</li>
+                    <li>对称：若 \(\langle x+yi,u+vi\rangle\in S\)，则 \(yv>0\)。乘积交换后 \(vy=yv>0\)，故 \(\langle u+vi,x+yi\rangle\in S\)。</li>
+                    <li>传递：若 \(yv>0\) 且 \(vw>0\)，则 \(y\) 与 \(v\) 同号，\(v\) 与 \(w\) 同号，所以 \(y\) 与 \(w\) 同号，即 \(yw>0\)。故第一个元素与第三个元素有关系。</li>
+                    <li>三条都成立，所以 \(S\) 是等价关系。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 5 比较的是实部，并且集合要求实部不为 0。证明仍按自反、对称、传递写，不要把本例的虚部条件抄过去。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解5：哈斯图上的特殊元素（对应题 6）</strong>
+                <span class="method-title">方法：先在子集里比大小 → 最大、最小看是否压过子集里每一个元 → 上界、下界可以到整个集合里找 → 确界取上界里的最小者和下界里的最大者</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>题 6 第（1）问：最大元必须属于子集 \(B\)，并且大于或等于 \(B\) 中每一个元素，即对任意 \(x\in B\)，都有 \(x\leqslant m\)。最小元必须属于子集 \(B\)，并且小于或等于 \(B\) 中每一个元素，即对任意 \(x\in B\)，都有 \(m\leqslant x\)。</li>
+                    <li>题 6 第（2）问：极大元、极小元也在子集 \(B\) 里。极大元是 \(B\) 里没有比它更大的元素，极小元是 \(B\) 里没有比它更小的元素。</li>
+                    <li>题 6 第（3）问：上界、下界在整个 \(A\) 里找。上界要大于或等于 \(B\) 里每一个元素。</li>
+                    <li>题 6 第（4）问：上确界是上界里的最小者，下确界是下界里的最大者。没有就写无。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（与题 6 的四问一一对应）</h4>
+                <p style="margin:0 0 8px;">下面四问共用同一张哈斯图。偏序集 \(\langle X,\leqslant\rangle\) 如下图，较大元在上。子集 \(D=\{q,r\}\)。</p>
+                <div class="region-fig">
+                    <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="同型例题哈斯图">
+                        <line x1="70" y1="36" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="42" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="42" x2="200" y2="112" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="90" y1="100" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="112" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                        <line x1="200" y1="112" x2="248" y2="176" stroke="#2c3e50" stroke-width="2"/>
+                        <circle cx="70" cy="36" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="70" y="41" text-anchor="middle" font-size="14">7</text>
+                        <circle cx="200" cy="42" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="200" y="47" text-anchor="middle" font-size="14">9</text>
+                        <circle cx="90" cy="100" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="90" y="105" text-anchor="middle" font-size="14">p</text>
+                        <circle cx="200" cy="112" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="200" y="117" text-anchor="middle" font-size="14">q</text>
+                        <circle cx="140" cy="168" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="140" y="173" text-anchor="middle" font-size="14">r</text>
+                        <circle cx="248" cy="176" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                        <text x="248" y="181" text-anchor="middle" font-size="14">s</text>
+                    </svg>
+                    <div class="fig-cap">同型例题图：较大元在上。\(D=\{q,r\}\)。覆盖关系是 \(7\) 盖住 \(p\)，\(9\) 盖住 \(p\) 和 \(q\)，\(p\) 盖住 \(r\)，\(q\) 盖住 \(r\) 和 \(s\)。</div>
+                </div>
+
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题6 第（1）问：</strong> 设有偏序集 \(\langle A,\leqslant\rangle\) 如下图所示，又设 \(A\) 的子集 \(B=\{b,4\}\)。试求 \(B\) 的最大元、最小元。
+                    <div class="region-fig">
+                        <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="期末模拟卷哈斯图">
+                            <line x1="70" y1="36" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="200" y2="112" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="90" y1="100" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="248" y2="176" stroke="#2c3e50" stroke-width="2"/>
+                            <circle cx="70" cy="36" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="70" y="41" text-anchor="middle" font-size="14">3</text>
+                            <circle cx="200" cy="42" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="47" text-anchor="middle" font-size="14">2</text>
+                            <circle cx="90" cy="100" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="90" y="105" text-anchor="middle" font-size="14">c</text>
+                            <circle cx="200" cy="112" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="117" text-anchor="middle" font-size="14">b</text>
+                            <circle cx="140" cy="168" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="140" y="173" text-anchor="middle" font-size="14">4</text>
+                            <circle cx="248" cy="176" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="248" y="181" text-anchor="middle" font-size="14">a</text>
+                        </svg>
+                        <div class="fig-cap">期末模拟卷原图：较大元在上。\(B=\{b,4\}\)。</div>
+                    </div>
+                </div>
+                <div class="practice-question"><strong>例1（对应题 6 第（1）问）：</strong> 求 \(D\) 的最大元、最小元。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>最大元必须属于这个子集，并且子集里每一个元素都小于或等于它。</li>
+                    <li>最小元必须属于这个子集，并且它小于或等于子集里每一个元素。</li>
+                    <li>最大元、最小元若存在，都只有一个。子集里两个元素不可比时，这两个元可能都不存在。</li>
+                    <li>哈斯图上较大元在上。沿着向上的路走，能走到的元素更大。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(D=\{q,r\}\)。图上 \(q\) 在 \(r\) 上方，并且有边相连，所以 \(r\leqslant q\)。</li>
+                    <li>\(q\) 属于 \(D\)，并且 \(r\leqslant q\)，\(q\leqslant q\)，所以最大元是 \(q\)。</li>
+                    <li>\(r\) 属于 \(D\)，并且 \(r\leqslant r\)，\(r\leqslant q\)，所以最小元是 \(r\)。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题6 第（2）问：</strong> 设有偏序集 \(\langle A,\leqslant\rangle\) 如下图所示，又设 \(A\) 的子集 \(B=\{b,4\}\)。试求 \(B\) 的极大元、极小元。
+                    <div class="region-fig">
+                        <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="期末模拟卷哈斯图">
+                            <line x1="70" y1="36" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="200" y2="112" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="90" y1="100" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="248" y2="176" stroke="#2c3e50" stroke-width="2"/>
+                            <circle cx="70" cy="36" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="70" y="41" text-anchor="middle" font-size="14">3</text>
+                            <circle cx="200" cy="42" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="47" text-anchor="middle" font-size="14">2</text>
+                            <circle cx="90" cy="100" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="90" y="105" text-anchor="middle" font-size="14">c</text>
+                            <circle cx="200" cy="112" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="117" text-anchor="middle" font-size="14">b</text>
+                            <circle cx="140" cy="168" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="140" y="173" text-anchor="middle" font-size="14">4</text>
+                            <circle cx="248" cy="176" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="248" y="181" text-anchor="middle" font-size="14">a</text>
+                        </svg>
+                        <div class="fig-cap">期末模拟卷原图：较大元在上。\(B=\{b,4\}\)。</div>
+                    </div>
+                </div>
+                <div class="practice-question"><strong>例2（对应题 6 第（2）问）：</strong> 仍用上面的哈斯图和子集 \(D=\{q,r\}\)。求 \(D\) 的极大元、极小元。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>极大元属于这个子集，并且子集里没有严格大于它的元素。</li>
+                    <li>极小元属于这个子集，并且子集里没有严格小于它的元素。</li>
+                    <li>极大元可以不止一个。最大元若存在，一定是极大元。</li>
+                    <li>只在子集内部比较。子集外面更大的元素，不影响子集里的极大元。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(D\) 里只有 \(q\) 和 \(r\)，并且 \(r\leqslant q\)。</li>
+                    <li>\(D\) 里没有严格大于 \(q\) 的元素，所以极大元是 \(q\)。</li>
+                    <li>\(D\) 里没有严格小于 \(r\) 的元素，所以极小元是 \(r\)。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题6 第（3）问：</strong> 设有偏序集 \(\langle A,\leqslant\rangle\) 如下图所示，又设 \(A\) 的子集 \(B=\{b,4\}\)。试求 \(B\) 的上界、下界。
+                    <div class="region-fig">
+                        <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="期末模拟卷哈斯图">
+                            <line x1="70" y1="36" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="200" y2="112" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="90" y1="100" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="248" y2="176" stroke="#2c3e50" stroke-width="2"/>
+                            <circle cx="70" cy="36" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="70" y="41" text-anchor="middle" font-size="14">3</text>
+                            <circle cx="200" cy="42" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="47" text-anchor="middle" font-size="14">2</text>
+                            <circle cx="90" cy="100" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="90" y="105" text-anchor="middle" font-size="14">c</text>
+                            <circle cx="200" cy="112" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="117" text-anchor="middle" font-size="14">b</text>
+                            <circle cx="140" cy="168" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="140" y="173" text-anchor="middle" font-size="14">4</text>
+                            <circle cx="248" cy="176" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="248" y="181" text-anchor="middle" font-size="14">a</text>
+                        </svg>
+                        <div class="fig-cap">期末模拟卷原图：较大元在上。\(B=\{b,4\}\)。</div>
+                    </div>
+                </div>
+                <div class="practice-question"><strong>例3（对应题 6 第（3）问）：</strong> 仍用上面的哈斯图和子集 \(D=\{q,r\}\)。求 \(D\) 的上界、下界。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>上界在整个偏序集里找，不必属于这个子集。</li>
+                    <li>上界要大于或等于子集里每一个元素。</li>
+                    <li>下界也在整个偏序集里找，并且要小于或等于子集里每一个元素。</li>
+                    <li>把全集里每个元素都拿来核对，漏掉一个就会少写一个界。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>全集是 \(\{7,9,p,q,r,s\}\)。上界要同时 \(\geqslant q\) 并且 \(\geqslant r\)。</li>
+                    <li>\(q\geqslant q\) 且 \(q\geqslant r\)，所以 \(q\) 是上界。\(9\geqslant q\) 且 \(9\geqslant r\)，所以 \(9\) 是上界。</li>
+                    <li>逐一检查其他元素：\(7\not\geqslant q\)，所以不是上界；\(p\) 与 \(q\) 不可比，所以不是上界；\(r\not\geqslant q\)，所以不是上界；\(s\not\geqslant r\)，所以不是上界。因此上界是 \(\{q,9\}\)。</li>
+                    <li>下界必须同时满足 \(\leqslant q\) 和 \(\leqslant r\)。\(r\) 满足这两个条件；\(s\leqslant q\)，但 \(s\) 与 \(r\) 不可比，所以 \(s\) 不是下界。其余元素也不同时小于等于 \(q\) 和 \(r\)。因此下界是 \(\{r\}\)。</li>
+                </ol>
+
+                <div class="original-question" style="margin:12px 0 8px;">
+                    <strong>对应原题 · 题6 第（4）问：</strong> 设有偏序集 \(\langle A,\leqslant\rangle\) 如下图所示，又设 \(A\) 的子集 \(B=\{b,4\}\)。试求 \(B\) 的上确界、下确界。
+                    <div class="region-fig">
+                        <svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg" aria-label="期末模拟卷哈斯图">
+                            <line x1="70" y1="36" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="90" y2="100" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="42" x2="200" y2="112" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="90" y1="100" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="140" y2="168" stroke="#2c3e50" stroke-width="2"/>
+                            <line x1="200" y1="112" x2="248" y2="176" stroke="#2c3e50" stroke-width="2"/>
+                            <circle cx="70" cy="36" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="70" y="41" text-anchor="middle" font-size="14">3</text>
+                            <circle cx="200" cy="42" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="47" text-anchor="middle" font-size="14">2</text>
+                            <circle cx="90" cy="100" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="90" y="105" text-anchor="middle" font-size="14">c</text>
+                            <circle cx="200" cy="112" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="200" y="117" text-anchor="middle" font-size="14">b</text>
+                            <circle cx="140" cy="168" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="140" y="173" text-anchor="middle" font-size="14">4</text>
+                            <circle cx="248" cy="176" r="14" fill="#fff" stroke="#3498db" stroke-width="2"/>
+                            <text x="248" y="181" text-anchor="middle" font-size="14">a</text>
+                        </svg>
+                        <div class="fig-cap">期末模拟卷原图：较大元在上。\(B=\{b,4\}\)。</div>
+                    </div>
+                </div>
+                <div class="practice-question"><strong>例4（对应题 6 第（4）问）：</strong> 仍用上面的哈斯图和子集 \(D=\{q,r\}\)。求 \(D\) 的上确界、下确界。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>上确界是全部上界里的最小者，也叫最小上界。</li>
+                    <li>下确界是全部下界里的最大者，也叫最大下界。</li>
+                    <li>上确界、下确界可以不在这个子集里。先把上界、下界找全，再比较。</li>
+                    <li>上界里如果没有最小者，上确界就不存在。下界里如果没有最大者，下确界就不存在。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>由例 3，上界是 \(\{q,9\}\)。\(q\leqslant 9\)，所以上界里最小的是 \(q\)。上确界是 \(q\)。</li>
+                    <li>下界是 \(\{r\}\)。只有一个下界，下确界就是 \(r\)。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">题 6 的图和子集 \(B=\{b,4\}\) 都与本例不同。四问仍按最大最小、极大极小、上下界、上下确界分别求，不要把本例的 \(q\) 和 \(r\) 抄过去。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解6：最优三叉树先补权再合并（对应题 7）</strong>
+                <span class="method-title">方法：先数叶子 → 叶子数为偶数时，先补一个权为 0 的叶子；叶子数为奇数时，不需要补叶子 → 每次合并当前最小的 3 个权 → 画出树</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>最优 3 叉树要求每个分枝点都有 3 个儿子时，叶子数 \(t\) 满足 \(t-1\) 能被 2 整除，也就是叶子数是奇数。</li>
+                    <li>叶子数是偶数时，先补一个权 0 的叶子，再按三叉树合并。</li>
+                    <li>每次从当前的权里取最小的 3 个，合成一个新权，新权等于这三个权的和。</li>
+                    <li>画树时，后合并出来的权靠近根。补上的 0 可以画成虚线叶子。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>同型例题（对应题 7）</h4>
+                <div class="original-question" style="margin:0 0 8px;">
+                    <strong>对应原题 · 题7：</strong> 请画出一棵带权为 \(1,1,2,3,4,4,5,6,8,11\) 的最优 3 叉树。
+                </div>
+                <div class="practice-question"><strong>例题（对应题 7）：</strong> 请画出一棵带权为 \(1,2,2,3,4,5,7,8\) 的最优 3 叉树。</div>
+                <p style="margin:8px 0 0;"><strong>本题知识点：</strong></p>
+                <ul style="margin:4px 0 0 1.2em;">
+                    <li>先数叶子。本例有 8 个权，8 是偶数，\(8-1=7\) 不能被 2 整除，要补 1 个权 0。</li>
+                    <li>补完以后按从小到大排列，每次取最小的 3 个合并。</li>
+                    <li>合并得到的新权要放回当前的权里，再重新选取最小的 3 个。</li>
+                    <li>全部合并完只剩一个权时，这个权就是根。再按合并的先后把树画出来。</li>
+                </ul>
+                <p style="margin:8px 0 0;"><strong>步骤：</strong></p>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>叶子数 \(t=8\)，补一个权 \(0\)，现在的权是 \(0,1,2,2,3,4,5,7,8\)。</li>
+                    <li>第一次取 \(0,1,2\)，合成 \(3\)。剩下 \(2,3,3,4,5,7,8\)。</li>
+                    <li>第二次取叶子 \(2\)、叶子 \(3\)，以及刚才合成的 \(3\)，再合成 \(8\)。剩下 \(4,5,7,8,8\)。</li>
+                    <li>第三次取 \(4,5,7\)，合成 \(16\)。剩下 \(8,8,16\)。</li>
+                    <li>最后取 \(8,8,16\)，合成根 \(32\)。</li>
+                    <li>按这四次合并画树。虚线框是补上的权 \(0\)。</li>
+                </ol>
+                <div class="region-fig">
+                    <svg viewBox="0 0 440 270" xmlns="http://www.w3.org/2000/svg" aria-label="同型例题的最优三叉树">
+                        <g stroke="#7f8c8d" stroke-width="1.5">
+                            <line x1="210" y1="28" x2="70" y2="92"/>
+                            <line x1="210" y1="28" x2="175" y2="92"/>
+                            <line x1="210" y1="28" x2="340" y2="92"/>
+                            <line x1="175" y1="92" x2="120" y2="158"/>
+                            <line x1="175" y1="92" x2="175" y2="158"/>
+                            <line x1="175" y1="92" x2="245" y2="158"/>
+                            <line x1="245" y1="158" x2="205" y2="228"/>
+                            <line x1="245" y1="158" x2="250" y2="228"/>
+                            <line x1="245" y1="158" x2="295" y2="228"/>
+                            <line x1="340" y1="92" x2="320" y2="158"/>
+                            <line x1="340" y1="92" x2="365" y2="158"/>
+                            <line x1="340" y1="92" x2="410" y2="158"/>
+                        </g>
+                        <g fill="#fff" stroke="#1a5276" stroke-width="2">
+                            <circle cx="210" cy="28" r="16"/>
+                            <circle cx="175" cy="92" r="16"/>
+                            <circle cx="245" cy="158" r="15"/>
+                            <circle cx="340" cy="92" r="16"/>
+                            <rect x="56" y="80" width="28" height="24"/>
+                            <rect x="106" y="146" width="28" height="24"/>
+                            <rect x="161" y="146" width="28" height="24"/>
+                            <rect x="306" y="146" width="28" height="24"/>
+                            <rect x="351" y="146" width="28" height="24"/>
+                            <rect x="396" y="146" width="28" height="24"/>
+                            <rect x="236" y="216" width="28" height="24"/>
+                            <rect x="281" y="216" width="28" height="24"/>
+                        </g>
+                        <rect x="191" y="216" width="28" height="24" fill="#fff" stroke="#95a5a6" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <g font-size="14" fill="#1a5276" text-anchor="middle">
+                            <text x="210" y="33">32</text>
+                            <text x="175" y="97">8</text>
+                            <text x="245" y="163">3</text>
+                            <text x="340" y="97">16</text>
+                            <text x="70" y="97">8</text>
+                            <text x="120" y="163">2</text>
+                            <text x="175" y="163">3</text>
+                            <text x="320" y="163">4</text>
+                            <text x="365" y="163">5</text>
+                            <text x="410" y="163">7</text>
+                            <text x="205" y="233" fill="#95a5a6">0</text>
+                            <text x="250" y="233">1</text>
+                            <text x="295" y="233">2</text>
+                        </g>
+                    </svg>
+                    <div class="fig-cap">同型例题的最优 3 叉树。圆圈是合并得到的权，方框是原来的叶子，虚线框是补上的 \(0\)。</div>
+                </div>
+                <p style="font-size:0.88em;color:#666;">题 7 有 10 个权，和本例的 8 个权不同。先按题 7 的叶子数判断要不要补权，再自己合并、画树。不要把本例的树抄过去。</p>
+            </div>
+        </div>
+
+      </div>
+
+</main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
