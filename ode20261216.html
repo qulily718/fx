@@ -272,6 +272,70 @@
             border-radius: 0 4px 4px 0;
         }
         
+        /* === 作业批改 === */
+        .grade-box {
+            background: #fdf2f8;
+            border: 2px solid #db2777;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 24px 0 8px;
+            box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+        }
+        .grade-box > h2 {
+            color: #be185d;
+            font-size: 1.15em;
+            margin: 0 0 10px;
+        }
+        .grade-meta {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0 0 14px;
+            line-height: 1.55;
+        }
+        .grade-item {
+            background: #fff;
+            border-radius: 6px;
+            border-left: 4px solid #db2777;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .grade-item:last-child { margin-bottom: 0; }
+        .grade-item h3 {
+            margin: 0 0 8px;
+            font-size: 1.02em;
+            color: #9d174d;
+            overflow-wrap: anywhere;
+        }
+        .grade-box mjx-container {
+            max-width: 100%;
+        }
+        .grade-box mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .grade-ok { color: #15803d; font-weight: 600; }
+        .grade-bad { color: #b91c1c; font-weight: 600; }
+        .grade-fix {
+            background: #fff7ed;
+            border-left: 3px solid #f59e0b;
+            padding: 8px 10px;
+            margin: 10px 0 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+        .grade-steps {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            font-size: 0.92em;
+            line-height: 1.65;
+        }
+
         /* 列表项手机端适配 */
         ol { padding-left: 20px; margin-bottom: 10px; }
         li { margin-bottom: 8px; }
@@ -406,6 +470,62 @@
                         <li>\(L[3y_{a}]=3\cos x\neq \cos x\)（除非 \(\cos x\equiv 0\)），故<strong>不满足</strong> \(L[y]=\cos x\)。</li>
                     </ol>
                     <p style="font-size:0.88em;color:#666;">作业题 2 把上例的 \(\cos x\)、\(x\) 换成 \(\sin x\)、\(e^{x}\)：特解用两特解相加；判断「乘 \(2\)」时写出 \(L[2y_{p1}]=2L[y_{p1}]\)，并对比齐次解可乘常数。不要照抄例题里的 \(\cos x\)。</p>
+                </div>
+            </div>
+
+            <div class="grade-box">
+                <h2>📋 作业批改（手写稿）</h2>
+                <p class="grade-meta">对照本页题 1、题 2。下面按「你写了什么 → 这一步对、不足或错」逐条说明。题 1 你用定义证明线性无关，这个方法本身可以用。</p>
+
+                <div class="grade-item">
+                    <h3>题 1　\(y_1=e^{2x}\)，\(y_2=e^{-x}\)</h3>
+                    <p><span class="grade-ok">定义法证明、朗斯基和通解都对</span>。开头已经写了「\(\mathbb{R}\) 上线性无关」。最后一句可以写得更完整，这不是实质性错误。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>先写下 \(y_1=e^{2x}\)，\(y_2=e^{-x}\)，并写明「\(\mathbb{R}\) 上线性无关」。后面还写了要计算 \(W(y_1,y_2)\)，以及以 \(\{y_1,y_2\}\) 为基本解组时齐次方程的通解形式。　—— 对。范围已经在开头写出</li>
+                            <li>假设存在 \(C_1,C_2\)，使 \(C_1 e^{2x}+C_2 e^{-x}=0\)。　—— 对。这是按定义证明线性无关</li>
+                            <li>两边乘 \(e^{x}\)，得到 \(C_1 e^{3x}+C_2=0\)。　—— 对。\(e^{x}\) 处处不为 \(0\)，这一步可以做</li>
+                            <li>求导得 \(3C_1 e^{3x}=0\)。　—— 对</li>
+                            <li>\(e^{3x}\neq 0\)，故 \(C_1=0\)，又 \(C_2=0\)，故只有零解，线性无关。　—— 对。由 \(C_1 e^{3x}+C_2=0\) 和 \(C_1=0\) 就能得到 \(C_2=0\)。最后一句写成「因此 \(y_1,y_2\) 在 \(\mathbb{R}\) 上线性无关」会更完整。开头已经写过范围，这里属于结论书写可以更完整，不是实质性错误</li>
+                            <li>写下 \(W(y_1,y_2)=\begin{vmatrix}y_1 &amp; y_2\\ y_1' &amp; y_2'\end{vmatrix}\)，并算出 \(y_1'=2e^{2x}\)，\(y_2'=-e^{-x}\)。　—— 对</li>
+                            <li>\(W=\begin{vmatrix}e^{2x} &amp; e^{-x}\\ 2e^{2x} &amp; -e^{-x}\end{vmatrix}=e^{2x}(-e^{-x})-2e^{2x}e^{-x}=-3e^{x}\)。　—— 对</li>
+                            <li>\(W(y_1,y_2)=-3e^{x}\neq 0\)。　—— 对。这个不等式在 \(\mathbb{R}\) 上处处成立</li>
+                            <li>通解为 \(y=C_1 e^{2x}+C_2 e^{-x}\)。　—— 对</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>这一题不用重写证明，不用重新计算朗斯基，也不用重写通解。若要把最后一句写完整，可补成：因此 \(y_1,y_2\) 在 \(\mathbb{R}\) 上线性无关。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>题 2　叠加与特解乘常数</h3>
+                    <p><span class="grade-ok">特解取 \(y_{p1}+y_{p2}\) 是对的，\(2y_{p1}\) 不是该方程的特解，这个判断也对</span>。</p>
+                    <div class="grade-steps">
+                        <strong>你实际写的步骤：</strong>
+                        <ol style="margin:6px 0 0 1.2em;">
+                            <li>写下 \(L[y]=y''+p(x)y'+q(x)y\)，以及 \(L[y_{p1}]=\sin x\)，\(L[y_{p2}]=e^{x}\)。　—— 对</li>
+                            <li>\(L[y_{p1}+y_{p2}]=L[y_{p1}]+L[y_{p2}]=\sin x+e^{x}\)。　—— 对</li>
+                            <li>故 \(y_p=y_{p1}+y_{p2}\)，是特解。　—— 对</li>
+                            <li>\(L[2y_{p1}]=2L[y_{p1}]=2\sin x\)。　—— 对。题首已经写过 \(L[y_{p1}]=\sin x\)</li>
+                            <li>接着写了 \(L[y]=\sin x\)。　—— 对。这是在重述题目要求的目标方程，用来和 \(2\sin x\) 比较</li>
+                            <li>\(2\sin x\neq\sin x\)，故 \(2y_{p1}\) 不是特解。　—— 对。\(L[2y_{p1}]=2\sin x\)，所以 \(2y_{p1}\) 不满足 \(L[y]=\sin x\)</li>
+                        </ol>
+                    </div>
+                    <div class="grade-fix">
+                        <strong>订正要求：</strong>这一题不用订正。特解 \(y_{p1}+y_{p2}\) 和「\(2y_{p1}\) 不满足 \(L[y]=\sin x\)」都已经写对。
+                    </div>
+                </div>
+
+                <div class="grade-item">
+                    <h3>📌 总体评价与后续重点</h3>
+                    <ul style="margin:6px 0 0 1.2em;">
+                        <li><strong>已掌握：</strong>题 1 开头写了「\(\mathbb{R}\) 上线性无关」，定义法证明、导数、朗斯基和通解都对，\(W=-3e^{x}\neq 0\)。题 2 会把两个特解加起来，也写出了 \(L[2y_{p1}]=2\sin x\)，并据此判断 \(2y_{p1}\) 不满足 \(L[y]=\sin x\)。</li>
+                        <li><strong>需要加强：</strong>没有必须订正的计算错误。题 1 的最后一句可以写得更完整，但这不是实质性错误。齐次解可以乘任意常数，是题目括号里的知识提醒，这次没有另写这一句，不作为错误。</li>
+                        <li><strong>练习建议：</strong>题 2 不用订正。题 1 不必重算，也不必另做新题。若愿意，只把题 1 的最后一句补完整。</li>
+                    </ul>
+                    <p style="margin:10px 0 0;"><strong>总体评价：</strong>题 1 的定义法证明、朗斯基计算和通解都正确，最多在最终结论补充「在 \(\mathbb{R}\) 上」。题 2 的叠加和乘常数判断都正确，不需要订正。</p>
                 </div>
             </div>
 
