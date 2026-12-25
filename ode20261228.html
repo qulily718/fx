@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261228">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>常微分复习 - 2026-12-28</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">常微分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261228">2026-12-28 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <div id="sec-12-28" class="content-section">
+
+        <div class="today-practice-box">
+            <h2>🔥 2026-12-28 练习题（Day E2 · 限时 150 分钟，共 5 题）</h2>
+            <p style="color:#666;font-size:0.9em;margin-bottom:12px;">合上笔记，连续做 150 分钟。这 150 分钟里不要看下面的思路讲解。做完以后再对教材答案或解答；只标错因：类型认错、讨论漏写、初值代错、反演写错。</p>
+            <p style="color:#666;font-size:0.85em;margin-bottom:12px;">参考时间：题1 15分钟、题2 15分钟、题3 25分钟、题4 55分钟、题5 40分钟，共150分钟。某题超时先标记未完成步骤，继续下一题。</p>
+            <div class="today-question-item">
+                <strong>题1（王高雄习题 2.2 第 1 题 (11) 原题）：</strong> 求方程
+                \[
+                \frac{\mathrm{d}y}{\mathrm{d}x}+xy=x^{3}y^{3}
+                \]
+                的解。讨论过程中出现的 \(y=0\)。
+            </div>
+            <div class="today-question-item">
+                <strong>题2（王高雄习题 2.4 第 1 题 (5) 原题）：</strong> 求方程
+                \[
+                x^{2}+y'^{2}=1
+                \]
+                的解。解出 \(y'\) 以后，按根号前面的正负分开写，并写明 \(x\) 的取值范围。
+            </div>
+            <div class="today-question-item">
+                <strong>题3（王高雄习题 4.2 第 2 题 (18) 原题）：</strong> 求方程
+                \[
+                x''+2x'+5x=4\mathrm{e}^{-t}+17\sin 2t
+                \]
+                的通解。右端两项分别求特解，再叠加。
+            </div>
+            <div class="today-question-item">
+                <strong>题4（王高雄习题 5.3 第 6 题 (3) 原题）：</strong> 试求方程组 \(\mathbf{x}'=A\mathbf{x}+\mathbf{f}(t)\) 的解 \(\boldsymbol{\varphi}(t)\)：
+                \[
+                \boldsymbol{\varphi}(0)=\begin{pmatrix}\eta_1\\ \eta_2\end{pmatrix},\quad
+                A=\begin{pmatrix}4 &amp; -3\\ 2 &amp; -1\end{pmatrix},
+                \]
+                \[
+                \mathbf{f}(t)=\begin{pmatrix}\sin t\\ -2\cos t\end{pmatrix}.
+                \]
+                这是补考指北点名的必考题。12/25 做过，今天限时重做，不看旧稿。\(\eta_1,\eta_2\) 保留在答案里。
+            </div>
+            <div class="today-question-item">
+                <strong>题5（王高雄第三版 §4.2.3 例 15 原题）：</strong> 求解方程
+                \[
+                x''+a^{2}x=b\sin at,\qquad x(0)=x_0,\quad x'(0)=x_0',
+                \]
+                其中 \(a,b\) 为非零常数。用拉普拉斯变换。右端频率与方程的固有频率相同，反演前先看部分分式的分母。
+            </div>
+        </div>
+
+        <h1>思路讲解（限时做完再看）</h1>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解1：伯努利方程（对应题 1）</strong>
+                <span class="method-title">方法：先检查 \(y=0\) → 除以 \(y^{n}\) → 令 \(z=y^{1-n}\) → 化成一阶线性方程</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>标准形是 \(y'+P(x)y=Q(x)y^{n}\)，\(n\neq 0,1\)。原方程若在 \(y'\) 前面有系数，先确认在哪个区间上可以除这个系数。</li>
+                    <li>\(n&gt;0\) 时，\(y=0\) 要先代回原方程。它是解，就单独留下。</li>
+                    <li>令 \(z=y^{1-n}\) 时，\(z'=(1-n)y^{-n}y'\)。这个导数的系数最容易写错。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（与作业同型 · 换系数）：</strong> 求 \(\dfrac{\mathrm{d}y}{\mathrm{d}x}+2xy=xy^{3}\) 的解。
+                </div>
+                <ol>
+                    <li><strong>先查 \(y=0\)</strong>。代入得 \(0=0\)，所以 \(y=0\) 是解。这里线性项是 \(2xy\)，和作业一样含有 \(xy\) 型的项，只是系数不同。</li>
+                    <li><strong>设 \(y\neq 0\)</strong>。两边除以 \(y^{3}\)，得 \(y^{-3}y'+2x y^{-2}=x\)。令 \(z=y^{-2}\)，则 \(z'=-2y^{-3}y'\)，于是
+                        \[
+                        -\frac12 z'+2xz=x,\qquad z'-4xz=-2x.
+                        \]
+                    </li>
+                    <li><strong>积分因子</strong> \(\mathrm{e}^{\int -4x\,\mathrm{d}x}=\mathrm{e}^{-2x^{2}}\)。
+                        \[
+                        \bigl(z\mathrm{e}^{-2x^{2}}\bigr)'=-2x\mathrm{e}^{-2x^{2}}.
+                        \]
+                        因为 \(\dfrac{\mathrm{d}}{\mathrm{d}x}\mathrm{e}^{-2x^{2}}=-4x\mathrm{e}^{-2x^{2}}\)，所以
+                        \[
+                        \int -2x\mathrm{e}^{-2x^{2}}\,\mathrm{d}x=\frac12\mathrm{e}^{-2x^{2}}.
+                        \]
+                        于是
+                        \[
+                        z=\frac12+C\mathrm{e}^{2x^{2}}.
+                        \]
+                    </li>
+                    <li><strong>代回</strong>。
+                        \[
+                        \frac{1}{y^{2}}=\frac12+C\mathrm{e}^{2x^{2}},
+                        \]
+                        并保留 \(y=0\)。右端必须为正，才能开平方得到实的 \(y\)。
+                        开方后得到显式解
+                        \[
+                        y=\pm\frac{1}{\sqrt{\frac12+C\mathrm{e}^{2x^{2}}}}.
+                        \]
+                        正负号对应两支非零解。根号内必须严格大于零。还要保留前面单独检查得到的特殊解 \(y=0\)。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">作业题 1 已经是 \(y'+xy=x^{3}y^{3}\)，不用再除 \(x\)。这里 \(P(x)=x\)，\(Q(x)=x^{3}\)，仍是 \(n=3\)。积分因子是 \(\mathrm{e}^{\int x\,\mathrm{d}x}\)，不要抄本例的 \(\mathrm{e}^{2x^{2}}\) 或 \(\dfrac12\)。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解2：解出 \(y'\) 以后按正负讨论（对应题 2）</strong>
+                <span class="method-title">方法：先定 \(x\) 的范围 → \(y'\) 分成正、负两支 → 分别积分 → 检查 \(y'=0\)</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(y'^{2}=g(x)\) 时，只有 \(g(x)\geqslant 0\) 才有实的 \(y'\)。</li>
+                    <li>\(y'=\sqrt{g(x)}\) 与 \(y'=-\sqrt{g(x)}\) 是两支，积分后不要并成一个带 \(\pm\) 却共用一个常数的式子。</li>
+                    <li>\(y'=0\) 若只在孤立点成立，它给不出在一个区间上的常数解。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（与作业同型 · 换半径）：</strong> 求 \(x^{2}+y'^{2}=4\) 的解。
+                </div>
+                <ol>
+                    <li>实的 \(y'\) 要求 \(4-x^{2}\geqslant 0\)，即 \(\lvert x\rvert\leqslant 2\)。</li>
+                    <li>若 \(y'=0\)，则 \(x^{2}=4\)。这只在端点成立，所以没有在区间上成立的常数解。</li>
+                    <li>在 \(\lvert x\rvert&lt;2\) 上，
+                        \[
+                        y'=\sqrt{4-x^{2}},
+                        \]
+                        或
+                        \[
+                        y'=-\sqrt{4-x^{2}}.
+                        \]
+                        积分公式 \(\displaystyle\int\sqrt{4-x^{2}}\,\mathrm{d}x=\frac x2\sqrt{4-x^{2}}+2\arcsin\frac x2\)。因此两支分别是
+                        \[
+                        y=\frac x2\sqrt{4-x^{2}}+2\arcsin\frac x2+C,
+                        \]
+                        \[
+                        y=-\frac x2\sqrt{4-x^{2}}-2\arcsin\frac x2+C.
+                        \]
+                        上述公式在 \(-2&lt;x&lt;2\) 内求得，并可连续延伸到端点 \(x=\pm 2\)；端点处 \(y'=0\)。因此实数定义范围为 \([-2,2]\)，但不能把解延伸到这个范围以外。
+                    </li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">作业题 2 的半径是 \(1\)，不是 \(4\)。积分里的 \(4\) 要改回 \(1\)，范围是 \(\lvert x\rvert\leqslant 1\)。正负两支都要写。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解3：待定系数与叠加（对应题 3）</strong>
+                <span class="method-title">方法：先求齐次通解 → 两项分别设特解 → 判断要不要乘 \(t\) → 相加</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>右端是两项之和时，特解等于两个特解之和。</li>
+                    <li>指数 \(\mathrm{e}^{\alpha t}\) 先看 \(\alpha\) 是不是特征根。正弦、余弦先看 \(\mathrm{i}\omega\) 是不是特征根；若齐次解是 \(\mathrm{e}^{\alpha t}\cos\beta t\)，要共振的是 \(\mathrm{e}^{\alpha t}\sin\beta t\)，不是单独的 \(\sin\beta t\)。</li>
+                    <li>不共振时，指数项设 \(A\mathrm{e}^{\alpha t}\)，正弦项设 \(B\cos\omega t+C\sin\omega t\)，两项都要留下。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（与作业同型 · 换系数）：</strong> 求 \(y''+4y'+5y=3\mathrm{e}^{-t}+2\sin t\) 的通解。
+                </div>
+                <ol>
+                    <li>特征方程 \(r^{2}+4r+5=0\)，根 \(-2\pm\mathrm{i}\)。齐次通解
+                        \[
+                        \mathrm{e}^{-2t}(c_1\cos t+c_2\sin t).
+                        \]
+                    </li>
+                    <li>\(-1\) 不是特征根，\(\mathrm{i}\) 也不是特征根。设
+                        \[
+                        y_p=A\mathrm{e}^{-t}+B\cos t+C\sin t.
+                        \]
+                    </li>
+                    <li>指数项：\(A-4A+5A=3\)，得 \(A=\dfrac32\)。</li>
+                    <li>三角项代入后，\(\cos t\) 的系数是 \(4B+4C\)，\(\sin t\) 的系数是 \(-4B+4C\)。令它们等于 \(0\) 与 \(2\)，得 \(B=-\dfrac14\)，\(C=\dfrac14\)。</li>
+                    <li>通解
+                        \[
+                        y=\mathrm{e}^{-2t}(c_1\cos t+c_2\sin t)+\frac32\mathrm{e}^{-t}-\frac14\cos t+\frac14\sin t.
+                        \]
+                    </li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">作业题 3 的特征根是 \(-1\pm 2\mathrm{i}\)，右端是 \(4\mathrm{e}^{-t}\) 与 \(17\sin 2t\)。先自己判断这两项是否共振，再定系数。不要抄本例的 \(\dfrac32\)、\(-\dfrac14\)。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解4：非齐次方程组的初值公式（对应题 4）</strong>
+                <span class="method-title">方法：求 \(\Phi(t)\) → 求 \(\Phi^{-1}(s)\mathbf{f}(s)\) → 从 \(0\) 积到 \(t\) → 加上齐次初值项 → 代回核对</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>初值在 \(0\) 时，
+                        \[
+                        \boldsymbol{\varphi}(t)=\Phi(t)\Phi^{-1}(0)\boldsymbol{\eta}+\Phi(t)\int_0^t\Phi^{-1}(s)\mathbf{f}(s)\,\mathrm{d}s.
+                        \]
+                    </li>
+                    <li>\(\Phi\) 的每一列都是齐次解，并且 \(\det\Phi(t)\neq 0\)。积分变量写成 \(s\)，上限才是 \(t\)。</li>
+                    <li>算完把 \(t=0\) 代入，应回到初值；再把解代入原方程组。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（与作业同型 · 换矩阵、右端和初值）：</strong> 试求方程组 \(\mathbf{x}'=A\mathbf{x}+\mathbf{f}(t)\) 的解 \(\boldsymbol{\varphi}(t)\)：
+                    \[
+                    \boldsymbol{\varphi}(0)=\begin{pmatrix}\eta_1\\ \eta_2\end{pmatrix},\quad
+                    A=\begin{pmatrix}1 &amp; 2\\ 2 &amp; 1\end{pmatrix},
+                    \]
+                    \[
+                    \mathbf{f}(t)=\begin{pmatrix}2\sin t\\ \cos t\end{pmatrix}.
+                    \]
+                    \(\eta_1,\eta_2\) 保留在答案里。
+                </div>
+                <ol>
+                    <li>特征方程 \((\lambda-1)^{2}-4=0\)，特征值 \(3\) 与 \(-1\)。特征向量可取 \((1,1)\) 与 \((1,-1)\)。于是
+                        \[
+                        \Phi(t)=\begin{pmatrix}\mathrm{e}^{3t} &amp; \mathrm{e}^{-t}\\ \mathrm{e}^{3t} &amp; -\mathrm{e}^{-t}\end{pmatrix},\qquad
+                        \Phi(0)=\begin{pmatrix}1 &amp; 1\\ 1 &amp; -1\end{pmatrix}.
+                        \]
+                    </li>
+                    <li>\(\Phi(0)^{-1}\boldsymbol{\eta}=\begin{pmatrix}(\eta_1+\eta_2)/2\\ (\eta_1-\eta_2)/2\end{pmatrix}\)。齐次初值项是
+                        \[
+                        \begin{pmatrix}
+                        \dfrac{\eta_1+\eta_2}{2}\mathrm{e}^{3t}+\dfrac{\eta_1-\eta_2}{2}\mathrm{e}^{-t}\\[6pt]
+                        \dfrac{\eta_1+\eta_2}{2}\mathrm{e}^{3t}-\dfrac{\eta_1-\eta_2}{2}\mathrm{e}^{-t}
+                        \end{pmatrix}.
+                        \]
+                    </li>
+                    <li>
+                        \[
+                        \Phi^{-1}(s)=\begin{pmatrix}\dfrac12\mathrm{e}^{-3s} &amp; \dfrac12\mathrm{e}^{-3s}\\[4pt] \dfrac12\mathrm{e}^{s} &amp; -\dfrac12\mathrm{e}^{s}\end{pmatrix},
+                        \]
+                        乘上 \(\mathbf{f}(s)=\begin{pmatrix}2\sin s\\ \cos s\end{pmatrix}\) 得
+                        \[
+                        \begin{pmatrix}\mathrm{e}^{-3s}\bigl(\sin s+\dfrac12\cos s\bigr)\\[4pt] \mathrm{e}^{s}\bigl(\sin s-\dfrac12\cos s\bigr)\end{pmatrix}.
+                        \]
+                        从 \(0\) 积到 \(t\) 得
+                        \[
+                        \begin{pmatrix}
+                        \dfrac14-\dfrac14\mathrm{e}^{-3t}(\sin t+\cos t)\\[6pt]
+                        \mathrm{e}^{t}\bigl(\dfrac14\sin t-\dfrac34\cos t\bigr)+\dfrac34
+                        \end{pmatrix}.
+                        \]
+                    </li>
+                    <li>左乘 \(\Phi(t)\) 后与齐次初值项相加，得到
+                        \[
+                        \varphi_1(t)=\dfrac{\eta_1+\eta_2}{2}\mathrm{e}^{3t}+\dfrac{\eta_1-\eta_2}{2}\mathrm{e}^{-t}+\dfrac14\mathrm{e}^{3t}-\cos t+\dfrac34\mathrm{e}^{-t},
+                        \]
+                        \[
+                        \varphi_2(t)=\dfrac{\eta_1+\eta_2}{2}\mathrm{e}^{3t}-\dfrac{\eta_1-\eta_2}{2}\mathrm{e}^{-t}+\dfrac14\mathrm{e}^{3t}+\dfrac12(\cos t-\sin t)-\dfrac34\mathrm{e}^{-t}.
+                        \]
+                    </li>
+                    <li>核对：\(t=0\) 时得到 \((\eta_1,\eta_2)\)。再代入方程组，两边相等。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">作业题 4 的矩阵是 \(\begin{pmatrix}4 &amp; -3\\ 2 &amp; -1\end{pmatrix}\)，右端是 \(\sin t\) 与 \(-2\cos t\)，初值同样是 \((\eta_1,\eta_2)\)。写法与本例相同，特征值和积分都要重算。不要抄本例的 \(\mathrm{e}^{3t}\)、\(\mathrm{e}^{-t}\) 或最后这两个分量。</p>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="original-question">
+                <strong>📝 讲解5：拉普拉斯变换与初值（对应题 5）</strong>
+                <span class="method-title">方法：两边取变换并代入初值 → 解出 \(X(s)\) → 部分分式 → 反演 → 核对初值</span>
+            </div>
+            <div class="knowledge-review">
+                <strong>📖 知识点：</strong>
+                <ol style="margin:8px 0 0 1.2em;">
+                    <li>\(\mathcal{L}[x']=sX-x(0)\)，\(\mathcal{L}[x'']=s^{2}X-sx(0)-x'(0)\)。初值前面是减号。</li>
+                    <li>常用反演：\(\dfrac{s}{s^{2}+\omega^{2}}\mapsto\cos\omega t\)，\(\dfrac{\omega}{s^{2}+\omega^{2}}\mapsto\sin\omega t\)，\(\dfrac{2\omega s}{(s^{2}+\omega^{2})^{2}}\mapsto t\sin\omega t\)。</li>
+                    <li>若右端的频率等于方程自身的频率，\(\dfrac{1}{(s^{2}+\omega^{2})^{2}}\) 会出现，反演结果里带 \(t\sin\omega t\) 或 \(t\cos\omega t\)。频率不同时，不要先乘 \(t\)。</li>
+                </ol>
+            </div>
+            <div class="combined-block">
+                <h4>✍️ 例题拆解</h4>
+                <div class="practice-question">
+                    <strong>例题（与作业同型 · 只改系数）：</strong> 用拉普拉斯变换求解
+                    \[
+                    x''+a^{2}x=2b\sin at,\qquad x(0)=x_0,\quad x'(0)=x_0',
+                    \]
+                    其中 \(a,b\) 为非零常数。
+                </div>
+                <ol>
+                    <li>取变换并代入初值：
+                        \[
+                        s^{2}X-x_0 s-x_0'+a^{2}X=\frac{2ab}{s^{2}+a^{2}},
+                        \]
+                        \[
+                        X=\frac{2ab}{(s^{2}+a^{2})^{2}}+x_0\frac{s}{s^{2}+a^{2}}+x_0'\frac{1}{s^{2}+a^{2}}.
+                        \]
+                        右端频率是 \(a\)，与 \(x''+a^{2}x\) 的频率相同，所以分母出现平方。
+                    </li>
+                    <li>拆开第一项：
+                        \[
+                        \frac{2ab}{(s^{2}+a^{2})^{2}}=\frac{b}{a}\left[\frac{1}{s^{2}+a^{2}}-\frac{s^{2}-a^{2}}{(s^{2}+a^{2})^{2}}\right].
+                        \]
+                    </li>
+                    <li>反演。\(\dfrac{s^{2}-a^{2}}{(s^{2}+a^{2})^{2}}\) 对应 \(t\cos at\)，\(\dfrac{1}{s^{2}+a^{2}}\) 对应 \(\dfrac1a\sin at\)。所以
+                        \[
+                        x(t)=\frac{b}{a^{2}}\sin at-\frac{b}{a}t\cos at+x_0\cos at+\frac{x_0'}{a}\sin at.
+                        \]
+                    </li>
+                    <li>核对：\(x(0)=x_0\)，\(x'(0)=x_0'\)。再代入原方程，右端得到 \(2b\sin at\)。</li>
+                </ol>
+                <p style="font-size:0.88em;color:#666;">作业题 5 的右端是 \(b\sin at\)，不是本例的 \(2b\sin at\)。方程、初值和共振拆法相同，系数 \(b\) 要按作业重写。不要把本例的 \(2b\) 抄到作业上。</p>
+            </div>
+        </div>
+
+      </div>
+</main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
