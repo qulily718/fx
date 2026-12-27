@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20261231">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>常微分复习 - 2026-12-31</title>
+    
+    <!-- 引入 MathJax 用于渲染公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+        /* === 底部固定打卡栏 === */
+        .bottom-log-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .bottom-log-bar input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        .bottom-log-bar button {
+            padding: 10px 18px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-log-bar button:active { background-color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="top-nav-title">常微分复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20261231">2026-12-31 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+    <div id="sec-12-31" class="content-section">
+        <div class="today-practice-box">
+            <h2>
+                🔥 2026-12-31 原题讲解
+            </h2>
+            <p style="color:#666;font-size:0.9em;margin-bottom:0;">
+                每道题下面直接跟这道题的讲解。标题前面是本日总序号，括号里是该题在原卷或指北中的题号。题面来自《2017 2021 2022级常微分方程考试题》和《17常微分补考指北》。同一道题只列一次。照片上还没有对齐的字形标了待核对。
+            </p>
+        </div>
+        <h1>
+            21 级期末
+        </h1>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题1（21级第1题）：
+                </strong>
+                求平面上一切圆所满足的微分方程（三阶）。
+                <span class="method-title">
+                    一切圆有三个参数，求导三次后消去参数。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        平面上的圆写成 \((x-a)^{2}+(y-b)^{2}=r^{2}\)。
+                    </li>
+                    <li>
+                        对 \(x\) 求导：\(x-a+(y-b)y'=0\)。
+                    </li>
+                    <li>
+                        再求导：\(1+(y')^{2}+(y-b)y''=0\)。当 \(y''\neq 0\) 时，\(y-b=-\dfrac{1+(y')^{2}}{y''}\)。
+                    </li>
+                    <li>
+                        对 \(1+(y')^{2}+(y-b)y''=0\) 再求导，得 \(3y'y''+(y-b)y'''=0\)。代入 \(y-b\)，并乘 \(y''\)，得到
+                        \[
+                        \bigl(1+(y')^{2}\bigr)y'''-3y'(y'')^{2}=0.
+                        \]
+                    </li>
+                    <li>
+                        这个三阶方程是由圆族消去三个参数得到的微分方程。上面的推导使用了 \(y''\neq 0\)，对应非退化的圆弧。\(y''=0\) 的直线也满足这个三阶方程，因此这个方程本身并不只包含圆族。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题2（21级第2题）：
+                </strong>
+                解欧拉方程
+                \[
+                9x^{2}y''+3xy'+y=0.
+                \]
+                <span class="method-title">
+                    欧拉方程令 \(y=x^{r}\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        在 \(x>0\) 上令 \(y=x^{r}\)，得到 \(9r(r-1)+3r+1=0\)，即 \((3r-1)^{2}=0\)。二重根 \(r=\dfrac13\)。
+                    </li>
+                    <li>
+                        通解 \(y=x^{1/3}(c_1+c_2\ln x)\)。
+                    </li>
+                    <li>
+                        在 \(x&lt;0\) 上，把 \(x\) 换成 \(|x|\)，通解写成 \(y=|x|^{1/3}(c_1+c_2\ln|x|)\)。
+                    </li>
+                    <li>
+                        代回：\(y=x^{1/3}\) 时，\(9x^{2}y''=-2x^{1/3}\)，\(3xy'=x^{1/3}\)，三项相加为 \(0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题3（21级第3题）：
+                </strong>
+                叙述皮卡存在和唯一性定理。对于下述微分方程，写出其皮卡序列的前三项：
+                \[
+                y'=x+y+1,\qquad y(0)=0.
+                \]
+                <span class="method-title">
+                    先写定理，再按 \(\varphi_0=y_0\) 迭代。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        皮卡存在唯一性定理：设 \(f(x,y)\) 在矩形 \(|x-x_0|\leqslant a\)，\(|y-y_0|\leqslant b\) 上连续，并且对 \(y\) 满足利普希茨条件，则初值问题 \(y'=f(x,y)\)，\(y(x_0)=y_0\) 在 \(x_0\) 附近存在唯一解。
+                    </li>
+                    <li>
+                        本题 \(f(x,y)=x+y+1\)，\(x_0=0\)，\(y_0=0\)。取 \(\varphi_0(x)=0\)。
+                    </li>
+                    <li>
+                        \(\varphi_1(x)=\displaystyle\int_0^{x}(t+1)\,\mathrm{d}t=x+\dfrac{x^{2}}{2}\)。
+                    </li>
+                    <li>
+                        \(\varphi_2(x)=\displaystyle\int_0^{x}\bigl(t+\varphi_1(t)+1\bigr)\,\mathrm{d}t=\displaystyle\int_0^{x}\bigl(1+2t+\dfrac{t^{2}}{2}\bigr)\,\mathrm{d}t=x+x^{2}+\dfrac{x^{3}}{6}\)。
+                    </li>
+                    <li>
+                        前三项是 \(\varphi_0=0\)，\(\varphi_1=x+\dfrac{x^{2}}{2}\)，\(\varphi_2=x+x^{2}+\dfrac{x^{3}}{6}\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题4（21级第4题）：
+                </strong>
+                对于下述系统
+                \[
+                \frac{\mathrm{d}x}{\mathrm{d}t}=-y+x(x^{2}+y^{2}-1),\qquad
+                \frac{\mathrm{d}y}{\mathrm{d}t}=x+y(x^{2}+y^{2}-1),
+                \]
+                求其在极坐标下的方程，并验证其极限环的存在性与稳定性。
+                <span class="method-title">
+                    用 \(rr'=xx'+yy'\) 和 \(r^{2}\theta'=xy'-yx'\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        记 \(r^{2}=x^{2}+y^{2}\)。
+                        \[
+                        rr'=x\bigl(-y+x(r^{2}-1)\bigr)+y\bigl(x+y(r^{2}-1)\bigr)=r^{2}(r^{2}-1).
+                        \]
+                        所以 \(r'=r(r^{2}-1)\)，其中 \(r\geqslant 0\)。
+                    </li>
+                    <li>
+                        \(r^{2}\theta'=xy'-yx'=r^{2}\)，所以 \(\theta'=1\)。
+                    </li>
+                    <li>
+                        \(r=1\) 时 \(r'=0\)，\(\theta'=1\)，轨线是闭轨，周期 \(2\pi\)。这就是极限环。
+                    </li>
+                    <li>
+                        \(0&lt;r&lt;1\) 时 \(r'&lt;0\)，\(r&gt;1\) 时 \(r'&gt;0\)。闭轨两侧的轨线都离开 \(r=1\)，所以这个极限环不稳定。
+                    </li>
+                    <li>
+                        原点 \(r=0\) 是平衡点。\(0&lt;r&lt;1\) 时轨线向原点靠近，原点渐近稳定。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <h1>
+            17 级期末
+        </h1>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题5（17级第1题）：
+                </strong>
+                求
+                \[
+                (1-x)y''+y=0
+                \]
+                在 \(x_0=0\) 处幂级数解的系数递推公式。
+                <span class="method-title">
+                    在 \(x_0=0\) 处设幂级数，比较同次幂。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(x=0\) 处 \(1-x\neq 0\)，可以设 \(y=\displaystyle\sum_{n=0}^{\infty}a_n x^{n}\)。
+                    </li>
+                    <li>
+                        \(y''=\displaystyle\sum_{n=0}^{\infty}(n+2)(n+1)a_{n+2}x^{n}\)。方程写成 \((1-x)y''=-y\)。
+                    </li>
+                    <li>
+                        \(n=0\)：\(2a_2+a_0=0\)，所以 \(a_2=-\dfrac{a_0}{2}\)。
+                    </li>
+                    <li>
+                        \(n\geqslant 1\)：
+                        \[
+                        (n+2)(n+1)a_{n+2}-n(n+1)a_{n+1}+a_n=0,
+                        \]
+                        因此
+                        \[
+                        a_{n+2}=\frac{n(n+1)a_{n+1}-a_n}{(n+1)(n+2)}.
+                        \]
+                    </li>
+                    <li>
+                        \(a_0\) 与 \(a_1\) 任意。系数从这两项递推。奇点在 \(x=1\)，收敛半径至少为 \(1\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题6（17级第2题）：
+                </strong>
+                求隐式方程
+                \[
+                y^{2}-\Bigl(\frac{\mathrm{d}y}{\mathrm{d}x}\Bigr)^{2}=1.
+                \]
+                <span class="method-title">
+                    先解出 \(y'\)，边界 \(y=\pm 1\) 单独代回。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(y=\pm 1\) 时 \(y'=0\)，代入得 \(1-0=1\)。所以 \(y=1\) 与 \(y=-1\) 都是解。
+                    </li>
+                    <li>
+                        当 \(|y|&gt;1\) 时，\(y'=\pm\sqrt{y^{2}-1}\)。
+                    </li>
+                    <li>
+                        正号一支：\(\dfrac{\mathrm{d}y}{\sqrt{y^{2}-1}}=\mathrm{d}x\)，积分得 \(\ln\bigl|y+\sqrt{y^{2}-1}\bigr|=x+C\)。
+                    </li>
+                    <li>
+                        负号一支：\(\ln\bigl|y+\sqrt{y^{2}-1}\bigr|=-x+C\)。
+                    </li>
+                    <li>
+                        也可以写成 \(y=\cosh(x-C)\) 与 \(y=-\cosh(x-C)\)。前一族满足 \(y\geqslant 1\)，后一族满足 \(y\leqslant -1\)，并且已经包含 \(y=\pm 1\)。同一条曲线上，\(y'\) 的正负随 \(x\) 变化。
+                    </li>
+                    <li>
+                        这些是常规分离变量得到的解族。在 \(y=\pm 1\) 处，非恒定分支可以与常数分支作 \(C^{1}\) 粘接。因此，如果题目要求所有 \(C^{1}\) 解，上面列出的解族不应被表述为穷尽全部可能。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题7（17级第3题）：
+                </strong>
+                求解
+                \[
+                \frac{\mathrm{d}y}{\mathrm{d}x}=AY,\qquad
+                A=\begin{pmatrix}-1 &amp; 3\\ 2 &amp; -2\end{pmatrix}.
+                \]
+                <span class="method-title">
+                    先求特征值和特征向量。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(\det(A-\lambda I)=(-1-\lambda)(-2-\lambda)-6=\lambda^{2}+3\lambda-4=(\lambda-1)(\lambda+4)\)。特征值 \(1\) 与 \(-4\)。
+                    </li>
+                    <li>
+                        \(\lambda=1\) 时，\((A-I)\mathbf{v}=0\)，可取 \(\mathbf{v}=(3,2)^{T}\)。
+                    </li>
+                    <li>
+                        \(\lambda=-4\) 时，\((A+4I)\mathbf{v}=0\)，可取 \(\mathbf{v}=(1,-1)^{T}\)。
+                    </li>
+                    <li>
+                        通解
+                        \[
+                        Y=c_1 e^{x}\begin{pmatrix}3\\ 2\end{pmatrix}+c_2 e^{-4x}\begin{pmatrix}1\\ -1\end{pmatrix}.
+                        \]
+                    </li>
+                    <li>
+                        核对：\(A(3,2)^{T}=(3,2)^{T}\)，\(A(1,-1)^{T}=-4(1,-1)^{T}\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题8（17级第4题，待核对）：
+                </strong>
+                照片放大后，代换一行读作：利用 \(y=\dfrac{H}{\cos x}\) 解。方程一行可见写作
+                \[
+                y''\cos x-2y'\sin x+3y\cos x=e^{x}.
+                \]
+                两处 \(\cos x\) 前面原先读成的左括号，都是 \(\cos\) 的字母 \(c\)。分子字形放大后读作 \(H\)，分子仍待核对。
+                <span class="method-title">
+                    分子核对之前，只把代换后的导数写出来。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        按照片上读到的代换，\(y=\dfrac{H}{\cos x}\)，即 \(H=y\cos x\)。
+                    </li>
+                    <li>
+                        求导：\(H'=y'\cos x-y\sin x\)，所以
+                        \[
+                        y'=\frac{H'\cos x+H\sin x}{\cos^{2}x}.
+                        \]
+                    </li>
+                    <li>
+                        \(y''\) 再对这个分式求导。方程里两处 \(\cos\) 前面的字形已经读成字母 \(c\)。分子还标着待核对，分子确认之前，不把这个代换代入方程继续求解。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题9（17级第5题）：
+                </strong>
+                求 \(x^{2}+y^{2}=Cx\) 的正交轨线族。
+                <span class="method-title">
+                    先求原曲线族的斜率，正交轨线取负倒数。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        由 \(x^{2}+y^{2}=Cx\) 得 \(C=\dfrac{x^{2}+y^{2}}{x}\)（\(x\neq 0\)）。求导得 \(2x+2yy'=C\)。
+                    </li>
+                    <li>
+                        消去 \(C\)：\(2x^{2}+2xy y'=x^{2}+y^{2}\)，所以原曲线族的斜率是
+                        \[
+                        y'=\frac{y^{2}-x^{2}}{2xy}.
+                        \]
+                    </li>
+                    <li>
+                        正交轨线的斜率是
+                        \[
+                        y'=\frac{2xy}{x^{2}-y^{2}}.
+                        \]
+                    </li>
+                    <li>
+                        令 \(u=y/x\)。分离变量前先看 \(u=0\)。\(u=0\) 就是 \(y=0\)。代入正交轨线方程，在 \(x\neq 0\) 处斜率是 \(0\)，所以 \(y=0\) 是一条正交轨线。
+                    </li>
+                    <li>
+                        \(u\neq 0\) 时再分离变量，得到 \(\dfrac{1-u^{2}}{u(1+u^{2})}\,\mathrm{d}u=\dfrac{\mathrm{d}x}{x}\)。
+                    </li>
+                    <li>
+                        部分分式：\(\dfrac{1-u^{2}}{u(1+u^{2})}=\dfrac{1}{u}-\dfrac{2u}{1+u^{2}}\)。积分得 \(\ln\dfrac{|u|}{1+u^{2}}=\ln|x|+C\)，即 \(\dfrac{|u|}{1+u^{2}}=K|x|\)。
+                    </li>
+                    <li>
+                        代回 \(u=y/x\)，整理得 \(|y|=K(x^{2}+y^{2})\)，也就是 \(x^{2}+y^{2}=Cy\)。这是圆心在 \(y\) 轴上的圆族。
+                    </li>
+                    <li>
+                        正交轨线是圆族 \(x^{2}+y^{2}=Cy\)，另有特殊解 \(y=0\)。这里求的是 \(y(x)\) 的正交轨线。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题10（17级第6题）：
+                </strong>
+                解欧拉方程
+                \[
+                x^{2}y''-xy'+y=0.
+                \]
+                末项按 \(y\) 读。照片上末项上方的上标墨迹按涂改处理。
+                <span class="method-title">
+                    欧拉方程令 \(y=x^{r}\)。特征根是二重根。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        这是线性欧拉方程。解写在不含 \(x=0\) 的区间上。
+                    </li>
+                    <li>
+                        在 \(x&gt;0\) 上令 \(y=x^{r}\)，则 \(y'=r x^{r-1}\)，\(y''=r(r-1)x^{r-2}\)。代入得
+                        \[
+                        r(r-1)-r+1=0,
+                        \]
+                        即 \((r-1)^{2}=0\)。二重根 \(r=1\)。
+                    </li>
+                    <li>
+                        \(x&gt;0\) 上的通解是 \(y=x(c_1+c_2\ln x)\)。
+                    </li>
+                    <li>
+                        在 \(x&lt;0\) 上，通解写成 \(y=x(c_1+c_2\ln|x|)\)。两个区间上都可以用这一形式。
+                    </li>
+                    <li>
+                        代回：\(y=x\) 时，\(y'=1\)，\(y''=0\)，左端为 \(-x+x=0\)。\(y=x\ln|x|\) 时，\(y'=\ln|x|+1\)，\(y''=\dfrac{1}{x}\)，左端为 \(x-x\ln|x|-x+x\ln|x|=0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题11（17级第7题）：
+                </strong>
+                解微分方程
+                \[
+                (x^{3}y-2y^{2})\,\mathrm{d}x+x^{4}\,\mathrm{d}y=0.
+                \]
+                <span class="method-title">
+                    先改写成伯努利方程，并检查 \(y=0\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        原微分形式的系数在 \(x=0\) 仍有定义，但方程在该处退化。改写成显式方程 \(\dfrac{\mathrm{d}y}{\mathrm{d}x}=-\dfrac{y}{x}+\dfrac{2y^{2}}{x^{4}}\) 时，才要求 \(x\neq 0\)。
+                    </li>
+                    <li>
+                        在 \(x\neq 0\) 的区间上，方程写成 \(\dfrac{\mathrm{d}y}{\mathrm{d}x}=-\dfrac{y}{x}+\dfrac{2y^{2}}{x^{4}}\)。\(y=0\) 代入成立，所以 \(y=0\) 是解。
+                    </li>
+                    <li>
+                        后续伯努利换元在 \(x\neq 0\) 的区间上进行。设 \(y\neq 0\)，令 \(z=y^{-1}\)，得到 \(z'-\dfrac{1}{x}z=-\dfrac{2}{x^{4}}\)。
+                    </li>
+                    <li>
+                        积分因子 \(\dfrac{1}{x}\)。\(\bigl(\dfrac{z}{x}\bigr)'=-\dfrac{2}{x^{5}}\)，所以 \(\dfrac{z}{x}=\dfrac{1}{2x^{4}}+C\)，即 \(z=\dfrac{1}{2x^{3}}+Cx\)。
+                    </li>
+                    <li>
+                        \(y=\dfrac{1}{z}=\dfrac{2x^{3}}{1+2C x^{4}}\)。把任意常数改记为 \(C\)，可写成 \(y=\dfrac{2x^{3}}{1+C x^{4}}\)，同时保留 \(y=0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题12（17级第8题）：
+                </strong>
+                证明：若复数 \(\lambda=a+bi\)，则有
+                \[
+                \begin{pmatrix}a &amp; -b\\ b &amp; a\end{pmatrix}^{n}
+                =
+                \begin{pmatrix}
+                \operatorname{Re}\lambda^{n} &amp; -\operatorname{Im}\lambda^{n}\\
+                \operatorname{Im}\lambda^{n} &amp; \operatorname{Re}\lambda^{n}
+                \end{pmatrix}.
+                \]
+                <span class="method-title">
+                    对 \(n\) 用归纳法。矩阵乘法对应复数乘法。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(n=1\) 时，\(\operatorname{Re}\lambda=a\)，\(\operatorname{Im}\lambda=b\)，等式成立。
+                    </li>
+                    <li>
+                        设 \(n=k\) 时成立。记 \(\lambda^{k}=u+vi\)，则
+                        \[
+                        \begin{pmatrix}a&amp;-b\\ b&amp;a\end{pmatrix}^{k}=\begin{pmatrix}u&amp;-v\\ v&amp;u\end{pmatrix}.
+                        \]
+                    </li>
+                    <li>
+                        再乘一次：
+                        \[
+                        \begin{pmatrix}a&amp;-b\\ b&amp;a\end{pmatrix}\begin{pmatrix}u&amp;-v\\ v&amp;u\end{pmatrix}
+                        =
+                        \begin{pmatrix}au-bv&amp;-(av+bu)\\ av+bu&amp;au-bv\end{pmatrix}.
+                        \]
+                    </li>
+                    <li>
+                        \(\lambda^{k+1}=(a+bi)(u+vi)=(au-bv)+(av+bu)i\)。所以右端正是 \(\operatorname{Re}\lambda^{k+1}\) 与 \(\operatorname{Im}\lambda^{k+1}\) 排成的矩阵。
+                    </li>
+                    <li>
+                        归纳完成。\(n=0\) 时两边都是单位矩阵，需要的话也可以从 \(n=0\) 起写。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题13（17级第9题）：
+                </strong>
+                叙述一阶微分方程初值问题皮卡存在和唯一性定理，并证明解的唯一性。
+                <span class="method-title">
+                    定理条件与题3相同。唯一性用两个解的差。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        定理：在初值点附近的闭矩形上，\(f(x,y)\) 连续，并且对 \(y\) 满足利普希茨条件，则初值问题存在唯一解。
+                    </li>
+                    <li>
+                        设 \(\varphi(x)\) 与 \(\psi(x)\) 都是这个初值问题的解。则
+                        \[
+                        \varphi(x)-\psi(x)=\int_{x_0}^{x}\bigl(f(t,\varphi(t))-f(t,\psi(t))\bigr)\,\mathrm{d}t.
+                        \]
+                    </li>
+                    <li>
+                        由利普希茨条件，\(|\varphi(x)-\psi(x)|\leqslant L\displaystyle\int_{x_0}^{x}|\varphi(t)-\psi(t)|\,\mathrm{d}t\)。这里先看 \(x\geqslant x_0\)。
+                    </li>
+                    <li>
+                        令 \(R(x)=\displaystyle\int_{x_0}^{x}|\varphi-\psi|\,\mathrm{d}t\)，则 \(R'\leqslant L R\)，且 \(R(x_0)=0\)。乘积分因子 \(e^{-L(x-x_0)}\) 后得到 \(R(x)\leqslant 0\)。又 \(R(x)\geqslant 0\)，所以 \(R(x)=0\)，从而 \(\varphi=\psi\)。
+                    </li>
+                    <li>
+                        \(x\leqslant x_0\) 时把积分上下限对调，同样得到差为 \(0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <h1>
+            2022 级期末
+        </h1>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题14（2022级第1题）：
+                </strong>
+                求解
+                \[
+                y'=\cos(x-y).
+                \]
+                <span class="method-title">
+                    令 \(v=x-y\)。先检查 \(1-\cos v=0\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        令 \(v=x-y\)，则 \(v'=1-y'=1-\cos v\)。
+                    </li>
+                    <li>
+                        \(1-\cos v=0\) 时 \(v=2k\pi\)，即 \(y=x-2k\pi\)。代入原方程，左边为 \(1\)，右边 \(\cos(2k\pi)=1\)。这些直线都是解。
+                    </li>
+                    <li>
+                        \(1-\cos v\neq 0\) 时，\(\dfrac{\mathrm{d}v}{1-\cos v}=\mathrm{d}x\)。而 \(1-\cos v=2\sin^{2}(v/2)\)，所以 \(\dfrac12\csc^{2}(v/2)\,\mathrm{d}v=\mathrm{d}x\)。
+                    </li>
+                    <li>
+                        积分得 \(-\cot\dfrac{x-y}{2}=x+C\)。
+                    </li>
+                    <li>
+                        隐式解 \(-\cot\dfrac{x-y}{2}=x+C\) 已经包含全部分支。显式写成 \(y=x+2\arctan\dfrac{1}{x+C}-2k\pi\)，其中 \(k\in\mathbb{Z}\)。不带 \(2k\pi\) 的式子只表示其中一个分支。这个写法在 \(\cos(x-y)\neq 1\) 的区间上使用。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题15（2022级第2题）：
+                </strong>
+                将平面系统奇点类型在一张图上表示。照片上纵轴向上标 \(D=\operatorname{tr}(A)\)，横轴向右标 \(T=\det(A)\)。
+                <span class="method-title">
+                    横轴 \(T=\det(A)\)，纵轴 \(D=\operatorname{tr}(A)\)。先看 \(T\) 的正负，再看判别式 \(D^{2}-4T\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(T&lt;0\)：鞍点，不稳定。
+                    </li>
+                    <li>
+                        \(T=0\)：线性系统至少有一个零特征值，属于退化情形，要单独讨论。
+                    </li>
+                    <li>
+                        \(T&gt;0\) 且 \(D^{2}-4T&gt;0\)：结点。\(D&lt;0\) 时渐近稳定，\(D&gt;0\) 时不稳定。
+                    </li>
+                    <li>
+                        \(T&gt;0\) 且 \(D^{2}-4T=0\)：临界结点或退化结点。\(D&lt;0\) 时渐近稳定，\(D&gt;0\) 时不稳定。
+                    </li>
+                    <li>
+                        \(T&gt;0\) 且 \(D^{2}-4T&lt;0\)：\(D&lt;0\) 时稳定焦点，\(D&gt;0\) 时不稳定焦点，\(D=0\) 时中心。中心稳定，但不是渐近稳定。
+                    </li>
+                    <li>
+                        图上先画抛物线 \(D^{2}=4T\)。抛物线外侧、\(T&gt;0\) 的区域是结点；内侧是焦点或中心；\(T&lt;0\) 是鞍点；横轴 \(D=0\) 且 \(T&gt;0\) 是中心。
+                    </li>
+                </ol>
+                <div class="region-fig">
+                    <svg viewBox="0 0 560 430" role="img" aria-label="以 T 为横轴、D 为纵轴的奇点类型分区图" style="max-width:520px;">
+                        <rect x="75.6" y="64" width="134.4" height="312" fill="#fdecea"/>
+                        <path d="M210,82 L432.2,82 L413.3,88.0 L395.2,94.0 L378.0,100.0 L361.6,106.0 L346.1,112.0 L331.4,118.0 L317.5,124.0 L304.5,130.0 L292.3,136.0 L281.0,142.0 L270.5,148.0 L260.8,154.0 L252.0,160.0 L244.0,166.0 L236.9,172.0 L230.6,178.0 L225.1,184.0 L220.5,190.0 L216.7,196.0 L213.8,202.0 L211.7,208.0 L210.4,214.0 L210.0,220.0 L210.4,226.0 L211.7,232.0 L213.8,238.0 L216.7,244.0 L220.5,250.0 L225.1,256.0 L230.6,262.0 L236.9,268.0 L244.0,274.0 L252.0,280.0 L260.8,286.0 L270.5,292.0 L281.0,298.0 L292.3,304.0 L304.5,310.0 L317.5,316.0 L331.4,322.0 L346.1,328.0 L361.6,334.0 L378.0,340.0 L395.2,346.0 L413.3,352.0 L432.2,358.0 L210,358 Z" fill="#fdebd0"/>
+                        <path d="M210,220 L210,358 L432.2,358 L413.3,352.0 L395.2,346.0 L378.0,340.0 L361.6,334.0 L346.1,328.0 L331.4,322.0 L317.5,316.0 L304.5,310.0 L292.3,304.0 L281.0,298.0 L270.5,292.0 L260.8,286.0 L252.0,280.0 L244.0,274.0 L236.9,268.0 L230.6,262.0 L225.1,256.0 L220.5,250.0 L216.7,244.0 L213.8,238.0 L211.7,232.0 L210.4,226.0 L210.0,220.0 Z" fill="#e5f6e8"/>
+                        <path d="M432.2,82 L483,82 L483,358 L432.2,358 L413.3,352.0 L395.2,346.0 L378.0,340.0 L361.6,334.0 L346.1,328.0 L331.4,322.0 L317.5,316.0 L304.5,310.0 L292.3,304.0 L281.0,298.0 L270.5,292.0 L260.8,286.0 L252.0,280.0 L244.0,274.0 L236.9,268.0 L230.6,262.0 L225.1,256.0 L220.5,250.0 L216.7,244.0 L213.8,238.0 L211.7,232.0 L210.4,226.0 L210.0,220.0 L210.4,214.0 L211.7,208.0 L213.8,202.0 L216.7,196.0 L220.5,190.0 L225.1,184.0 L230.6,178.0 L236.9,172.0 L244.0,166.0 L252.0,160.0 L260.8,154.0 L270.5,148.0 L281.0,142.0 L292.3,136.0 L304.5,130.0 L317.5,124.0 L331.4,118.0 L346.1,112.0 L361.6,106.0 L378.0,100.0 L395.2,94.0 L413.3,88.0 Z" fill="#f5eef8"/>
+                        <path d="M210,220 L210.4,226.0 L211.7,232.0 L213.8,238.0 L216.7,244.0 L220.5,250.0 L225.1,256.0 L230.6,262.0 L236.9,268.0 L244.0,274.0 L252.0,280.0 L260.8,286.0 L270.5,292.0 L281.0,298.0 L292.3,304.0 L304.5,310.0 L317.5,316.0 L331.4,322.0 L346.1,328.0 L361.6,334.0 L378.0,340.0 L395.2,346.0 L413.3,352.0 L432.2,358 L483,358 L483,220 Z" fill="#e8f4fc"/>
+                        <line x1="75.6" y1="220" x2="500" y2="220" stroke="#333" stroke-width="1.6"/>
+                        <line x1="210" y1="392" x2="210" y2="48" stroke="#333" stroke-width="1.6"/>
+                        <polygon points="500,220 490,215 490,225" fill="#333"/>
+                        <polygon points="210,48 205,58 215,58" fill="#333"/>
+                        <path d="M432.2,82.0 L413.3,88.0 L395.2,94.0 L378.0,100.0 L361.6,106.0 L346.1,112.0 L331.4,118.0 L317.5,124.0 L304.5,130.0 L292.3,136.0 L281.0,142.0 L270.5,148.0 L260.8,154.0 L252.0,160.0 L244.0,166.0 L236.9,172.0 L230.6,178.0 L225.1,184.0 L220.5,190.0 L216.7,196.0 L213.8,202.0 L211.7,208.0 L210.4,214.0 L210.0,220.0 L210.4,226.0 L211.7,232.0 L213.8,238.0 L216.7,244.0 L220.5,250.0 L225.1,256.0 L230.6,262.0 L236.9,268.0 L244.0,274.0 L252.0,280.0 L260.8,286.0 L270.5,292.0 L281.0,298.0 L292.3,304.0 L304.5,310.0 L317.5,316.0 L331.4,322.0 L346.1,328.0 L361.6,334.0 L378.0,340.0 L395.2,346.0 L413.3,352.0 L432.2,358.0" fill="none" stroke="#c0392b" stroke-width="2.2"/>
+                        <line x1="216" y1="220" x2="478" y2="220" stroke="#1a5276" stroke-width="3.2"/>
+                        <g font-size="13" fill="#333" text-anchor="middle">
+                            <text x="142" y="168">鞍点</text>
+                            <text x="142" y="186" font-size="11" fill="#666">不稳定</text>
+                            <text x="268" y="118">不稳定结点</text>
+                            <text x="268" y="322">稳定结点</text>
+                            <text x="400" y="168">不稳定焦点</text>
+                            <text x="400" y="286">稳定焦点</text>
+                            <text x="448" y="208" fill="#1a5276">中心</text>
+                            <text x="300" y="78" fill="#c0392b" font-size="12">D² = 4T</text>
+                            <text x="198" y="100" text-anchor="end" font-size="11" fill="#666">T = 0 退化</text>
+                            <text x="512" y="224" text-anchor="start">T</text>
+                            <text x="224" y="42" text-anchor="start">D</text>
+                            <text x="512" y="242" text-anchor="start" font-size="11" fill="#666">det(A)</text>
+                            <text x="224" y="58" text-anchor="start" font-size="11" fill="#666">tr(A)</text>
+                        </g>
+                    </svg>
+                    <div class="fig-cap">横轴 \(T=\det(A)\)，纵轴 \(D=\operatorname{tr}(A)\)。红线是抛物线 \(D^{2}=4T\)。在 \(T&gt;0\) 区域，抛物线两支外侧（即 \(D^{2}&gt;4T\)）是结点区；两支之间、靠近正 \(T\) 轴的区域（即 \(D^{2}&lt;4T\)）是焦点区；正半横轴 \(D=0,T&gt;0\) 是中心。抛物线本身是重特征值情形，纵轴 \(T=0\) 需要单独讨论。</div>
+                </div>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题16（2022级第3题）：
+                </strong>
+                叙述皮卡定理，并写出皮卡序列第三项。照片写的是「某初值问题」，方程和初值都没有写出。
+                <span class="method-title">
+                    照片没有写出方程和初值，第三项只能写到定义。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        皮卡定理的条件与题3相同：\(f\) 连续，并对 \(y\) 满足利普希茨条件。
+                    </li>
+                    <li>
+                        皮卡序列取 \(\varphi_0(x)=y_0\)，
+                        \[
+                        \varphi_{n+1}(x)=y_0+\int_{x_0}^{x}f\bigl(t,\varphi_n(t)\bigr)\,\mathrm{d}t.
+                        \]
+                    </li>
+                    <li>
+                        若序列从 \(\varphi_0\) 起数，第三项是 \(\varphi_2\)。若课堂上把第一次近似 \(\varphi_1\) 叫第一项，第三项就是 \(\varphi_3\)。
+                    </li>
+                    <li>
+                        照片写的是「某初值问题」，没有给出 \(f\)、\(x_0\) 和 \(y_0\)。因此第三项不能算出具体函数，只能按上面的定义写。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题17（2022级第4题）：
+                </strong>
+                写出
+                \[
+                P\,\mathrm{d}x+Q\,\mathrm{d}y=f(x,y)
+                \]
+                只含 \(x\) 的积分因子的充要条件，并加以证明。右端确认为 \(f(x,y)\)。
+                <span class="method-title">
+                    右端是 \(f(x,y)\)。积分因子的充要条件按课程里右端为 \(0\) 的方程来证明。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        题面右端是 \(f(x,y)\)。课程里的积分因子针对方程 \(P\,\mathrm{d}x+Q\,\mathrm{d}y=0\)：乘上 \(\mu\) 以后，左端成为全微分。下面按这一标准方程写出充要条件并证明。
+                    </li>
+                    <li>
+                        充要条件：对方程 \(P\,\mathrm{d}x+Q\,\mathrm{d}y=0\)，在 \(Q\neq 0\) 的区域上，\(\dfrac{P_y-Q_x}{Q}\) 只依赖 \(x\)。
+                    </li>
+                    <li>
+                        必要性：若 \(\mu(x)\) 是 \(P\,\mathrm{d}x+Q\,\mathrm{d}y=0\) 的积分因子，则 \((\mu P)_y=(\mu Q)_x\)。展开得 \(\mu P_y=\mu'Q+\mu Q_x\)，所以
+                        \[
+                        \frac{\mu'}{\mu}=\frac{P_y-Q_x}{Q}.
+                        \]
+                        左端只依赖 \(x\)，右端也只依赖 \(x\)。
+                    </li>
+                    <li>
+                        充分性：若 \(\dfrac{P_y-Q_x}{Q}=g(x)\)，令 \(\mu(x)=\exp\displaystyle\int g(x)\,\mathrm{d}x\)。则 \(\mu'=\mu g\)，于是 \((\mu P)_y=(\mu Q)_x\)。乘上 \(\mu\) 以后，\(P\,\mathrm{d}x+Q\,\mathrm{d}y=0\) 成为恰当方程。
+                    </li>
+                    <li>
+                        因此，\(P\,\mathrm{d}x+Q\,\mathrm{d}y=0\) 有只含 \(x\) 的积分因子，当且仅当在 \(Q\neq 0\) 的区域上 \(\dfrac{P_y-Q_x}{Q}\) 只依赖 \(x\)。题面右端是 \(f(x,y)\)，上面的证明对应右端为 \(0\) 的标准方程。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <h1>
+            补考指北
+        </h1>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题18（指北第1题，习题 5.3 第 6 题 (3)）：
+                </strong>
+                试求方程组 \(\mathbf{x}'=A\mathbf{x}+\mathbf{f}(t)\) 的解 \(\boldsymbol{\varphi}(t)\)：
+                \[
+                \boldsymbol{\varphi}(0)=\begin{pmatrix}\eta_1\\ \eta_2\end{pmatrix},\quad
+                A=\begin{pmatrix}4 &amp; -3\\ 2 &amp; -1\end{pmatrix},\quad
+                \mathbf{f}(t)=\begin{pmatrix}\sin t\\ -2\cos t\end{pmatrix}.
+                \]
+                指北写明这是最后一问、必考。12/25 和 12/28 排过，尚未批改。\(\eta_1,\eta_2\) 保留在答案里。
+                <span class="method-title">
+                    先求基解矩阵，再用常数变易公式。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(\det(A-\lambda I)=(4-\lambda)(-1-\lambda)+6=\lambda^{2}-3\lambda+2=(\lambda-1)(\lambda-2)\)。特征值 \(1\) 与 \(2\)。
+                    </li>
+                    <li>
+                        \(\lambda=1\) 的特征向量可取 \((1,1)^{T}\)，\(\lambda=2\) 的特征向量可取 \(\bigl(\dfrac32,1\bigr)^{T}\)。
+                    </li>
+                    <li>
+                        满足 \(\Phi(0)=I\) 的基解矩阵是
+                        \[
+                        \Phi(t)=\begin{pmatrix}(3e^{t}-2)e^{t}&amp;3(1-e^{t})e^{t}\\ 2(e^{t}-1)e^{t}&amp;(3-2e^{t})e^{t}\end{pmatrix}.
+                        \]
+                    </li>
+                    <li>
+                        公式 \(\boldsymbol{\varphi}(t)=\Phi(t)\boldsymbol{\eta}+\Phi(t)\displaystyle\int_0^{t}\Phi^{-1}(s)\mathbf{f}(s)\,\mathrm{d}s\)。算完得到
+                        \[
+                        \varphi_1(t)=(3\eta_1-3\eta_2+3)e^{2t}+(-2\eta_1+3\eta_2-4)e^{t}-2\sin t+\cos t,
+                        \]
+                        \[
+                        \varphi_2(t)=(2\eta_1-2\eta_2+2)e^{2t}+(-2\eta_1+3\eta_2-4)e^{t}+2\cos t-2\sin t.
+                        \]
+                    </li>
+                    <li>
+                        代入 \(t=0\)，得到 \(\varphi_1(0)=\eta_1\)，\(\varphi_2(0)=\eta_2\)。再求导可核对 \(\boldsymbol{\varphi}'=A\boldsymbol{\varphi}+\mathbf{f}\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题19（指北第2题，课件例 3）：
+                </strong>
+                求
+                \[
+                \frac{\mathrm{d}x}{\mathrm{d}t}-x=e^{2t}
+                \]
+                满足初始条件 \(x(0)=0\) 的特解。12/26 排过，尚未批改。
+                <span class="method-title">
+                    拉普拉斯变换，初值是 \(x(0)=0\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        令 \(X(s)=\mathcal{L}[x(t)]\)。变换后 \(sX-X=\dfrac{1}{s-2}\)。
+                    </li>
+                    <li>
+                        \(X(s)=\dfrac{1}{(s-1)(s-2)}=\dfrac{1}{s-2}-\dfrac{1}{s-1}\)。
+                    </li>
+                    <li>
+                        \(x(t)=e^{2t}-e^{t}\)。\(x(0)=0\)，并且 \(x'-x=e^{2t}\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题20（指北第2题，课件例 4）：
+                </strong>
+                求
+                \[
+                x''+2x'+x=e^{-t}
+                \]
+                满足初始条件 \(x(1)=x'(1)=0\) 的特解。12/26 排过，尚未批改。
+                <span class="method-title">
+                    初值在 \(t=1\)，先令 \(\tau=t-1\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        令 \(\tau=t-1\)。则 \(e^{-t}=e^{-1}e^{-\tau}\)，并且新未知函数在 \(\tau=0\) 处的函数值和导数值都是 \(0\)。
+                    </li>
+                    <li>
+                        变换后 \((s+1)^{2}X(s)=\dfrac{1}{e(s+1)}\)，所以 \(X(s)=\dfrac{1}{e(s+1)^{3}}\)。
+                    </li>
+                    <li>
+                        反演得 \(x(\tau)=\dfrac{1}{2e}\tau^{2}e^{-\tau}\)。回到 \(t\)：
+                        \[
+                        x(t)=\frac12(t-1)^{2}e^{-t}.
+                        \]
+                    </li>
+                    <li>
+                        代入得 \(x(1)=x'(1)=0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题21（指北第2题，课件例 5）：
+                </strong>
+                求
+                \[
+                x'''+3x''+3x'+x=1
+                \]
+                满足初始条件 \(x(0)=x'(0)=x''(0)=0\) 的特解。12/26 排过，尚未批改。
+                <span class="method-title">
+                    三阶方程，三个初值都在 \(t=0\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        变换后 \((s+1)^{3}X(s)=\dfrac{1}{s}\)，所以 \(X(s)=\dfrac{1}{s(s+1)^{3}}\)。
+                    </li>
+                    <li>
+                        部分分式：
+                        \[
+                        \frac{1}{s(s+1)^{3}}=\frac{1}{s}-\frac{1}{s+1}-\frac{1}{(s+1)^{2}}-\frac{1}{(s+1)^{3}}.
+                        \]
+                    </li>
+                    <li>
+                        反演得
+                        \[
+                        x(t)=1-e^{-t}-te^{-t}-\frac12 t^{2}e^{-t}=1-\Bigl(1+t+\frac12 t^{2}\Bigr)e^{-t}.
+                        \]
+                    </li>
+                    <li>
+                        代入得 \(x(0)=x'(0)=x''(0)=0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题22（指北第3题，朗斯基第 5 题）：
+                </strong>
+                设 \(x_i(t)\)（\(i=1,2,\ldots,n\)）是齐次线性微分方程 (4.2) 的任意 \(n\) 个解，它们所构成的朗斯基行列式记为 \(W(t)\)。试证明 \(W(t)\) 满足一阶线性微分方程
+                \[
+                W'+a_1(t)W=0,
+                \]
+                因而有
+                \[
+                W(t)=W(t_0)\mathrm{e}^{-\int_{t_0}^{t}a_1(s)\,\mathrm{d}s},\qquad t\in(a,b).
+                \]
+                <span class="method-title">
+                    朗斯基的导数只改最后一行，再用方程把最高阶导数换掉。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        方程 (4.2) 是 \(x^{(n)}+a_1(t)x^{(n-1)}+\cdots+a_n(t)x=0\)。
+                    </li>
+                    <li>
+                        \(W'\) 等于把 \(W\) 的最后一行换成 \(x_i^{(n)}\) 后的行列式。
+                    </li>
+                    <li>
+                        每个解都满足 \(x_i^{(n)}=-a_1 x_i^{(n-1)}-\cdots-a_n x_i\)。后面各项使对应的行与前面某行成比例，行列式为 \(0\)。只留下 \(-a_1\) 乘原朗斯基。
+                    </li>
+                    <li>
+                        因此 \(W'+a_1(t)W=0\)。
+                    </li>
+                    <li>
+                        这是一阶线性方程，解为 \(W(t)=W(t_0)\exp\bigl(-\displaystyle\int_{t_0}^{t}a_1(s)\,\mathrm{d}s\bigr)\)，\(t\in(a,b)\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题23（指北第3题，朗斯基第 6 题）：
+                </strong>
+                假设 \(x_1(t)\neq 0\) 是二阶齐次线性微分方程
+                \[
+                x''+a_1(t)x'+a_2(t)x=0
+                \]
+                的解，这里 \(a_1(t)\) 和 \(a_2(t)\) 于区间 \([a,b]\) 上连续。试证：
+                <ol>
+                    <li>
+                        \(x_2(t)\) 为方程的解的充要条件是
+                        \[
+                        W'[x_1,x_2]+a_1 W[x_1,x_2]=0;
+                        \]
+                    </li>
+                    <li>
+                        方程的通解可表为
+                        \[
+                        x=x_1\Biggl[c_1\int\frac{1}{x_1^{2}}\exp\Bigl(-\int_{t_0}^{t}a_1(s)\,\mathrm{d}s\Bigr)\,\mathrm{d}t+c_2\Biggr],
+                        \]
+                        其中 \(c_1,c_2\) 为任意常数，\(t_0,t\in[a,b]\)。
+                    </li>
+                </ol>
+                <span class="method-title">
+                    先证充要条件，再由刘维尔公式积出第二个解。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        若 \(x_2\) 也是解，则题22 给出 \(W'[x_1,x_2]+a_1 W[x_1,x_2]=0\)。
+                    </li>
+                    <li>
+                        反过来，设这个等式成立。\(W'=x_1 x_2''-x_2 x_1''\)。又 \(x_1\) 满足方程，所以 \(x_1''=-a_1 x_1'-a_2 x_1\)。代入后得到 \(x_1\bigl(x_2''+a_1 x_2'+a_2 x_2\bigr)=0\)。在 \(x_1\neq 0\) 的地方，\(x_2\) 满足方程。由连续性，整个区间上都成立。
+                    </li>
+                    <li>
+                        于是 \(W=C\exp\bigl(-\displaystyle\int_{t_0}^{t}a_1(s)\,\mathrm{d}s\bigr)\)。除以 \(x_1^{2}\)，得
+                        \[
+                        \Bigl(\frac{x_2}{x_1}\Bigr)'=\frac{C}{x_1^{2}}\exp\Bigl(-\int_{t_0}^{t}a_1(s)\,\mathrm{d}s\Bigr).
+                        \]
+                    </li>
+                    <li>
+                        积分后，通解就是题目给出的公式。\(c_1,c_2\) 任意。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题24（指北第4题，Gronwall 笔记）：
+                </strong>
+                笔记写作
+                \[
+                f(x)\leqslant k+\int_{t_0}^{t}f(t)g(t)\,\mathrm{d}t,
+                \]
+                并写出
+                \[
+                f(x)\leqslant k\cdot\exp\Bigl(\int_{t_0}^{t}g(t)\,\mathrm{d}t\Bigr)>0,
+                \]
+                以及当 \(k&lt;0\) 时 \(f(x)\) 恒小于 \(0\)。左端写作 \(f(x)\)，积分里写作 \(f(t)\)。指北要求掌握不改变符号的应用。按笔记把条件和结论写清楚，并检查积分变量。
+                <span class="method-title">
+                    先把积分变量写一致，再乘正的积分因子。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        笔记左端写作 \(f(x)\)，积分里写作 \(f(t)\)。下面把未知函数统一写成 \(f(t)\)。
+                    </li>
+                    <li>
+                        条件：\(f\) 连续，\(g\geqslant 0\) 且连续，\(k\) 为常数，并且
+                        \[
+                        f(t)\leqslant k+\int_{t_0}^{t}f(s)g(s)\,\mathrm{d}s.
+                        \]
+                        下面这段推导在 \(t\geqslant t_0\) 且 \(g(t)\geqslant 0\) 的区间上进行。
+                    </li>
+                    <li>
+                        令 \(R(t)=\displaystyle\int_{t_0}^{t}f(s)g(s)\,\mathrm{d}s\)。在 \(t\geqslant t_0\) 上，则 \(R'=fg\leqslant(k+R)g\)。这里用到 \(g\geqslant 0\)，不等号方向才保持不变。
+                    </li>
+                    <li>
+                        两边乘 \( \exp\bigl(-\displaystyle\int_{t_0}^{t}g\bigr) \)。这个因子恒正，不等号方向不变。整理后得到
+                        \[
+                        f(t)\leqslant k\exp\Bigl(\int_{t_0}^{t}g(s)\,\mathrm{d}s\Bigr).
+                        \]
+                    </li>
+                    <li>
+                        笔记接着写这个上界 \(>0\)。这一步需要 \(k&gt;0\)。\(k=0\) 时上界是 \(0\)。\(k&lt;0\) 时，指数恒正，上界仍小于 \(0\)，因此 \(f(t)&lt;0\)。笔记里「\(k&lt;0\) 则 \(f\) 恒小于 \(0\)」用的是这一步。以上结论都限制在 \(t\geqslant t_0\)。\(t&lt;t_0\) 时积分上下限反过来，不能把同一推导不加处理地用过去。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题25（指北第4题第二点，保号）：
+                </strong>
+                笔记写作
+                \[
+                y'+Ay=0,\qquad y(x_0)>0\ \Rightarrow\ y\text{ 恒 }>0.
+                \]
+                解析里乘的积分因子写作 \(e^{\int A\,\mathrm{d}t}\)，并得到 \(ye^{\int A\,\mathrm{d}t}=C\)。指北要求掌握乘积分因子的方法。
+                <span class="method-title">
+                    乘积分因子，指数恒正。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        方程是 \(y'+A(x)y=0\)。乘 \( \exp\bigl(\displaystyle\int_{x_0}^{x}A(s)\,\mathrm{d}s\bigr) \) 后，左边变成 \(\bigl(y\exp\int A\bigr)'=0\)。
+                    </li>
+                    <li>
+                        所以 \(y(x)\exp\bigl(\displaystyle\int_{x_0}^{x}A(s)\,\mathrm{d}s\bigr)=y(x_0)\)。
+                    </li>
+                    <li>
+                        指数恒正。\(y(x_0)&gt;0\) 时，\(y(x)\) 与 \(y(x_0)\) 同号，因此 \(y(x)\) 恒大于 \(0\)。
+                    </li>
+                    <li>
+                        笔记把积分变量写成了 \(t\)，意思相同。写解答时，积分变量与自变量分开即可。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题26（指北第5题 (1)）：
+                </strong>
+                求解
+                \[
+                (3x^{2}+y)\,\mathrm{d}x+(2x^{2}y-x)\,\mathrm{d}y=0.
+                \]
+                <span class="method-title">
+                    先找只含 \(x\) 的积分因子，再按恰当方程求解。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(M=3x^{2}+y\)，\(N=2x^{2}y-x\)。\(M_y=1\)，\(N_x=4xy-1\)。
+                    </li>
+                    <li>
+                        在 \(x\neq 0\) 且 \(2xy\neq 1\) 处，\(\dfrac{M_y-N_x}{N}=-\dfrac{2}{x}\)。积分因子取 \(x^{-2}\)。
+                    </li>
+                    <li>
+                        乘上以后，\((3+y/x^{2})\,\mathrm{d}x+(2y-1/x)\,\mathrm{d}y=0\)，此时两个偏导数都是 \(1/x^{2}\)。
+                    </li>
+                    <li>
+                        \(u_x=3+y/x^{2}\)，故 \(u=3x-y/x+g(y)\)。再由 \(u_y=2y-1/x\) 得 \(g=y^{2}\)。通解
+                        \[
+                        3x-\frac{y}{x}+y^{2}=C.
+                        \]
+                    </li>
+                    <li>
+                        \(x=0\) 时原方程变成 \(y\,\mathrm{d}x=0\)，而 \(x=0\) 上 \(\mathrm{d}x=0\)，所以 \(x=0\) 是解，单独留下。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题27（指北第5题 (2)）：
+                </strong>
+                求解
+                \[
+                y'=\frac{2y-x+5}{2x-y-4}.
+                \]
+                <span class="method-title">
+                    先平移到齐次方程，再令 \(u=Y/X\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        直线 \(2y-x+5=0\) 与 \(2x-y-4=0\) 交于 \((1,-2)\)。令 \(X=x-1\)，\(Y=y+2\)。
+                    </li>
+                    <li>
+                        方程变成 \(\dfrac{\mathrm{d}Y}{\mathrm{d}X}=\dfrac{2Y-X}{2X-Y}\)。
+                    </li>
+                    <li>
+                        令 \(u=Y/X\)，得到 \(X u'=\dfrac{u^{2}-1}{2-u}\)。于是 \(\dfrac{2-u}{u^{2}-1}\,\mathrm{d}u=\dfrac{\mathrm{d}X}{X}\)。
+                    </li>
+                    <li>
+                        部分分式：\(\dfrac{2-u}{(u-1)(u+1)}=\dfrac{1/2}{u-1}-\dfrac{3/2}{u+1}\)。积分得
+                        \[
+                        \frac{|u-1|^{1/2}}{|u+1|^{3/2}}=C|X|.
+                        \]
+                    </li>
+                    <li>
+                        代回 \(u=\dfrac{y+2}{x-1}\)。另外，\(u=\pm 1\) 也满足分离前的方程。\(u=1\) 给出 \(y=x-3\)，\(u=-1\) 给出 \(y=-x-1\)，都要代回原方程检查。分母 \(2x-y-4=0\) 的点排除。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题28（指北第5题 (3)）：
+                </strong>
+                求解
+                \[
+                y'=1+x+y^{2}+xy^{2}.
+                \]
+                <span class="method-title">
+                    右端可以分解，按可分离方程积分。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(1+x+y^{2}+xy^{2}=(1+x)(1+y^{2})\)。
+                    </li>
+                    <li>
+                        \(1+y^{2}\neq 0\)，可以直接分离：\(\dfrac{\mathrm{d}y}{1+y^{2}}=(1+x)\,\mathrm{d}x\)。
+                    </li>
+                    <li>
+                        积分得 \(\arctan y=x+\dfrac{x^{2}}{2}+C\)，所以 \(y=\tan\bigl(x+\dfrac{x^{2}}{2}+C\bigr)\)。正切有定义的区间要写明。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题29（指北第5题 (4)）：
+                </strong>
+                求解
+                \[
+                y'+\frac{y}{x}=x^{3}.
+                \]
+                <span class="method-title">
+                    一阶线性方程，积分因子取 \(x\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(x\neq 0\)。方程是 \(y'+\dfrac{1}{x}y=x^{3}\)。
+                    </li>
+                    <li>
+                        在 \(x&gt;0\) 或 \(x&lt;0\) 上，积分因子都可以取 \(x\)。\((xy)'=x^{4}\)。
+                    </li>
+                    <li>
+                        \(xy=\dfrac{x^{5}}{5}+C\)，所以 \(y=\dfrac{x^{4}}{5}+\dfrac{C}{x}\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题30（指北第5题 (5)，习题 4.2 第 2 题 (18)）：
+                </strong>
+                求方程
+                \[
+                x''+2x'+5x=4e^{-t}+17\sin 2t
+                \]
+                的通解。右端两项分别求特解，再叠加。12/28 排过，尚未批改。
+                <span class="method-title">
+                    右端两项分别求特解，再叠加。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        特征方程 \(r^{2}+2r+5=0\)，根为 \(-1\pm 2\mathrm{i}\)。齐次通解 \(e^{-t}(c_1\cos 2t+c_2\sin 2t)\)。
+                    </li>
+                    <li>
+                        \(e^{-t}\) 与齐次解不重复。对右端 \(4e^{-t}\) 设特解 \(Ae^{-t}\)，代入得 \(4A=4\)，\(A=1\)。
+                    </li>
+                    <li>
+                        对右端 \(17\sin 2t\) 设 \(B\cos 2t+C\sin 2t\)。代入得 \(B+4C=0\)，\(-4B+C=17\)。解得 \(B=-4\)，\(C=1\)。
+                    </li>
+                    <li>
+                        通解
+                        \[
+                        x=e^{-t}(c_1\cos 2t+c_2\sin 2t)+e^{-t}-4\cos 2t+\sin 2t.
+                        \]
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题31（指北第5题，例 7）：
+                </strong>
+                求解方程
+                \[
+                \frac{\mathrm{d}y}{\mathrm{d}x}=\frac{x-y+1}{x+y-3}.
+                \]
+                <span class="method-title">
+                    平移后化成齐次方程。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        直线 \(x-y+1=0\) 与 \(x+y-3=0\) 交于 \((1,2)\)。令 \(X=x-1\)，\(Y=y-2\)。
+                    </li>
+                    <li>
+                        方程变成 \(\dfrac{\mathrm{d}Y}{\mathrm{d}X}=\dfrac{X-Y}{X+Y}\)。
+                    </li>
+                    <li>
+                        令 \(u=Y/X\)，得到 \(X u'=\dfrac{1-2u-u^{2}}{1+u}\)。分离后
+                        \[
+                        \frac{1+u}{u^{2}+2u-1}\,\mathrm{d}u=-\frac{\mathrm{d}X}{X}.
+                        \]
+                    </li>
+                    <li>
+                        左边积分是 \(\dfrac12\ln|u^{2}+2u-1|\)。所以 \((u^{2}+2u-1)X^{2}=C\)，即
+                        \[
+                        (y-2)^{2}+2(x-1)(y-2)-(x-1)^{2}=C.
+                        \]
+                    </li>
+                    <li>
+                        \(u^{2}+2u-1=0\) 给出 \(u=-1\pm\sqrt{2}\)，对应直线 \(y-2=(-1\pm\sqrt{2})(x-1)\)，代回原方程检查后保留。分母为 \(0\) 的点排除。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题32（指北第5题，伯努利例题）：
+                </strong>
+                求方程
+                \[
+                \frac{\mathrm{d}y}{\mathrm{d}x}=6\frac{y}{x}-xy^{2}
+                \]
+                的通解。讨论过程中出现的 \(y=0\)。
+                <span class="method-title">
+                    伯努利方程。先检查 \(y=0\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(x\neq 0\)。\(y=0\) 代入成立，所以 \(y=0\) 是解。
+                    </li>
+                    <li>
+                        设 \(y\neq 0\)。方程写成 \(y'-\dfrac{6}{x}y=-xy^{2}\)。令 \(z=y^{-1}\)，得到 \(z'+\dfrac{6}{x}z=x\)。
+                    </li>
+                    <li>
+                        积分因子 \(x^{6}\)。\((x^{6}z)'=x^{7}\)，所以 \(z=\dfrac{x^{2}}{8}+\dfrac{C}{x^{6}}\)。
+                    </li>
+                    <li>
+                        \(y=\dfrac{8x^{6}}{x^{8}+8C}\)。常数改记以后，通解可写成 \(y=\dfrac{8x^{6}}{x^{8}+C}\)，并保留 \(y=0\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题33（指北第5题）：
+                </strong>
+                求解
+                \[
+                y''-yy'=0.
+                \]
+                常数按正、负、零分开讨论。这题 12/14 做过，并且已经批改。
+                <span class="method-title">
+                    不显含 \(x\)。令 \(p=y'\)，常数按正、负、零分开。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        令 \(p=y'\)，则 \(p\dfrac{\mathrm{d}p}{\mathrm{d}y}-yp=0\)，即 \(p\bigl(\dfrac{\mathrm{d}p}{\mathrm{d}y}-y\bigr)=0\)。
+                    </li>
+                    <li>
+                        \(p=0\) 给出 \(y\) 为常数。代入原方程成立，常数解留下。
+                    </li>
+                    <li>
+                        \(p\neq 0\) 时，\(\dfrac{\mathrm{d}p}{\mathrm{d}y}=y\)，所以 \(p=\dfrac{y^{2}}{2}+k\)。
+                    </li>
+                    <li>
+                        \(k&gt;0\)：写成 \(k=\dfrac12 c^{2}\)（\(c&gt;0\)）。则 \(\dfrac{\mathrm{d}y}{y^{2}+c^{2}}=\dfrac12\mathrm{d}x\)，得到 \(y=c\tan\bigl(\dfrac{c}{2}x+C\bigr)\)。
+                    </li>
+                    <li>
+                        \(k=0\)：\(y'=\dfrac{y^{2}}{2}\)。\(y=0\) 已在常数解中。\(y\neq 0\) 时，\(y=-\dfrac{2}{x+C}\)。
+                    </li>
+                    <li>
+                        \(k&lt;0\)：写成 \(k=-\dfrac12 c^{2}\)（\(c&gt;0\)）。则 \(y'=\dfrac{y^{2}-c^{2}}{2}\)。\(y=\pm c\) 是常数解。其余情形
+                        \[
+                        \frac{1}{2c}\ln\Bigl|\frac{y-c}{y+c}\Bigr|=\frac{x}{2}+C.
+                        \]
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题34（指北第6题）：
+                </strong>
+                求解方程
+                \[
+                f(x)=x\int_{0}^{x}f(t)\,\mathrm{d}t+x.
+                \]
+                <span class="method-title">
+                    先读出 \(f(0)\)，再求导化成微分方程，最后代回积分方程。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        令 \(x=0\)，得 \(f(0)=0\)。
+                    </li>
+                    <li>
+                        记 \(F(x)=\displaystyle\int_0^{x}f(t)\,\mathrm{d}t\)。原方程是 \(f=x(F+1)\)。求导得 \(f'=F+1+xf\)。
+                    </li>
+                    <li>
+                        \(x\neq 0\) 时 \(F+1=f/x\)，所以 \(f'=\dfrac{f}{x}+xf\)。这是一阶线性方程
+                        \[
+                        f'-\Bigl(\frac{1}{x}+x\Bigr)f=0.
+                        \]
+                    </li>
+                    <li>
+                        在 \(x&gt;0\) 上，积分因子取 \(x^{-1}e^{-x^{2}/2}\)，得到 \(f(x)=C_{+}x\,e^{x^{2}/2}\)。在 \(x&lt;0\) 上同样得到 \(f(x)=C_{-}x\,e^{x^{2}/2}\)。
+                    </li>
+                    <li>
+                        原方程右端对连续的 \(f\) 可导，因此 \(f\) 连续可导。\(x\to 0^{+}\) 与 \(x\to 0^{-}\) 时，两侧的函数值和导数值都要接到 \(x=0\)，所以 \(C_{+}=C_{-}\)。记这个公共常数为 \(C\)，则在 \(x\neq 0\) 上 \(f(x)=Cx\,e^{x^{2}/2}\)，并且 \(f(0)=0\)。
+                    </li>
+                    <li>
+                        代回原方程：\(\displaystyle\int_0^{x}Ct\,e^{t^{2}/2}\,\mathrm{d}t=C\bigl(e^{x^{2}/2}-1\bigr)\)，右端变成 \(Cx e^{x^{2}/2}-Cx+x\)。要等于 \(f\)，必须 \(C=1\)。
+                    </li>
+                    <li>
+                        所以 \(f(x)=x e^{x^{2}/2}\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题35（指北第7题）：
+                </strong>
+                已知
+                \[
+                x''+\frac{t}{1-t}x'-\frac{1}{1-t}x=t-1
+                \]
+                的齐次问题有解 \(x_1(t)=e^{t}\)。
+                <ol>
+                    <li>
+                        求方程的另一个线性无关的齐次问题的解；
+                    </li>
+                    <li>
+                        用常数变易法求方程的通解表达式。
+                    </li>
+                </ol>
+                12/19 排过，尚未批改。
+                <span class="method-title">
+                    用刘维尔公式求第二个解，再用常数变易。定义区间不含 \(t=1\)。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        齐次方程的 \(a_1(t)=\dfrac{t}{1-t}\)。在不含 \(1\) 的区间上，可取 \(x_2=x_1\displaystyle\int x_1^{-2}\exp\bigl(-\int a_1\bigr)\,\mathrm{d}t\)。
+                    </li>
+                    <li>
+                        取 \(t&lt;1\)。计算得 \(x_2=e^{t}\displaystyle\int(1-t)e^{-t}\,\mathrm{d}t=t\)。直接代入齐次方程，\(x=t\) 确实是解，并且与 \(e^{t}\) 线性无关。
+                    </li>
+                    <li>
+                        \(W[e^{t},t]=e^{t}(1-t)\)。非齐次右端是 \(t-1\)。
+                    </li>
+                    <li>
+                        \(c_1'=\dfrac{t}{e^{t}}\)，取 \(c_1=-(t+1)e^{-t}\)。\(c_2'=-1\)，取 \(c_2=-t\)。
+                    </li>
+                    <li>
+                        特解 \(c_1 e^{t}+c_2 t=-t^{2}-t-1\)。其中 \(-t\) 可以并进齐次通解，特解可取 \(-t^{2}-1\)。
+                    </li>
+                    <li>
+                        通解 \(x=c_1 e^{t}+c_2 t-t^{2}-1\)。在 \(t&gt;1\) 的区间上同样使用，只是刘维尔公式里的绝对值要按该区间重写。\(t=1\) 是系数的奇点，不放进同一个解区间。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题36（指北第8题）：
+                </strong>
+                若 \(y\) 满足 \(y'=y^{2}\) 和初值条件 \(y(0)=y_0\neq 0\)，证明这个初值问题的解的存在区间也是半无限区间，即 \((a,+\infty)\) 或 \((-\infty,b)\)，其中 \(a,b\) 为常数。
+                <span class="method-title">
+                    先求出显式解，再看解在哪一点趋于无穷。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        \(y_0\neq 0\)，所以 \(y=0\) 不是这个初值问题的解。分离得 \(\dfrac{\mathrm{d}y}{y^{2}}=\mathrm{d}x\)。
+                    </li>
+                    <li>
+                        积分并用初值得 \(y=\dfrac{y_0}{1-y_0 x}\)。
+                    </li>
+                    <li>
+                        \(y_0&gt;0\) 时，分母在 \(x=\dfrac{1}{y_0}&gt;0\) 处为 \(0\)，解向右不能越过这一点，向左可以延拓到 \(-\infty\)。存在区间是 \(\bigl(-\infty,\dfrac{1}{y_0}\bigr)\)。
+                    </li>
+                    <li>
+                        \(y_0&lt;0\) 时，分母在 \(x=\dfrac{1}{y_0}&lt;0\) 处为 \(0\)，解向左不能越过这一点，向右可以延拓到 \(+\infty\)。存在区间是 \(\bigl(\dfrac{1}{y_0},+\infty\bigr)\)。
+                    </li>
+                    <li>
+                        两种情形都是一端有限、一端无限，所以是半无限区间。
+                    </li>
+                </ol>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="original-question">
+                <strong>
+                    题37（指北第9题，防满分题）：
+                </strong>
+                \[
+                y'+ay=f(x),
+                \]
+                其中 \(a>0\) 为常数，\(f(x)\) 以 \(2\pi\) 为周期。证明方程一定有且只有一个以 \(2\pi\) 为周期的解，并求出这个解。
+                <span class="method-title">
+                    先证周期解至多一个，再把这个解写出来。
+                </span>
+            </div>
+            <div class="combined-block">
+                <ol>
+                    <li>
+                        题面没有写明 \(f\) 连续。下面假设 \(f\) 连续，这样经典解的存在性讨论才能成立。齐次方程 \(y'+ay=0\) 的解是 \(Ce^{-ax}\)。\(a&gt;0\) 时，它以 \(2\pi\) 为周期，只能 \(C=0\)。
+                    </li>
+                    <li>
+                        若有两个 \(2\pi\) 周期解，它们的差是齐次方程的周期解，因此差为 \(0\)。周期解至多一个。
+                    </li>
+                    <li>
+                        通解写成 \(y(x)=e^{-ax}\Bigl(c+\displaystyle\int_0^{x}e^{as}f(s)\,\mathrm{d}s\Bigr)\)。
+                    </li>
+                    <li>
+                        令 \(y(2\pi)=y(0)\)，得到
+                        \[
+                        c=\frac{\displaystyle\int_0^{2\pi}e^{as}f(s)\,\mathrm{d}s}{e^{2\pi a}-1}.
+                        \]
+                    </li>
+                    <li>
+                        把这个 \(c\) 代回通解，得到一个解，并且 \(y(2\pi)=y(0)\)。再令 \(z(x)=y(x+2\pi)-y(x)\)。因为 \(f\) 以 \(2\pi\) 为周期，\(z\) 满足齐次方程，且 \(z(0)=0\)，所以 \(z\equiv 0\)。这个解以 \(2\pi\) 为周期。
+                    </li>
+                    <li>
+                        因此周期解存在且唯一，表达式就是上面选定 \(c\) 以后的 \(y(x)\)。
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<!-- 底部悬浮打卡区 -->
+    <div class="bottom-log-bar">
+        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
+        <button onclick="addLog()">打卡</button>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script src="courses.js?v=round2b"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+        function addLog() {
+            var input = document.getElementById('log-input');
+            var text = input.value.trim();
+            if (text === '') return;
+            alert('✅ 打卡成功：\n' + text);
+            input.value = '';
+        }
+
+        function handleLogEnter(e) {
+            if (e.key === 'Enter') addLog();
+        }
+    </script>
+</body>
+</html>
