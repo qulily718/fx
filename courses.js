@@ -71,6 +71,14 @@
         ".cal-legend .todo.round2,.legend .dot.todo.round2{background:#f5b7b1;}" +
         ".cal-legend .done.round2,.legend .dot.done.round2{background:#abebc6;}" +
         ".cal-legend .graded.round2,.legend .dot.graded.round2{background:linear-gradient(to bottom,#abebc6 0 66.666%,#d7bde2 66.666% 100%);}" +
+        ".cal-day.summary,.day.summary,.cal-day.current.summary,.day.today.summary," +
+        ".cal-day.round2.summary,.day.round2.summary,.cal-day.round2.done.summary,.day.round2.done.summary," +
+        ".cal-day.round2.todo.summary,.day.round2.todo.summary,.cal-day.graded.summary,.day.graded.summary," +
+        ".cal-day.round2.graded.summary,.day.round2.graded.summary{" +
+        "background:#e0b422!important;color:#5c4810!important;border-color:#c49612!important;font-weight:700;cursor:pointer;}" +
+        ".cal-day.summary:hover,.day.summary:hover,.cal-day.round2.summary:hover,.day.round2.summary:hover{" +
+        "background:#c99612!important;color:#fff!important;}" +
+        ".cal-legend .summary,.legend .dot.summary{background:#e0b422;}" +
         ".legend span,.cal-legend span{white-space:nowrap;}";
     document.head.appendChild(style);
 
@@ -85,8 +93,53 @@
         var key = btn.getAttribute("data-key");
         if (key && /^\d{8}$/.test(key)) return key;
         var file = btn.getAttribute("data-file") || "";
-        var matched = file.match(/^(\d{8})\.html$/);
+        var matched = file.match(/^(?:ode|dm)?(\d{8})\.html$/i);
         return matched ? matched[1] : "";
+    }
+
+    var summaryKeys = {};
+    var summaryLoading = {};
+
+    function ensureSummaryKey(courseId) {
+        if (!courseId || summaryKeys[courseId] || summaryLoading[courseId]) return;
+        summaryLoading[courseId] = true;
+        fetch(byId(courseId).days, { cache: "no-store" })
+            .then(function (res) { return res.ok ? res.json() : []; })
+            .then(function (list) {
+                var last = "";
+                if (Array.isArray(list)) {
+                    list.forEach(function (key) {
+                        key = String(key);
+                        if (/^\d{8}$/.test(key) && key > last) last = key;
+                    });
+                }
+                summaryKeys[courseId] = last;
+                summaryLoading[courseId] = false;
+                paintCalendarMarks();
+            })
+            .catch(function () {
+                summaryLoading[courseId] = false;
+            });
+    }
+
+    function paintSummary() {
+        var courseId = shownCourseId();
+        ensureSummaryKey(courseId);
+        var last = summaryKeys[courseId] || "";
+        document.querySelectorAll(".cal-day, .day").forEach(function (btn) {
+            var key = dayKey(btn);
+            btn.classList.toggle("summary", !!(last && key === last));
+        });
+        document.querySelectorAll(".cal-legend, .legend").forEach(function (legend) {
+            if (legend.querySelector(".summary-legend")) return;
+            var span = document.createElement("span");
+            span.className = "summary-legend";
+            var dot = document.createElement("i");
+            dot.className = (legend.classList.contains("legend") ? "dot " : "") + "summary";
+            span.appendChild(dot);
+            span.appendChild(document.createTextNode("总结篇"));
+            legend.appendChild(span);
+        });
     }
 
     function paintRound2() {
@@ -118,9 +171,14 @@
         });
     }
 
-    function startRound2Paint() {
+    function paintCalendarMarks() {
         paintRound2();
-        var observer = new MutationObserver(function () { paintRound2(); });
+        paintSummary();
+    }
+
+    function startRound2Paint() {
+        paintCalendarMarks();
+        var observer = new MutationObserver(function () { paintCalendarMarks(); });
         observer.observe(document.documentElement, { childList: true, subtree: true });
     }
 
