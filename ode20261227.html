@@ -25,7 +25,7 @@
             background-color: var(--bg-color);
             color: var(--text-color);
             line-height: 1.7;
-            padding-bottom: 70px; /* 给底部悬浮栏留出空间 */
+            padding-bottom: 24px;
         }
 
         /* === 顶部粘性导航 === */
@@ -276,45 +276,6 @@
         ol { padding-left: 20px; margin-bottom: 10px; }
         li { margin-bottom: 8px; }
 
-        /* === 底部固定打卡栏 === */
-        .bottom-log-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background-color: #2c3e50;
-            color: #ecf0f1;
-            padding: 10px 15px;
-            display: flex;
-            gap: 10px;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
-            z-index: 100;
-            box-sizing: border-box;
-            align-items: center;
-        }
-
-        .bottom-log-bar input {
-            flex: 1;
-            padding: 10px;
-            border-radius: 5px;
-            border: none;
-            font-size: 0.95em;
-            outline: none;
-        }
-
-        .bottom-log-bar button {
-            padding: 10px 18px;
-            background-color: #2ecc71;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 0.95em;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        
-        .bottom-log-bar button:active { background-color: #27ae60; }
 
     </style>
 </head>
@@ -490,14 +451,9 @@
 </main>
 
 
-<!-- 底部悬浮打卡区 -->
-    <div class="bottom-log-bar">
-        <input type="text" id="log-input" placeholder="记录今天做错的题..." onkeypress="handleLogEnter(event)">
-        <button onclick="addLog()">打卡</button>
-    </div>
 
     <!-- JavaScript 交互逻辑 -->
-    <script src="courses.js?v=summary1"></script>
+    <script src="courses.js?v=dmdefault1"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -755,17 +711,6 @@
             });
         });
 
-        function addLog() {
-            var input = document.getElementById('log-input');
-            var text = input.value.trim();
-            if (text === '') return;
-            alert('✅ 打卡成功：\n' + text);
-            input.value = '';
-        }
-
-        function handleLogEnter(e) {
-            if (e.key === 'Enter') addLog();
-        }
     </script>
 </body>
 </html>

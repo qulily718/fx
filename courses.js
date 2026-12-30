@@ -5,7 +5,7 @@
         { id: "dm", name: "离散", prefix: "dm", days: "dm-days.json", status: "dm-status.json" }
     ];
 
-    var DEFAULT_COURSE = "ode";
+    var DEFAULT_COURSE = "dm";
 
     function byId(id) {
         for (var i = 0; i < COURSES.length; i++) {
