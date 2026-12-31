@@ -2,7 +2,8 @@
     var COURSES = [
         { id: "fx", name: "数分", prefix: "", days: "days.json", status: "status.json" },
         { id: "ode", name: "常微分", prefix: "ode", days: "ode-days.json", status: "ode-status.json" },
-        { id: "dm", name: "离散", prefix: "dm", days: "dm-days.json", status: "dm-status.json" }
+        { id: "dm", name: "离散", prefix: "dm", days: "dm-days.json", status: "dm-status.json" },
+        { id: "phy", name: "大物", prefix: "phy", days: "phy-days.json", status: "phy-status.json" }
     ];
 
     var DEFAULT_COURSE = "fx";
@@ -15,12 +16,13 @@
     }
 
     function fromLocation() {
-        var q = (location.search || "").match(/[?&]course=(fx|ode|dm)\b/);
+        var q = (location.search || "").match(/[?&]course=(fx|ode|dm|phy)\b/);
         if (q) return byId(q[1]);
         var path = location.pathname || "";
         var file = path.split("/").pop() || "";
         if (/^ode\d{8}\.html$/i.test(file)) return byId("ode");
         if (/^dm\d{8}\.html$/i.test(file)) return byId("dm");
+        if (/^phy\d{8}\.html$/i.test(file)) return byId("phy");
         if (/^\d{8}\.html$/i.test(file)) return byId("fx");
         return byId(DEFAULT_COURSE);
     }
@@ -93,7 +95,7 @@
         var key = btn.getAttribute("data-key");
         if (key && /^\d{8}$/.test(key)) return key;
         var file = btn.getAttribute("data-file") || "";
-        var matched = file.match(/^(?:ode|dm)?(\d{8})\.html$/i);
+        var matched = file.match(/^(?:ode|dm|phy)?(\d{8})\.html$/i);
         return matched ? matched[1] : "";
     }
 

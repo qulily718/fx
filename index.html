@@ -190,7 +190,7 @@
         <div class="loading" id="boot">正在打开今日复习…</div>
     </div>
 
-    <script src="courses.js?v=fxdefault1"></script>
+    <script src="courses.js?v=phy1"></script>
     <script>
         (function () {
             var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
@@ -406,7 +406,7 @@
 
             function openTodayOrCalendar() {
                 // 从 404 进来，或地址里已经指定课程：只显示该课程的日历，不跳进日期页
-                if (wantCalendarOnly() || /[?&]course=(fx|ode|dm)\b/.test(location.search)) {
+                if (wantCalendarOnly() || /[?&]course=(fx|ode|dm|phy)\b/.test(location.search)) {
                     course = window.fxCourseFromLocation();
                     if (location.hash === "#calendar" || /(?:\?|&)calendar=1(?:&|$)/.test(location.search)) {
                         var url = course.id === window.FX_DEFAULT_COURSE ? "index.html" : "index.html?course=" + course.id;

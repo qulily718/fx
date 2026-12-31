@@ -2305,7 +2305,7 @@
 
 
     <!-- JavaScript 交互逻辑 -->
-    <script src="courses.js?v=fxdefault1"></script>
+    <script src="courses.js?v=phy1"></script>
     <script>
         (function () {
             var table = document.getElementById('problem-cover-table');
@@ -2379,7 +2379,7 @@
 
                 var parts = (location.pathname || '').split('/').filter(Boolean);
                 var last = parts.length ? parts[parts.length - 1] : '';
-                var m = last.match(/^(?:ode|dm)?(\d{8})(?:\.html)?$/i);
+                var m = last.match(/^(?:ode|dm|phy)?(\d{8})(?:\.html)?$/i);
                 if (m) return m[1];
 
                 // 兜底：从标题里取

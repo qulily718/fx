@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-date="20270101">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>大学物理复习 - 2027-01-01</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --accent-color: #3498db;
+            --nav-bg: #2c3e50;
+            --nav-text: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding-bottom: 24px;
+        }
+
+        /* === 顶部粘性导航 === */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 12px 15px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .date-picker-wrap {
+            position: relative;
+        }
+
+        .date-picker-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.35);
+            color: var(--nav-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .date-picker-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .date-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 300px;
+            background: #fff;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 12px;
+            z-index: 120;
+        }
+        .date-panel.show { display: block; }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .cal-nav h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .cal-nav button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f4f7f6;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .cal-nav button:hover { background: #e4ebe9; }
+
+        .cal-dow, .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-dow {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day.disabled {
+            background: #eef1f0;
+            color: #b0b8b8;
+            cursor: not-allowed;
+        }
+        .cal-day.enabled {
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.enabled:hover { background: #3498db; }
+        .cal-day.done {
+            background: #27ae60;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.done:hover { background: #219150; }
+        .cal-day.todo {
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cal-day.todo:hover { background: #c0392b; }
+        .cal-day.current {
+            background: #3498db !important;
+            color: #fff !important;
+            outline: 2px solid #e74c3c;
+            outline-offset: 1px;
+            font-weight: 700;
+        }
+        .cal-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: #95a5a6;
+        }
+        .cal-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        .cal-legend .on { background: #2c3e50; }
+        .cal-legend .off { background: #eef1f0; }
+        .cal-legend .cur { background: #3498db; outline: 1px solid #e74c3c; }
+        .cal-legend .done { background: #27ae60; }
+        .cal-legend .todo { background: #e74c3c; }
+
+        /* === 主内容区 === */
+        .main-content {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: block;
+            animation: fadeIn 0.3s;
+            margin-bottom: 28px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 今日练习题置顶 === */
+        .today-practice-box {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);
+        }
+        .today-practice-box h2 {
+            color: #e67e22;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-question-item {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .today-question-item:last-child { margin-bottom: 0; }
+
+        /* === 题库卡片 (手机端单列铺满) === */
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 15px; font-size: 1.3em;}
+        
+        .question-card { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-left: 4px solid var(--accent-color); }
+        .original-question { background-color: #fdfbf7; padding: 12px; border-radius: 5px; border: 1px dashed #f39c12; margin-bottom: 12px; font-size: 0.95em; }
+        .method-title { font-weight: bold; color: #e67e22; font-size: 1em; margin-top: 8px; display: block; }
+        .knowledge-review { background-color: #e3f2fd; padding: 12px; border-radius: 5px; border-left: 3px solid #2196f3; margin-bottom: 12px; font-size: 0.9em; }
+        .combined-block { background-color: #e8f8f5; padding: 15px; border-radius: 5px; border-left: 3px solid #2ecc71; margin-top: 15px; }
+        .combined-block h4 { margin-top: 0; color: #27ae60; font-size: 1em; border-bottom: 1px dashed #2ecc71; padding-bottom: 8px; margin-bottom: 12px; }
+        .practice-question { font-weight: 500; background-color: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.95em; }
+        .highlight { color: #c0392b; font-weight: bold; }
+
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig img {
+            display: block;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .region-note {
+            font-size: 0.88em;
+            color: #444;
+            background: #eef6fb;
+            border-left: 3px solid #3498db;
+            padding: 8px 10px;
+            margin: 10px 0 4px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 列表项手机端适配 */
+        ol { padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 8px; }
+
+
+
+        .summary-box { background: #fff; border-left: 4px solid #e67e22; border-radius: 6px; padding: 12px 14px; font-size: 0.92em; margin-bottom: 16px; }
+        .summary-box p { margin: 8px 0 0; }
+        .cover-wrap { overflow-x: auto; }
+        .cover-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86em; background: #fff; }
+        .cover-table th, .cover-table td { border: 1px solid #f0d7a8; padding: 6px 7px; text-align: left; vertical-align: top; }
+        .cover-table th { background: #fff4dc; color: #8a5a12; font-weight: 600; }
+        .sortable-table th { cursor: pointer; user-select: none; white-space: nowrap; }
+        .sortable-table th[aria-sort="ascending"]::after { content: " ↑"; }
+        .sortable-table th[aria-sort="descending"]::after { content: " ↓"; }
+
+        .jump-no { color: #1a5fb4; font-weight: 700; text-decoration: none; }
+        .jump-no.paper-2014, .explain-box h3.paper-2014 { color: #0b57d0; }
+        .jump-no.paper-2011, .explain-box h3.paper-2011 { color: #9a3412; }
+        .jump-no.paper-2017, .explain-box h3.paper-2017 { color: #6d28d9; }
+        .jump-no.paper-2022, .explain-box h3.paper-2022 { color: #0f766e; }
+        .jump-no.paper-2023, .explain-box h3.paper-2023 { color: #be185d; }
+        .need-check { color: #c0392b; font-weight: 600; }
+        .ans { color: #1b7f3a; font-weight: 700; }
+        .subq { margin: 14px 0 6px; font-weight: 700; color: #1a5276; }
+        .jump-no:hover { text-decoration: underline; }
+        .paper-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.88em; }
+        .paper-legend span { font-weight: 700; }
+        .paper-legend .paper-2014 { color: #0b57d0; }
+        .paper-legend .paper-2011 { color: #9a3412; }
+        .paper-legend .paper-2017 { color: #6d28d9; }
+        .paper-legend .paper-2022 { color: #0f766e; }
+        .paper-legend .paper-2023 { color: #be185d; }
+        .explain-title { margin: 8px 0 6px; font-size: 1.12em; color: #1a5fb4; }
+        .explain-lead { color: #555; font-size: 0.92em; margin-bottom: 12px; }
+        .explain-box { background: #fff; border: 1px solid #d5e4f5; border-left: 4px solid #3498db; border-radius: 6px; padding: 12px 14px; margin: 12px 0; scroll-margin-top: 72px; overflow-x: auto; }
+        .summary-box { overflow-x: auto; }
+        .explain-box:target { border-color: #f0b429; box-shadow: 0 0 0 2px rgba(240, 180, 41, 0.35); }
+        .explain-box h3 { font-size: 1.02em; margin-bottom: 8px; color: #1f4e79; }
+        .explain-box p { margin: 6px 0; }
+        .explain-box .stem { background: #f7fbff; padding: 6px 8px; border-radius: 4px; }
+        .explain-box ol { margin: 6px 0 6px 1.3em; }
+        .explain-box li { margin: 4px 0; }
+        #problem-cover-table { scroll-margin-top: 72px; }
+        .region-fig {
+            margin: 12px 0 14px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 8px 8px;
+            border: 1px solid #e5ebe9;
+        }
+        .region-fig svg {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig img {
+            display: block;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            margin: 0 auto;
+        }
+        .region-fig .fig-cap {
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+        .stem-fig {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 10px 14px;
+            align-items: start;
+            margin: 6px 0 10px;
+        }
+        .stem-fig .stem { margin: 0; }
+        .stem-fig .region-fig { margin: 0; }
+        .stem-fig .region-fig img {
+            max-width: 100%;
+            width: auto;
+            height: auto;
+        }
+        @media (max-width: 700px) {
+            .stem-fig { grid-template-columns: 1fr; }
+        }
+    
+    </style>
+</head>
+<body>
+    <header class="top-nav">
+        <div class="top-nav-title">大学物理复习</div>
+        <div class="date-picker-wrap">
+            <button type="button" class="date-picker-btn" id="date-toggle" data-page-date="20270101">2027-01-01 ▾</button>
+            <div class="date-panel" id="date-panel"></div>
+        </div>
+    </header>
+    <main class="main-content">
+      <div id="sec-01-01" class="content-section">
+        <div class="today-practice-box">
+            <h2>2027-01-01 真题统计</h2>
+            <p style="color:#666;font-size:0.9em;margin-bottom:12px;">这一页放大学物理下五份期末卷的统计和逐题讲解。点统计表里的题号，可以跳到该题的知识点、破题思路和解题步骤。</p>
+        </div>
+        <div class="summary-box">
+            <p>下表统计 2023–2024、2022–2023、2017–2018、2014–2015、2011–2012 五份大学物理（下）期末卷。题号按年份从近到远连续编排，卷面一栏保留原卷年份和原题号。同一知识点出现多次时，本页比例按本表计数。五份卷的题号各用一种颜色，本页比例里也能看出题号属于哪张卷。卷面缺数据的地方，红字写在该题讲解里。</p>
+            <p class="paper-legend"><span class="paper-2023">2023–2024</span><span class="paper-2022">2022–2023</span><span class="paper-2017">2017–2018</span><span class="paper-2014">2014–2015</span><span class="paper-2011">2011–2012</span></p>
+            <div class="cover-wrap">
+            <table class="cover-table sortable-table" id="problem-cover-table">
+                <thead>
+                    <tr><th>题号</th><th>卷面</th><th>知识点</th><th>本页比例</th></tr>
+                </thead>
+                <tbody>
+<tr><td><a class="jump-no paper-2023" href="#explain-1">1</a></td><td>2023 A 计算 1</td><td>电场叠加</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-1">1</a>、<a class="jump-no paper-2017" href="#explain-61">61</a>、<a class="jump-no paper-2011" href="#explain-114">114</a>、<a class="jump-no paper-2011" href="#explain-122">122</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-2">2</a></td><td>2023 A 计算 2</td><td>互感</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-2">2</a>、<a class="jump-no paper-2014" href="#explain-85">85</a>、<a class="jump-no paper-2011" href="#explain-117">117</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-3">3</a></td><td>2023 A 计算 3</td><td>光栅缺级</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-3">3</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-4">4</a></td><td>2023 A 填空 1</td><td>电势</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-4">4</a>、<a class="jump-no paper-2022" href="#explain-42">42</a>、<a class="jump-no paper-2017" href="#explain-63">63</a>、<a class="jump-no paper-2014" href="#explain-91">91</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-5">5</a></td><td>2023 A 填空 2</td><td>磁场叠加</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-5">5</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-6">6</a></td><td>2023 A 填空 3</td><td>位移电流</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-6">6</a>、<a class="jump-no paper-2014" href="#explain-95">95</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-7">7</a></td><td>2023 A 填空 4</td><td>迈克耳孙干涉</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-7">7</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-8">8</a></td><td>2023 A 填空 5</td><td>单缝衍射</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-8">8</a>、<a class="jump-no paper-2022" href="#explain-39">39</a>、<a class="jump-no paper-2022" href="#explain-44">44</a>、<a class="jump-no paper-2017" href="#explain-77">77</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-9">9</a></td><td>2023 A 选择 1</td><td>介质中的高斯定理</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-9">9</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-10">10</a></td><td>2023 A 选择 2</td><td>电容器能量</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-10">10</a>、<a class="jump-no paper-2017" href="#explain-72">72</a>、<a class="jump-no paper-2011" href="#explain-106">106</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-11">11</a></td><td>2023 A 选择 3</td><td>电容器</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-11">11</a>、<a class="jump-no paper-2022" href="#explain-55">55</a>、<a class="jump-no paper-2014" href="#explain-92">92</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-12">12</a></td><td>2023 A 选择 4</td><td>带电粒子圆周运动</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-12">12</a>、<a class="jump-no paper-2022" href="#explain-40">40</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-13">13</a></td><td>2023 A 选择 5</td><td>动生电动势</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-13">13</a>、<a class="jump-no paper-2022" href="#explain-54">54</a>、<a class="jump-no paper-2017" href="#explain-65">65</a>、<a class="jump-no paper-2014" href="#explain-84">84</a>、<a class="jump-no paper-2011" href="#explain-123">123</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-14">14</a></td><td>2023 A 选择 6</td><td>运动电荷的磁场</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-14">14</a>、<a class="jump-no paper-2014" href="#explain-93">93</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-15">15</a></td><td>2023 A 选择 7</td><td>感生电场</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-15">15</a>、<a class="jump-no paper-2022" href="#explain-50">50</a>、<a class="jump-no paper-2014" href="#explain-101">101</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-16">16</a></td><td>2023 A 选择 8</td><td>波长测量</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-16">16</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-17">17</a></td><td>2023 A 选择 9</td><td>布儒斯特角</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-17">17</a>、<a class="jump-no paper-2022" href="#explain-47">47</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-18">18</a></td><td>2023 A 选择 10</td><td>偏振</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-18">18</a>、<a class="jump-no paper-2022" href="#explain-46">46</a>、<a class="jump-no paper-2017" href="#explain-67">67</a>、<a class="jump-no paper-2014" href="#explain-87">87</a>、<a class="jump-no paper-2011" href="#explain-110">110</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-19">19</a></td><td>2023 A 选择 11</td><td>劈尖干涉</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-19">19</a>、<a class="jump-no paper-2022" href="#explain-56">56</a>、<a class="jump-no paper-2017" href="#explain-59">59</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-20">20</a></td><td>2023 A 选择 12</td><td>牛顿环</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-20">20</a>、<a class="jump-no paper-2017" href="#explain-76">76</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-21">21</a></td><td>2023 A 选择 13</td><td>双缝干涉</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-21">21</a>、<a class="jump-no paper-2022" href="#explain-33">33</a>、<a class="jump-no paper-2022" href="#explain-38">38</a>、<a class="jump-no paper-2014" href="#explain-96">96</a>、<a class="jump-no paper-2011" href="#explain-118">118</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-22">22</a></td><td>2023 A 选择 14</td><td>光程差</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-22">22</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-23">23</a></td><td>2023 A 选择 15</td><td>相对论能量</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-23">23</a>、<a class="jump-no paper-2022" href="#explain-48">48</a>、<a class="jump-no paper-2017" href="#explain-69">69</a>、<a class="jump-no paper-2014" href="#explain-98">98</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-24">24</a></td><td>2023 A 选择 16</td><td>相对论假设</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-24">24</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-25">25</a></td><td>2023 A 选择 17</td><td>长度收缩</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-25">25</a>、<a class="jump-no paper-2014" href="#explain-89">89</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-26">26</a></td><td>2023 A 选择 18</td><td>光电效应</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-26">26</a>、<a class="jump-no paper-2017" href="#explain-79">79</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-27">27</a></td><td>2023 A 选择 19</td><td>物质波</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-27">27</a>、<a class="jump-no paper-2011" href="#explain-121">121</a>）</td></tr><tr><td><a class="jump-no paper-2023" href="#explain-28">28</a></td><td>2023 A 选择 20</td><td>不确定关系</td><td>1/125（题 <a class="jump-no paper-2023" href="#explain-28">28</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-29">29</a></td><td>2022 试卷 选择 1</td><td>交流发电机</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-29">29</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-30">30</a></td><td>2022 试卷 选择 2</td><td>光栅</td><td>4/125（题 <a class="jump-no paper-2022" href="#explain-30">30</a>、<a class="jump-no paper-2017" href="#explain-66">66</a>、<a class="jump-no paper-2014" href="#explain-102">102</a>、<a class="jump-no paper-2011" href="#explain-124">124</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-31">31</a></td><td>2022 试卷 选择 3</td><td>电磁感应</td><td>3/125（题 <a class="jump-no paper-2022" href="#explain-31">31</a>、<a class="jump-no paper-2017" href="#explain-58">58</a>、<a class="jump-no paper-2011" href="#explain-116">116</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-32">32</a></td><td>2022 试卷 选择 4</td><td>时间膨胀</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-32">32</a>、<a class="jump-no paper-2011" href="#explain-120">120</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-33">33</a></td><td>2022 试卷 选择 5</td><td>双缝干涉</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-21">21</a>、<a class="jump-no paper-2022" href="#explain-33">33</a>、<a class="jump-no paper-2022" href="#explain-38">38</a>、<a class="jump-no paper-2014" href="#explain-96">96</a>、<a class="jump-no paper-2011" href="#explain-118">118</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-34">34</a></td><td>2022 试卷 选择 6</td><td>电介质</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-34">34</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-35">35</a></td><td>2022 试卷 选择 7</td><td>薄膜干涉</td><td>3/125（题 <a class="jump-no paper-2022" href="#explain-35">35</a>、<a class="jump-no paper-2014" href="#explain-86">86</a>、<a class="jump-no paper-2011" href="#explain-109">109</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-36">36</a></td><td>2022 试卷 选择 8</td><td>洛伦兹力</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-36">36</a>、<a class="jump-no paper-2011" href="#explain-107">107</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-37">37</a></td><td>2022 试卷 选择 9</td><td>夫琅禾费衍射</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-37">37</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-38">38</a></td><td>2022 试卷 选择 10</td><td>双缝干涉</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-21">21</a>、<a class="jump-no paper-2022" href="#explain-33">33</a>、<a class="jump-no paper-2022" href="#explain-38">38</a>、<a class="jump-no paper-2014" href="#explain-96">96</a>、<a class="jump-no paper-2011" href="#explain-118">118</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-39">39</a></td><td>2022 试卷 选择 11</td><td>单缝衍射</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-8">8</a>、<a class="jump-no paper-2022" href="#explain-39">39</a>、<a class="jump-no paper-2022" href="#explain-44">44</a>、<a class="jump-no paper-2017" href="#explain-77">77</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-40">40</a></td><td>2022 试卷 选择 12</td><td>带电粒子圆周运动</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-12">12</a>、<a class="jump-no paper-2022" href="#explain-40">40</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-41">41</a></td><td>2022 试卷 选择 13</td><td>相对论动量</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-41">41</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-42">42</a></td><td>2022 试卷 选择 14</td><td>电势</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-4">4</a>、<a class="jump-no paper-2022" href="#explain-42">42</a>、<a class="jump-no paper-2017" href="#explain-63">63</a>、<a class="jump-no paper-2014" href="#explain-91">91</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-43">43</a></td><td>2022 试卷 选择 15</td><td>磁场高斯定理</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-43">43</a>、<a class="jump-no paper-2022" href="#explain-53">53</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-44">44</a></td><td>2022 试卷 选择 16</td><td>单缝衍射</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-8">8</a>、<a class="jump-no paper-2022" href="#explain-39">39</a>、<a class="jump-no paper-2022" href="#explain-44">44</a>、<a class="jump-no paper-2017" href="#explain-77">77</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-45">45</a></td><td>2022 试卷 选择 17</td><td>毕奥-萨伐尔定律</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-45">45</a>、<a class="jump-no paper-2017" href="#explain-57">57</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-46">46</a></td><td>2022 试卷 选择 18</td><td>偏振</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-18">18</a>、<a class="jump-no paper-2022" href="#explain-46">46</a>、<a class="jump-no paper-2017" href="#explain-67">67</a>、<a class="jump-no paper-2014" href="#explain-87">87</a>、<a class="jump-no paper-2011" href="#explain-110">110</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-47">47</a></td><td>2022 试卷 选择 19</td><td>布儒斯特角</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-17">17</a>、<a class="jump-no paper-2022" href="#explain-47">47</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-48">48</a></td><td>2022 试卷 选择 20</td><td>相对论能量</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-23">23</a>、<a class="jump-no paper-2022" href="#explain-48">48</a>、<a class="jump-no paper-2017" href="#explain-69">69</a>、<a class="jump-no paper-2014" href="#explain-98">98</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-49">49</a></td><td>2022 试卷 判断 1</td><td>偏振反射</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-49">49</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-50">50</a></td><td>2022 试卷 判断 2</td><td>感生电场</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-15">15</a>、<a class="jump-no paper-2022" href="#explain-50">50</a>、<a class="jump-no paper-2014" href="#explain-101">101</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-51">51</a></td><td>2022 试卷 判断 3</td><td>电势与场强</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-51">51</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-52">52</a></td><td>2022 试卷 判断 4</td><td>光程</td><td>1/125（题 <a class="jump-no paper-2022" href="#explain-52">52</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-53">53</a></td><td>2022 试卷 判断 5</td><td>磁场高斯定理</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-43">43</a>、<a class="jump-no paper-2022" href="#explain-53">53</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-54">54</a></td><td>2022 试卷 计算 1</td><td>动生电动势</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-13">13</a>、<a class="jump-no paper-2022" href="#explain-54">54</a>、<a class="jump-no paper-2017" href="#explain-65">65</a>、<a class="jump-no paper-2014" href="#explain-84">84</a>、<a class="jump-no paper-2011" href="#explain-123">123</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-55">55</a></td><td>2022 试卷 计算 2</td><td>电容器</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-11">11</a>、<a class="jump-no paper-2022" href="#explain-55">55</a>、<a class="jump-no paper-2014" href="#explain-92">92</a>）</td></tr><tr><td><a class="jump-no paper-2022" href="#explain-56">56</a></td><td>2022 试卷 计算 3</td><td>劈尖干涉</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-19">19</a>、<a class="jump-no paper-2022" href="#explain-56">56</a>、<a class="jump-no paper-2017" href="#explain-59">59</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-57">57</a></td><td>2017 A 计算 1</td><td>毕奥-萨伐尔定律</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-45">45</a>、<a class="jump-no paper-2017" href="#explain-57">57</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-58">58</a></td><td>2017 A 计算 2</td><td>电磁感应</td><td>3/125（题 <a class="jump-no paper-2022" href="#explain-31">31</a>、<a class="jump-no paper-2017" href="#explain-58">58</a>、<a class="jump-no paper-2011" href="#explain-116">116</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-59">59</a></td><td>2017 A 计算 3</td><td>劈尖干涉</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-19">19</a>、<a class="jump-no paper-2022" href="#explain-56">56</a>、<a class="jump-no paper-2017" href="#explain-59">59</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-60">60</a></td><td>2017 A 计算 4</td><td>洛伦兹变换</td><td>1/125（题 <a class="jump-no paper-2017" href="#explain-60">60</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-61">61</a></td><td>2017 A 填空 1</td><td>电场叠加</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-1">1</a>、<a class="jump-no paper-2017" href="#explain-61">61</a>、<a class="jump-no paper-2011" href="#explain-114">114</a>、<a class="jump-no paper-2011" href="#explain-122">122</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-62">62</a></td><td>2017 A 填空 2</td><td>高斯定理</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-62">62</a>、<a class="jump-no paper-2014" href="#explain-81">81</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-63">63</a></td><td>2017 A 填空 3</td><td>电势</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-4">4</a>、<a class="jump-no paper-2022" href="#explain-42">42</a>、<a class="jump-no paper-2017" href="#explain-63">63</a>、<a class="jump-no paper-2014" href="#explain-91">91</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-64">64</a></td><td>2017 A 填空 4</td><td>电位移</td><td>1/125（题 <a class="jump-no paper-2017" href="#explain-64">64</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-65">65</a></td><td>2017 A 填空 5</td><td>动生电动势</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-13">13</a>、<a class="jump-no paper-2022" href="#explain-54">54</a>、<a class="jump-no paper-2017" href="#explain-65">65</a>、<a class="jump-no paper-2014" href="#explain-84">84</a>、<a class="jump-no paper-2011" href="#explain-123">123</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-66">66</a></td><td>2017 A 填空 6</td><td>光栅</td><td>4/125（题 <a class="jump-no paper-2022" href="#explain-30">30</a>、<a class="jump-no paper-2017" href="#explain-66">66</a>、<a class="jump-no paper-2014" href="#explain-102">102</a>、<a class="jump-no paper-2011" href="#explain-124">124</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-67">67</a></td><td>2017 A 填空 7</td><td>偏振</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-18">18</a>、<a class="jump-no paper-2022" href="#explain-46">46</a>、<a class="jump-no paper-2017" href="#explain-67">67</a>、<a class="jump-no paper-2014" href="#explain-87">87</a>、<a class="jump-no paper-2011" href="#explain-110">110</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-68">68</a></td><td>2017 A 填空 8</td><td>双折射</td><td>3/125（题 <a class="jump-no paper-2017" href="#explain-68">68</a>、<a class="jump-no paper-2014" href="#explain-97">97</a>、<a class="jump-no paper-2011" href="#explain-119">119</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-69">69</a></td><td>2017 A 填空 9</td><td>相对论能量</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-23">23</a>、<a class="jump-no paper-2022" href="#explain-48">48</a>、<a class="jump-no paper-2017" href="#explain-69">69</a>、<a class="jump-no paper-2014" href="#explain-98">98</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-70">70</a></td><td>2017 A 填空 10</td><td>氢原子光谱</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-70">70</a>、<a class="jump-no paper-2011" href="#explain-113">113</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-71">71</a></td><td>2017 A 选择 1</td><td>场强与电势</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-71">71</a>、<a class="jump-no paper-2014" href="#explain-82">82</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-72">72</a></td><td>2017 A 选择 2</td><td>电容器能量</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-10">10</a>、<a class="jump-no paper-2017" href="#explain-72">72</a>、<a class="jump-no paper-2011" href="#explain-106">106</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-73">73</a></td><td>2017 A 选择 3</td><td>导体静电感应</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-73">73</a>、<a class="jump-no paper-2014" href="#explain-83">83</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-74">74</a></td><td>2017 A 选择 4</td><td>磁力矩</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-74">74</a>、<a class="jump-no paper-2011" href="#explain-115">115</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-75">75</a></td><td>2017 A 选择 5</td><td>磁介质</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-75">75</a>、<a class="jump-no paper-2011" href="#explain-108">108</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-76">76</a></td><td>2017 A 选择 6</td><td>牛顿环</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-20">20</a>、<a class="jump-no paper-2017" href="#explain-76">76</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-77">77</a></td><td>2017 A 选择 7</td><td>单缝衍射</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-8">8</a>、<a class="jump-no paper-2022" href="#explain-39">39</a>、<a class="jump-no paper-2022" href="#explain-44">44</a>、<a class="jump-no paper-2017" href="#explain-77">77</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-78">78</a></td><td>2017 A 选择 8</td><td>同时性</td><td>1/125（题 <a class="jump-no paper-2017" href="#explain-78">78</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-79">79</a></td><td>2017 A 选择 9</td><td>光电效应</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-26">26</a>、<a class="jump-no paper-2017" href="#explain-79">79</a>）</td></tr><tr><td><a class="jump-no paper-2017" href="#explain-80">80</a></td><td>2017 A 选择 10</td><td>康普顿效应</td><td>3/125（题 <a class="jump-no paper-2017" href="#explain-80">80</a>、<a class="jump-no paper-2014" href="#explain-103">103</a>、<a class="jump-no paper-2011" href="#explain-112">112</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-81">81</a></td><td>2014 A 选择 1</td><td>高斯定理</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-62">62</a>、<a class="jump-no paper-2014" href="#explain-81">81</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-82">82</a></td><td>2014 A 选择 2</td><td>场强与电势</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-71">71</a>、<a class="jump-no paper-2014" href="#explain-82">82</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-83">83</a></td><td>2014 A 选择 3</td><td>导体静电感应</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-73">73</a>、<a class="jump-no paper-2014" href="#explain-83">83</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-84">84</a></td><td>2014 A 选择 4</td><td>动生电动势</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-13">13</a>、<a class="jump-no paper-2022" href="#explain-54">54</a>、<a class="jump-no paper-2017" href="#explain-65">65</a>、<a class="jump-no paper-2014" href="#explain-84">84</a>、<a class="jump-no paper-2011" href="#explain-123">123</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-85">85</a></td><td>2014 A 选择 5</td><td>互感</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-2">2</a>、<a class="jump-no paper-2014" href="#explain-85">85</a>、<a class="jump-no paper-2011" href="#explain-117">117</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-86">86</a></td><td>2014 A 选择 6</td><td>薄膜干涉</td><td>3/125（题 <a class="jump-no paper-2022" href="#explain-35">35</a>、<a class="jump-no paper-2014" href="#explain-86">86</a>、<a class="jump-no paper-2011" href="#explain-109">109</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-87">87</a></td><td>2014 A 选择 7</td><td>偏振</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-18">18</a>、<a class="jump-no paper-2022" href="#explain-46">46</a>、<a class="jump-no paper-2017" href="#explain-67">67</a>、<a class="jump-no paper-2014" href="#explain-87">87</a>、<a class="jump-no paper-2011" href="#explain-110">110</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-88">88</a></td><td>2014 A 选择 8</td><td>相对论</td><td>1/125（题 <a class="jump-no paper-2014" href="#explain-88">88</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-89">89</a></td><td>2014 A 选择 9</td><td>长度收缩</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-25">25</a>、<a class="jump-no paper-2014" href="#explain-89">89</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-90">90</a></td><td>2014 A 选择 10</td><td>波函数</td><td>1/125（题 <a class="jump-no paper-2014" href="#explain-90">90</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-91">91</a></td><td>2014 A 填空 11</td><td>电势</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-4">4</a>、<a class="jump-no paper-2022" href="#explain-42">42</a>、<a class="jump-no paper-2017" href="#explain-63">63</a>、<a class="jump-no paper-2014" href="#explain-91">91</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-92">92</a></td><td>2014 A 填空 12</td><td>电容器</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-11">11</a>、<a class="jump-no paper-2022" href="#explain-55">55</a>、<a class="jump-no paper-2014" href="#explain-92">92</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-93">93</a></td><td>2014 A 填空 13</td><td>运动电荷的磁场</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-14">14</a>、<a class="jump-no paper-2014" href="#explain-93">93</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-94">94</a></td><td>2014 A 填空 14</td><td>安培力</td><td>1/125（题 <a class="jump-no paper-2014" href="#explain-94">94</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-95">95</a></td><td>2014 A 填空 15</td><td>位移电流</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-6">6</a>、<a class="jump-no paper-2014" href="#explain-95">95</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-96">96</a></td><td>2014 A 填空 16</td><td>双缝干涉</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-21">21</a>、<a class="jump-no paper-2022" href="#explain-33">33</a>、<a class="jump-no paper-2022" href="#explain-38">38</a>、<a class="jump-no paper-2014" href="#explain-96">96</a>、<a class="jump-no paper-2011" href="#explain-118">118</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-97">97</a></td><td>2014 A 填空 17</td><td>双折射</td><td>3/125（题 <a class="jump-no paper-2017" href="#explain-68">68</a>、<a class="jump-no paper-2014" href="#explain-97">97</a>、<a class="jump-no paper-2011" href="#explain-119">119</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-98">98</a></td><td>2014 A 填空 18</td><td>相对论能量</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-23">23</a>、<a class="jump-no paper-2022" href="#explain-48">48</a>、<a class="jump-no paper-2017" href="#explain-69">69</a>、<a class="jump-no paper-2014" href="#explain-98">98</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-99">99</a></td><td>2014 A 填空 19</td><td>氢原子</td><td>1/125（题 <a class="jump-no paper-2014" href="#explain-99">99</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-100">100</a></td><td>2014 A 计算 20</td><td>磁场通量</td><td>1/125（题 <a class="jump-no paper-2014" href="#explain-100">100</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-101">101</a></td><td>2014 A 计算 21</td><td>感生电场</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-15">15</a>、<a class="jump-no paper-2022" href="#explain-50">50</a>、<a class="jump-no paper-2014" href="#explain-101">101</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-102">102</a></td><td>2014 A 计算 22</td><td>光栅</td><td>4/125（题 <a class="jump-no paper-2022" href="#explain-30">30</a>、<a class="jump-no paper-2017" href="#explain-66">66</a>、<a class="jump-no paper-2014" href="#explain-102">102</a>、<a class="jump-no paper-2011" href="#explain-124">124</a>）</td></tr><tr><td><a class="jump-no paper-2014" href="#explain-103">103</a></td><td>2014 A 计算 23</td><td>康普顿效应</td><td>3/125（题 <a class="jump-no paper-2017" href="#explain-80">80</a>、<a class="jump-no paper-2014" href="#explain-103">103</a>、<a class="jump-no paper-2011" href="#explain-112">112</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-104">104</a></td><td>2011 A 选择 1</td><td>电场力</td><td>1/125（题 <a class="jump-no paper-2011" href="#explain-104">104</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-105">105</a></td><td>2011 A 选择 2</td><td>导体电势</td><td>1/125（题 <a class="jump-no paper-2011" href="#explain-105">105</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-106">106</a></td><td>2011 A 选择 3</td><td>电容器能量</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-10">10</a>、<a class="jump-no paper-2017" href="#explain-72">72</a>、<a class="jump-no paper-2011" href="#explain-106">106</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-107">107</a></td><td>2011 A 选择 4</td><td>洛伦兹力</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-36">36</a>、<a class="jump-no paper-2011" href="#explain-107">107</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-108">108</a></td><td>2011 A 选择 5</td><td>磁介质</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-75">75</a>、<a class="jump-no paper-2011" href="#explain-108">108</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-109">109</a></td><td>2011 A 选择 6</td><td>薄膜干涉</td><td>3/125（题 <a class="jump-no paper-2022" href="#explain-35">35</a>、<a class="jump-no paper-2014" href="#explain-86">86</a>、<a class="jump-no paper-2011" href="#explain-109">109</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-110">110</a></td><td>2011 A 选择 7</td><td>偏振</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-18">18</a>、<a class="jump-no paper-2022" href="#explain-46">46</a>、<a class="jump-no paper-2017" href="#explain-67">67</a>、<a class="jump-no paper-2014" href="#explain-87">87</a>、<a class="jump-no paper-2011" href="#explain-110">110</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-111">111</a></td><td>2011 A 选择 8</td><td>相对论时间</td><td>1/125（题 <a class="jump-no paper-2011" href="#explain-111">111</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-112">112</a></td><td>2011 A 选择 9</td><td>康普顿效应</td><td>3/125（题 <a class="jump-no paper-2017" href="#explain-80">80</a>、<a class="jump-no paper-2014" href="#explain-103">103</a>、<a class="jump-no paper-2011" href="#explain-112">112</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-113">113</a></td><td>2011 A 选择 10</td><td>氢原子光谱</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-70">70</a>、<a class="jump-no paper-2011" href="#explain-113">113</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-114">114</a></td><td>2011 A 填空 11</td><td>电场叠加</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-1">1</a>、<a class="jump-no paper-2017" href="#explain-61">61</a>、<a class="jump-no paper-2011" href="#explain-114">114</a>、<a class="jump-no paper-2011" href="#explain-122">122</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-115">115</a></td><td>2011 A 填空 12</td><td>磁力矩</td><td>2/125（题 <a class="jump-no paper-2017" href="#explain-74">74</a>、<a class="jump-no paper-2011" href="#explain-115">115</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-116">116</a></td><td>2011 A 填空 13</td><td>电磁感应</td><td>3/125（题 <a class="jump-no paper-2022" href="#explain-31">31</a>、<a class="jump-no paper-2017" href="#explain-58">58</a>、<a class="jump-no paper-2011" href="#explain-116">116</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-117">117</a></td><td>2011 A 填空 14</td><td>互感</td><td>3/125（题 <a class="jump-no paper-2023" href="#explain-2">2</a>、<a class="jump-no paper-2014" href="#explain-85">85</a>、<a class="jump-no paper-2011" href="#explain-117">117</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-118">118</a></td><td>2011 A 填空 15</td><td>双缝干涉</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-21">21</a>、<a class="jump-no paper-2022" href="#explain-33">33</a>、<a class="jump-no paper-2022" href="#explain-38">38</a>、<a class="jump-no paper-2014" href="#explain-96">96</a>、<a class="jump-no paper-2011" href="#explain-118">118</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-119">119</a></td><td>2011 A 填空 16</td><td>双折射</td><td>3/125（题 <a class="jump-no paper-2017" href="#explain-68">68</a>、<a class="jump-no paper-2014" href="#explain-97">97</a>、<a class="jump-no paper-2011" href="#explain-119">119</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-120">120</a></td><td>2011 A 填空 17</td><td>时间膨胀</td><td>2/125（题 <a class="jump-no paper-2022" href="#explain-32">32</a>、<a class="jump-no paper-2011" href="#explain-120">120</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-121">121</a></td><td>2011 A 填空 18</td><td>物质波</td><td>2/125（题 <a class="jump-no paper-2023" href="#explain-27">27</a>、<a class="jump-no paper-2011" href="#explain-121">121</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-122">122</a></td><td>2011 A 计算 19</td><td>电场叠加</td><td>4/125（题 <a class="jump-no paper-2023" href="#explain-1">1</a>、<a class="jump-no paper-2017" href="#explain-61">61</a>、<a class="jump-no paper-2011" href="#explain-114">114</a>、<a class="jump-no paper-2011" href="#explain-122">122</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-123">123</a></td><td>2011 A 计算 20</td><td>动生电动势</td><td>5/125（题 <a class="jump-no paper-2023" href="#explain-13">13</a>、<a class="jump-no paper-2022" href="#explain-54">54</a>、<a class="jump-no paper-2017" href="#explain-65">65</a>、<a class="jump-no paper-2014" href="#explain-84">84</a>、<a class="jump-no paper-2011" href="#explain-123">123</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-124">124</a></td><td>2011 A 计算 21</td><td>光栅</td><td>4/125（题 <a class="jump-no paper-2022" href="#explain-30">30</a>、<a class="jump-no paper-2017" href="#explain-66">66</a>、<a class="jump-no paper-2014" href="#explain-102">102</a>、<a class="jump-no paper-2011" href="#explain-124">124</a>）</td></tr><tr><td><a class="jump-no paper-2011" href="#explain-125">125</a></td><td>2011 A 计算 22</td><td>相对论碰撞</td><td>1/125（题 <a class="jump-no paper-2011" href="#explain-125">125</a>）</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <h2 class="explain-title">逐题讲解</h2>
+        <p class="explain-lead">每题按知识点、破题思路、解题步骤写。步骤最后的结果标成绿色。多问按小问分开。卷面带图的题，题干在左、原卷图在右。题 97、题 119 在这一行下面另附了光路示意图。</p>
+        <section class="explain-box" id="explain-1">
+<h3 class="paper-2023">题 1　2023 A 计算 1</h3>
+<div class="stem-fig"><p class="stem">一“无限长”圆柱面，其电荷面密度为：\(\sigma=\sigma_0\sin\varphi\)，式中 \(\varphi\) 为半径 \(R\) 与 \(x\) 轴所夹的角，试求圆柱轴线上一点的场强。</p>
+<div class="region-fig"><img src="phy-figs/q001.png" alt="题 1 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>轴线上场强由柱面积分。\(\sin\varphi\) 使 \(x\) 分量抵消，\(y\) 分量叠加。</p>
+<p><strong>破题思路</strong></p>
+<p>按图中坐标，\(\varphi\) 从 \(x\) 轴量起，电荷在 \(+y\) 一侧为正。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(E_x=0\)。</li><li>\(E_y=-\sigma_0/(2\varepsilon_0)\)。</li><li><span class="ans">\(\boldsymbol{E}=-\dfrac{\sigma_0}{2\varepsilon_0}\boldsymbol{j}\)</span>，大小 \(\sigma_0/(2\varepsilon_0)\)。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-2">
+<h3 class="paper-2023">题 2　2023 A 计算 2</h3>
+<div class="stem-fig"><p class="stem">如图所示，一根长直导线与一等边三角形线圈 \(ABC\) 共面放置，三角形高为 \(h\)，\(AB\) 边平行于直导线，且与直导线的距离为 \(b\)，三角形线圈中通有电流 \(I=I_0\sin\omega t\)，电流 \(I\) 的正方向如箭头所示，求直导线中的感生电动势。</p>
+<div class="region-fig"><img src="phy-figs/q002.png" alt="题 2 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>互感 \(M=\Phi/I\)。直导线中的感生电动势大小为 \(M|\mathrm{d}I/\mathrm{d}t|\)。</p>
+<p><strong>破题思路</strong></p>
+<p>三角形内磁场由直导线电流产生。对水平窄条积分得到互感。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>等边三角形边长 \(2h/\sqrt{3}\)。距导线 \(x\) 处宽度 \((2/\sqrt{3})(b+h-x)\)。</li><li>\(M=\dfrac{\mu_0}{\pi\sqrt{3}}\left[(b+h)\ln\dfrac{b+h}{b}-h\right]\)。</li><li>电动势大小 <span class="ans">\(M I_0\omega|\cos\omega t|\)</span>。</li><li>取直导线向上为正、线圈电流按图示箭头为正时，直导线电动势 \(\mathcal{E}=-M I_0\omega\cos\omega t\)。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-3">
+<h3 class="paper-2023">题 3　2023 A 计算 3</h3>
+<p class="stem">波长 \(600\,\mathrm{nm}\) 的单色光垂直照射在光栅上，第二级明条纹出现在 \(\sin\theta=0.2\) 处（\(\theta\) 为衍射角），第四级明条纹第一次出现缺级。试求：<br>（1）光栅常数 \(d\) 和光栅上狭缝可能的最小宽度 \(a\)；<br>（2）第二次出现缺级对应的衍射角 \(\sin\theta\) 值；<br>（3）按上述选定的 \(a\)、\(d\) 值，在光屏上可能观察到的全部级数。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(d\sin\theta=k\lambda\)。缺级条件 \(d/a\) 为整数时，\(k=\pm d/a,\pm 2d/a,\ldots\) 缺级。</p>
+<p><strong>破题思路</strong></p>
+<p>第四级第一次缺级，说明 \(d/a=4\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(d\cdot 0.2=2\times 600\,\mathrm{nm}\)，\(d=6.00\,\mu\mathrm{m}\)，\(a=1.50\,\mu\mathrm{m}\)。</li><li>第二次缺级 \(k=8\)，\(\sin\theta=0.8\)。</li><li>\(|k|\le 9\)，缺 \(\pm 4\)、\(\pm 8\)。\(|k|\le d/\lambda=10\)，\(k=\pm 10\) 对应 \(\sin\theta=1\)（\(\theta=90^\circ\)），衍射光沿屏面传播，屏上观察不到。可见 \(0,\pm 1,\pm 2,\pm 3,\pm 5,\pm 6,\pm 7,\pm 9\)，共 15 条。</li><li><span class="ans">\(d=6.00\,\mu\mathrm{m}\)，\(a=1.50\,\mu\mathrm{m}\)；\(\sin\theta=0.8\)；15 条</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-4">
+<h3 class="paper-2023">题 4　2023 A 填空 1</h3>
+<div class="stem-fig"><p class="stem">如图所示，两同心带电球面，内球面半径为 \(r_1=5\,\mathrm{cm}\)，带电荷 \(q_1=3\times 10^{-8}\,\mathrm{C}\)；外球面半径为 \(r_2=20\,\mathrm{cm}\)，带电荷 \(q_2=-6\times 10^{-8}\,\mathrm{C}\)，设无穷远处电势为零，则空间另一电势为零的球面半径 \(r=\)______。</p>
+<div class="region-fig"><img src="phy-figs/q004.png" alt="题 4 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>球面外电势按点电荷。两球面之间 \(V=\dfrac{1}{4\pi\varepsilon_0}\left(\dfrac{q_1}{r}+\dfrac{q_2}{r_2}\right)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>令两球面之间的电势为零。球外总电荷为负，有限远处电势不为零。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(3\times 10^{-8}/r-6\times 10^{-8}/0.20=0\)，\(r=0.10\,\mathrm{m}\)。</li><li>内球面以内电势为正，外球面以外电势为负，零点只在两球面之间。</li><li><span class="ans">\(10\,\mathrm{cm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-5">
+<h3 class="paper-2023">题 5　2023 A 填空 2</h3>
+<div class="stem-fig"><p class="stem">边长为 \(a\) 的正方形线框通有电流 \(I\)，则线框中心 \(O\) 处的磁感应强度大小为______。</p>
+<div class="region-fig"><img src="phy-figs/q005.png" alt="题 5 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>一段直导线 \(B=\dfrac{\mu_0 I}{4\pi d}(\sin\theta_1+\sin\theta_2)\)。中心到边的距离 \(a/2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>四边贡献相同。顺时针电流的磁场垂直纸面向里。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>一边 \(B_1=\dfrac{\mu_0 I\sqrt{2}}{2\pi a}\)。</li><li>四边相加 <span class="ans">\(\dfrac{2\sqrt{2}\mu_0 I}{\pi a}\)</span>，方向垂直纸面向里。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-6">
+<h3 class="paper-2023">题 6　2023 A 填空 3</h3>
+<p class="stem">一板面半径为 \(R=0.1\,\mathrm{m}\) 的圆形平板电容器，以匀速充电使电容器两极板间电场的变化率 \(\mathrm{d}E/\mathrm{d}t=10^{18}\)（SI）。电容器两板间的位移电流大小为______；电容器内离两板中心连线 \(R/2\) 处的磁感应强度大小为______。（取 \(\varepsilon_0=8.85\times 10^{-12}\)（SI），\(\mu_0=1.26\times 10^{-6}\)（SI））</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(I_d=\varepsilon_0\pi R^2\,\mathrm{d}E/\mathrm{d}t\)。板间 \(r&lt;R\) 处 \(B=\mu_0 I_d r/(2\pi R^2)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先求总位移电流，再求 \(r=R/2\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(I_d=2.78\times 10^{5}\,\mathrm{A}\)。</li><li>\(r=R/2\) 时 \(B=0.279\,\mathrm{T}\)。</li><li><span class="ans">\(2.78\times 10^{5}\,\mathrm{A}\)，\(0.279\,\mathrm{T}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-7">
+<h3 class="paper-2023">题 7　2023 A 填空 4</h3>
+<p class="stem">已知在迈克耳孙干涉仪中使用波长为 \(\lambda\) 的单色光。在干涉仪的可动反射镜移动距离 \(d\) 的过程中，干涉条纹将移动______条。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>镜面移动 \(d\)，光程改变 \(2d\)，每移动一条对应光程 \(\lambda\)。</p>
+<p><strong>破题思路</strong></p>
+<p>条纹数 \(2d/\lambda\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">\(2d/\lambda\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-8">
+<h3 class="paper-2023">题 8　2023 A 填空 5</h3>
+<p class="stem">在单缝夫琅禾费衍射实验中，设第一级暗纹的衍射角很小，若钠黄光（\(\lambda_1\approx 589\,\mathrm{nm}\)）中央明纹宽度为 \(4.0\,\mathrm{mm}\)，则 \(\lambda_2=442\,\mathrm{nm}\)（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)）的蓝紫色光的中央明纹的线宽度为______。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>中央明纹宽度与波长成正比。</p>
+<p><strong>破题思路</strong></p>
+<p>按波长比例换算。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(4.0\times 442/589=3.00\,\mathrm{mm}\)。</li><li><span class="ans">\(3.00\,\mathrm{mm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-9">
+<h3 class="paper-2023">题 9　2023 A 选择 1</h3>
+<p class="stem">关于有介质时的静电场高斯定理，下列说法中正确的是（　　）。<br>（A）若高斯面内不包围自由电荷，则穿过高斯面的电位移矢量通量和电场强度通量均为 \(0\)。<br>（B）若高斯面上的电位移矢量处处为 \(0\)，则高斯面外自由电荷的代数和必为 \(0\)。<br>（C）高斯面上各点电位移矢量仅由面内自由电荷决定。<br>（D）穿过高斯面的电位移矢量通量仅仅和面内自由电荷有关，而穿过高斯面的电通量和高斯面内的自由电荷和束缚电荷均有关。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\boldsymbol{D}\) 的通量只由自由电荷决定。\(\boldsymbol{E}\) 的通量由自由电荷和束缚电荷共同决定。\(\boldsymbol{D}\) 本身还与介质分布有关。</p>
+<p><strong>破题思路</strong></p>
+<p>逐项看通量关系和场量本身。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">D</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-10">
+<h3 class="paper-2023">题 10　2023 A 选择 2</h3>
+<p class="stem">两电容器的电容之比 \(C_1:C_2=1:2\)，（1）如果把它们串联后接到电源上充电，平衡之后，两电容器的电势能之比；（2）如果是并联充电，平衡后两电容器的电势能之比分别为（　　）。<br>（A）\(2:1\)，\(1:2\)<br>（B）\(1:2\)，\(1:2\)<br>（C）\(2:1\)，\(2:1\)<br>（D）\(1:2\)，\(2:1\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>串联电荷相同，\(W=Q^2/(2C)\)，能量与电容成反比。并联电压相同，\(W=CU^2/2\)，能量与电容成正比。</p>
+<p><strong>破题思路</strong></p>
+<p>分别计算两个比值。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>串联 \(2:1\)，并联 \(1:2\)。</li><li>选项 A，<span class="ans">\(2:1\)，\(1:2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-11">
+<h3 class="paper-2023">题 11　2023 A 选择 3</h3>
+<div class="stem-fig"><p class="stem">有一个空气平行板电容器，两极板面积为 \(S\)，板间距为 \(d\)，（\(d\) 远小于极板线度），现分别在两极板间平行地插入一个面积也是 \(S\)、厚度为 \(t\)（\(t&lt;d\)）的金属板和电介质（相对介电常数为 \(\varepsilon_r\)），则插入金属板和电介质两种情况下体系电容分别为（　　）。<br>（A）\(\dfrac{\varepsilon_0 S}{d-t}\)，\(\dfrac{\varepsilon_0\varepsilon_r S}{\varepsilon_r(d-t)+t}\)<br>（B）\(\dfrac{\varepsilon_0 S}{d-t}\)，\(\dfrac{\varepsilon_0\varepsilon_r S}{\varepsilon_r d-(\varepsilon_0+1)t}\)<br>（C）\(\dfrac{\varepsilon_0 S}{d-t}\)，\(\dfrac{\varepsilon_0\varepsilon_r S}{\varepsilon_r(d-t)+\varepsilon_0 t}\)<br>（D）\(\dfrac{\varepsilon_0 S}{d+t}\)，\(\dfrac{\varepsilon_0\varepsilon_r S}{\varepsilon_r(d-t)+\varepsilon_0 t}\)</p>
+<div class="region-fig"><img src="phy-figs/q011.png" alt="题 11 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>金属板相当于两段空气隙串联，等效间距 \(d-t\)。介质板相当于空气隙与介质串联。</p>
+<p><strong>破题思路</strong></p>
+<p>按串联电容公式写。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>金属板 \(\varepsilon_0 S/(d-t)\)。</li><li>介质板 \(\varepsilon_0\varepsilon_r S/[\varepsilon_r(d-t)+t]\)。</li><li>选项 A，<span class="ans">A</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-12">
+<h3 class="paper-2023">题 12　2023 A 选择 4</h3>
+<p class="stem">\(\alpha\) 粒子与质子以同一速率垂直于磁场方向入射到均匀磁场中，它们各自作圆周运动的半径比 \(R_\alpha/R_p\) 和周期比 \(T_\alpha/T_p\) 分别为（　　）。<br>（A）\(1\) 和 \(2\)<br>（B）\(1\) 和 \(1\)<br>（C）\(2\) 和 \(2\)<br>（D）\(2\) 和 \(1\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\alpha\) 粒子质量 \(4\)、电荷 \(2\)。\(R=mv/(qB)\)，\(T=2\pi m/(qB)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>同一速率、同一磁场。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(R_\alpha/R_p=2\)，\(T_\alpha/T_p=2\)。</li><li>选项 C，<span class="ans">\(2\) 和 \(2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-13">
+<h3 class="paper-2023">题 13　2023 A 选择 5</h3>
+<div class="stem-fig"><p class="stem">圆铜盘水平放置在均匀磁场中，\(\boldsymbol{B}\) 的方向垂直盘面向上。当铜盘绕通过中心垂直于盘面的轴沿图示方向转动时，则（　　）。<br>（A）铜盘上有感应电流产生，沿着铜盘转动的相反方向流动<br>（B）铜盘上有感应电流产生，沿着铜盘转动的方向流动<br>（C）铜盘上产生涡流<br>（D）铜盘上有感应电动势产生，铜盘边缘处电势最高<br>（E）铜盘上有感应电动势产生，铜盘中心处电势最高</p>
+<div class="region-fig"><img src="phy-figs/q013.png" alt="题 13 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\boldsymbol{v}\times\boldsymbol{B}\) 沿半径方向。正电荷被驱向边缘时，边缘电势高。</p>
+<p><strong>破题思路</strong></p>
+<p>按图中 \(B\) 向上和转动方向，\(\boldsymbol{v}\times\boldsymbol{B}\) 指向盘边。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">有感应电动势，铜盘边缘电势最高</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-14">
+<h3 class="paper-2023">题 14　2023 A 选择 6</h3>
+<p class="stem">一质点带有电荷 \(q=8.0\times 10^{-10}\,\mathrm{C}\)，以速度 \(v=3.0\times 10^5\,\mathrm{m\cdot s^{-1}}\) 在半径为 \(R=6.00\times 10^{-3}\,\mathrm{m}\) 的圆周上，作匀速圆周运动，该带电质点在轨道中心所产生的磁感应强度为（　　）。（\(\mu_0=4\pi\times 10^{-7}\)（SI））<br>（A）\(0.67\,\mu\mathrm{T}\)<br>（B）\(0.52\,\mu\mathrm{T}\)<br>（C）\(0.73\,\mu\mathrm{T}\)<br>（D）\(0.81\,\mu\mathrm{T}\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>运动电荷 \(B=\mu_0 qv/(4\pi R^2)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>代入卷面数据，单位是微特斯拉。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(B=0.67\,\mu\mathrm{T}\)。</li><li>选项 A，<span class="ans">\(0.67\,\mu\mathrm{T}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-15">
+<h3 class="paper-2023">题 15　2023 A 选择 7</h3>
+<p class="stem">在感生电场中电磁感应定律可写成 \(\oint_L \boldsymbol{E}_K\cdot\mathrm{d}\boldsymbol{l}=-\dfrac{\mathrm{d}\Phi}{\mathrm{d}t}\)，式中 \(\boldsymbol{E}_K\) 为感生电场的电场强度。此式表明（　　）。<br>（A）闭合曲线 \(L\) 上 \(\boldsymbol{E}_K\) 处处相等<br>（B）感生电场是保守力场<br>（C）感生电场的电场强度线不是闭合曲线<br>（D）在感生电场中不能像对静电场那样引入电势的概念</p>
+
+
+<p><strong>知识点</strong></p>
+<p>环量不为零，感生电场不是保守场，不能像静电场那样引入电势。</p>
+<p><strong>破题思路</strong></p>
+<p>对照四个选项。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">在感生电场中不能像静电场那样引入电势的概念</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-16">
+<h3 class="paper-2023">题 16　2023 A 选择 8</h3>
+<p class="stem">测量单色光的波长时，下列方法中哪一种方法最为准确？（　　）<br>（A）双缝干涉<br>（B）牛顿环<br>（C）单缝衍射<br>（D）光栅</p>
+
+
+<p><strong>知识点</strong></p>
+<p>光栅主极大细而亮，角色散大，测量波长通常最准确。</p>
+<p><strong>破题思路</strong></p>
+<p>在给出的四种方法中选光栅。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">光栅</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-17">
+<h3 class="paper-2023">题 17　2023 A 选择 9</h3>
+<p class="stem">自然光以布儒斯特角由空气入射到一玻璃表面上，反射光是（　　）。<br>（A）在入射面内振动的完全线偏振光<br>（B）平行于入射面的振动占优势的部分偏振光<br>（C）垂直于入射面振动的完全线偏振光<br>（D）垂直于入射面的振动占优势的部分偏振光</p>
+
+
+<p><strong>知识点</strong></p>
+<p>布儒斯特角入射时，反射光是完全线偏振光，振动方向垂直于入射面。</p>
+<p><strong>破题思路</strong></p>
+<p>不要把折射光的部分偏振当成反射光。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 C，<span class="ans">垂直于入射面振动的完全线偏振光</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-18">
+<h3 class="paper-2023">题 18　2023 A 选择 10</h3>
+<p class="stem">一束光强为 \(I_0\) 的自然光垂直穿过两个偏振片，且此两偏振片的偏振化方向成 \(45^\circ\) 角，则穿过两个偏振片后的光强 \(I\) 为（　　）。<br>（A）\(I_0/4\sqrt{2}\)<br>（B）\(I_0/4\)<br>（C）\(I_0/2\)<br>（D）\(\sqrt{2}I_0/2\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>第一片后 \(I_0/2\)，第二片再乘 \(\cos^2 45^\circ=1/2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>结果是 \(I_0/4\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 B，<span class="ans">\(I_0/4\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-19">
+<h3 class="paper-2023">题 19　2023 A 选择 11</h3>
+<div class="stem-fig"><p class="stem">用劈尖干涉法可检测工件表面缺陷，当波长为 \(\lambda\) 的单色平行光垂直入射时，若观察到的干涉条纹如图所示，每一条纹弯曲部分的顶点恰好与其左边条纹的直线部分的连线相切，则工件表面与条纹弯曲处对应的部分（　　）。<br>（A）凸起，且高度为 \(\lambda/4\)<br>（B）凸起，且高度为 \(\lambda/2\)<br>（C）凹陷，且深度为 \(\lambda/2\)<br>（D）凹陷，且深度为 \(\lambda/4\)</p>
+<div class="region-fig"><img src="phy-figs/q019.png" alt="题 19 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>相邻条纹对应厚度差 \(\lambda/2\)。条纹弯向棱边，说明该处空气隙变大，工件表面凹陷。</p>
+<p>等厚条纹对应空气隙厚度 \(e=k\lambda/2\)（棱边 \(e=0\)）：工件凹陷使局部空气隙变大，同一厚度位置向棱边（薄端）移动，故条纹弯向棱边；凸起则使条纹背离棱边弯曲。</p>
+<p><strong>破题思路</strong></p>
+<p>图中棱边在左，条纹向左弯，弯到与相邻条纹相切，深度为一个条纹对应的厚度差。本题条纹向左（棱边）弯曲，故为凹陷；弯曲顶点与左侧相邻条纹直线部分相切，说明弯曲量恰为一个条纹间距，对应深度 \(\lambda/2\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 C，<span class="ans">凹陷，深度 \(\lambda/2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-20">
+<h3 class="paper-2023">题 20　2023 A 选择 12</h3>
+<p class="stem">把一平凸透镜放在平玻璃上，构成牛顿环装置。当平凸透镜慢慢地向上平移时，由反射光形成的牛顿环（　　）。<br>（A）向中心收缩，条纹间隔变小<br>（B）向中心收缩，环心呈明暗交替变化<br>（C）向外扩张，环心呈明暗交替变化<br>（D）向外扩张，条纹间隔变大</p>
+
+
+<p><strong>知识点</strong></p>
+<p>透镜上移后各处空气隙增大。同一级条纹向外移动。中心间隙连续变化，环心明暗交替。条纹间距由透镜曲率决定，不因整体上移而变大。</p>
+<p><strong>破题思路</strong></p>
+<p>外扩并且环心交替，对应选项 C。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 C，<span class="ans">向外扩张，环心呈明暗交替变化</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-21">
+<h3 class="paper-2023">题 21　2023 A 选择 13</h3>
+<p class="stem">在双缝干涉实验中，入射光的波长为 \(\lambda\)，用玻璃纸遮住双缝中的一个缝，若玻璃纸中光程比相同厚度的空气的光程大 \(2.5\lambda\)，则屏上原来的明纹处（　　）。<br>（A）仍为明条纹<br>（B）变为暗条纹<br>（C）既非明纹也非暗纹<br>（D）无法确定是明纹，还是暗纹</p>
+
+
+<p><strong>知识点</strong></p>
+<p>附加光程 \(2.5\lambda\) 是半波长的奇数倍，明暗对调。</p>
+<p><strong>破题思路</strong></p>
+<p>原来的明纹处，附加光程是半波长的奇数倍，变为暗条纹。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 B，<span class="ans">变为暗条纹</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-22">
+<h3 class="paper-2023">题 22　2023 A 选择 14</h3>
+<div class="stem-fig"><p class="stem">如图，\(S_1\)、\(S_2\) 是两个相干光源，它们到 \(P\) 点的距离分别为 \(r_1\) 和 \(r_2\)。路径 \(S_1P\) 垂直穿过一块厚度为 \(t_1\)、折射率为 \(n_1\) 的介质板，路径 \(S_2P\) 垂直穿过厚度为 \(t_2\)、折射率为 \(n_2\) 的另一介质板，其余部分可看作真空，这两条路径的光程差等于（　　）。<br>（A）\((r_2+n_2 t_2)-(r_1+n_1 t_1)\)<br>（B）\([r_2+(n_2-1)t_2]-[r_1+(n_1-1)t_1]\)<br>（C）\((r_2-n_2 t_2)-(r_1-n_1 t_1)\)<br>（D）\(n_2 t_2-n_1 t_1\)</p>
+<div class="region-fig"><img src="phy-figs/q022.png" alt="题 22 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>光程等于几何路程加上介质引起的附加光程 \((n-1)t\)。</p>
+<p><strong>破题思路</strong></p>
+<p>选项 B 写的是 \(S_2P\) 的光程减去 \(S_1P\) 的光程。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 B，<span class="ans">\([r_2+(n_2-1)t_2]-[r_1+(n_1-1)t_1]\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-23">
+<h3 class="paper-2023">题 23　2023 A 选择 15</h3>
+<p class="stem">设某微观粒子的总能量是它的静止能量的 \(K\) 倍，则其运动速度的大小为（　　）。<br>（A）\(\dfrac{c}{K-1}\)<br>（B）\(\dfrac{c}{K}\sqrt{1-K^2}\)<br>（C）\(\dfrac{c}{K}\sqrt{K^2-1}\)<br>（D）\(\dfrac{c}{K+1}\sqrt{K(K+2)}\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\gamma=K\)，\(v=c\sqrt{1-1/K^2}=(c/K)\sqrt{K^2-1}\)。</p>
+<p><strong>破题思路</strong></p>
+<p>总能量包含静能，所以 \(K&gt;1\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 C，<span class="ans">\(\dfrac{c}{K}\sqrt{K^2-1}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-24">
+<h3 class="paper-2023">题 24　2023 A 选择 16</h3>
+<p class="stem">有下列几种说法：（1）所有惯性系对物理基本规律都是等价的；（2）在真空中，光的速度与光的频率、光源的运动状态无关；（3）在任何惯性系中，光在真空中沿任何方向的传播速率都相同。若问其中哪些说法是正确的，答案是（　　）。<br>（A）只有（1）、（2）是正确的<br>（B）只有（1）、（3）是正确的<br>（C）只有（2）、（3）是正确的<br>（D）三种说法都是正确的</p>
+
+
+<p><strong>知识点</strong></p>
+<p>这三条都是狭义相对论的基本假设。</p>
+<p><strong>破题思路</strong></p>
+<p>三条都正确。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">三种说法都正确</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-25">
+<h3 class="paper-2023">题 25　2023 A 选择 17</h3>
+<p class="stem">\(K\) 系与 \(K'\) 系是坐标轴相互平行的两个惯性系，\(K'\) 系相对于 \(K\) 系沿 \(Ox\) 轴正方向匀速运动。一根刚性尺静止在 \(K'\) 系中，与 \(O'x'\) 轴成 \(30^\circ\) 角。今在 \(K\) 系中观测得该尺与 \(Ox\) 轴成 \(45^\circ\) 角，则 \(K'\) 系相对于 \(K\) 系的速度是（　　）。<br>（A）\((2/3)c\)<br>（B）\((1/3)c\)<br>（C）\(\sqrt{2/3}\,c\)<br>（D）\(\sqrt{1/3}\,c\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>只有沿运动方向的长度收缩。</p>
+<p><strong>破题思路</strong></p>
+<p>只有沿运动方向的长度收缩，\(K\) 系中尺的 \(x\) 分量变短、\(y\) 分量不变，故测得夹角变大；由 \(\tan 45^\circ=\tan 30^\circ/\sqrt{1-\beta^2}\) 解出 \(\beta=\sqrt{2/3}\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\tan 45^\circ=\tan 30^\circ/\sqrt{1-\beta^2}\)，解出 \(\beta=\sqrt{2/3}\)。</li><li>选项 C，<span class="ans">\(\sqrt{2/3}\,c\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-26">
+<h3 class="paper-2023">题 26　2023 A 选择 18</h3>
+<p class="stem">用频率为 \(\nu\) 的单色光照射某种金属时，逸出光电子的最大动能为 \(E_k\)，若改用频率为 \(2\nu\) 的单色光照射此种金属时，则逸出光电子的最大动能为（　　）。<br>（A）\(2E_k\)<br>（B）\(2h\nu-E_k\)<br>（C）\(h\nu-E_k\)<br>（D）\(h\nu+E_k\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(E_k=h\nu-A\)，逸出功 \(A=h\nu-E_k\)。</p>
+<p><strong>破题思路</strong></p>
+<p>新动能 \(2h\nu-A=h\nu+E_k\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">\(h\nu+E_k\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-27">
+<h3 class="paper-2023">题 27　2023 A 选择 19</h3>
+<p class="stem">若 \(\alpha\) 粒子（电荷为 \(2e\)）在磁感应强度为 \(B\) 均匀磁场中沿半径为 \(R\) 的圆形轨道运动，则 \(\alpha\) 粒子的德布罗意波长是（　　）。<br>（A）\(h/(2eRB)\)<br>（B）\(h/(eRB)\)<br>（C）\(1/(2eRBh)\)<br>（D）\(1/(eRBh)\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(qvB=mv^2/R\)，动量 \(p=qBR\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(q=2e\)，\(p=2eRB\)，\(\lambda=h/p\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 A，<span class="ans">\(h/(2eRB)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-28">
+<h3 class="paper-2023">题 28　2023 A 选择 20</h3>
+<p class="stem">波长 \(\lambda=5000\,\text{Å}\) 的光沿 \(x\) 轴正向传播，若光的波长的不确定量 \(\Delta\lambda=10^{-3}\,\text{Å}\)，则利用不确定关系 \(\Delta p_x\Delta x\ge h\) 可得光子的 \(x\) 坐标的不确定量至少为（　　）。（\(h=6.63\times 10^{-34}\,\mathrm{J\cdot s}\)）<br>（A）\(25\,\mathrm{cm}\)<br>（B）\(50\,\mathrm{cm}\)<br>（C）\(250\,\mathrm{cm}\)<br>（D）\(500\,\mathrm{cm}\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(p=h/\lambda\)，\(\Delta p=h\Delta\lambda/\lambda^2\)。于是 \(\Delta x\ge\lambda^2/\Delta\lambda\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先把波长换成米。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\lambda=5.000\times 10^{-7}\,\mathrm{m}\)，\(\Delta\lambda=1.0\times 10^{-13}\,\mathrm{m}\)。</li><li>\(\Delta x=2.5\,\mathrm{m}=250\,\mathrm{cm}\)。</li><li>选项 C，<span class="ans">\(250\,\mathrm{cm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-29">
+<h3 class="paper-2022">题 29　2022 试卷 选择 1</h3>
+<p class="stem">一发电机包含一 \(120\) 匝边长为 \(1.60\,\mathrm{cm}\) 的正方形线圈，此线圈在 \(0.0750\,\mathrm{T}\) 的均匀磁场中转动，此发电机产生的电动势的最大值为 \(24.0\,\mathrm{mV}\)，求线圈转动的角速度（　　）。<br>A、\(10.4\,\mathrm{rad/s}\)<br>B、\(12.3\,\mathrm{rad/s}\)<br>C、\(21.1\,\mathrm{rad/s}\)<br>D、\(25.8\,\mathrm{rad/s}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\mathcal{E}_m=NBS\omega\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先算面积，再求 \(\omega\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(S=2.56\times 10^{-4}\,\mathrm{m^2}\)。</li><li>\(\omega=24.0\times 10^{-3}/(120\times 0.0750\times 2.56\times 10^{-4})=10.4\,\mathrm{rad/s}\)。</li><li>选项 A，<span class="ans">\(10.4\,\mathrm{rad/s}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-30">
+<h3 class="paper-2022">题 30　2022 试卷 选择 2</h3>
+<p class="stem">波长为 \(681\,\mathrm{nm}\) 的平行光垂直入射在一光栅上，第三级干涉主极大出现在衍射角为 \(78.4^\circ\) 处，求此光栅上每厘米有多少条缝。（保留三位有效数字）（　　）。<br>A、\(4790\) 条/厘米<br>B、\(2410\) 条/厘米<br>C、\(5860\) 条/厘米<br>D、\(3680\) 条/厘米<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(d\sin\theta=k\lambda\)。每厘米缝数 \(1/d\)，\(d\) 用厘米。</p>
+<p><strong>破题思路</strong></p>
+<p>\(k=3\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(d=3\lambda/\sin 78.4^\circ\)。</li><li>每厘米约 \(4795\) 条，三位有效数字 \(4.79\times 10^3\)。</li><li>选项 A，<span class="ans">\(4790\) 条/厘米</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-31">
+<h3 class="paper-2022">题 31　2022 试卷 选择 3</h3>
+<p class="stem">半径为 \(a\) 的无限长密绕螺线管，单位长度上的匝数为 \(n\)，通以交变电流 \(I=I_m\cos\omega t\)，则围在管外的同轴圆形回路（半径为 \(r\)）上的感生电动势为（　　）。<br>A、\(-\mu_0\pi\omega r^2 n I_m\cos\omega t\)<br>B、\(-\mu_0\pi\omega a^2 n I_m\cos\omega t\)<br>C、\(\mu_0\pi\omega a^2 n I_m\sin\omega t\)<br>D、\(\mu_0\pi\omega r^2 n I_m\sin\omega t\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>螺线管外磁场为零，穿过外回路的磁通只来自管内面积 \(\pi a^2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(\Phi=\mu_0 n I\cdot\pi a^2\)，再对时间求导。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\mathcal{E}=-\mathrm{d}\Phi/\mathrm{d}t=\mu_0\pi a^2 n I_m\omega\sin\omega t\)。</li><li>选项 C，<span class="ans">\(\mu_0\pi a^2 n I_m\omega\sin\omega t\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-32">
+<h3 class="paper-2022">题 32　2022 试卷 选择 4</h3>
+<p class="stem">一负介子（\(\pi^-\)）不是一个稳定的粒子，在相对于该粒子静止的惯性参考系中测得它的平均寿命为 \(2.60\times 10^{-8}\,\mathrm{s}\)。如果该粒子相对于实验室作高速运动，在实验室测得该粒子的平均寿命为 \(4.20\times 10^{-7}\,\mathrm{s}\)，求该粒子相对于实验室的运动速度的大小（\(c\) 是真空中的光速）（　　）。<br>A、\(0.850c\)<br>B、\(0.998c\)<br>C、\(0.800c\)<br>D、\(0.900c\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\gamma=\tau/\tau_0\)，\(v=c\sqrt{1-1/\gamma^2}\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先求 \(\gamma\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\gamma=16.15\)，\(v=0.998c\)。</li><li>选项 B，<span class="ans">\(0.998c\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-33">
+<h3 class="paper-2022">题 33　2022 试卷 选择 5</h3>
+<p class="stem">波长为 \(500\,\mathrm{nm}\) 的平行光垂直照射在一双缝上，发生双缝干涉，双缝间的距离为 \(0.450\,\mathrm{mm}\)。观察屏位于距离双缝 \(75.0\,\mathrm{cm}\) 处，求观察屏上第二级和第三级暗纹中心之间的距离（　　）。<br>A、\(0.643\,\mathrm{mm}\)<br>B、\(0.517\,\mathrm{mm}\)<br>C、\(0.833\,\mathrm{mm}\)<br>D、\(0.712\,\mathrm{mm}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>暗纹位置 \(x=(2k-1)\lambda L/(2d)\)。相邻暗纹间距 \(\lambda L/d\)。</p>
+<p><strong>破题思路</strong></p>
+<p>第二级与第三级暗纹中心相距一个条纹间距。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\Delta x=\lambda L/d=0.833\,\mathrm{mm}\)。</li><li>选项 C，<span class="ans">\(0.833\,\mathrm{mm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-34">
+<h3 class="paper-2022">题 34　2022 试卷 选择 6</h3>
+<p class="stem">一平行板电容器充满电后和电源断开。当电容器两极板间为真空时，电场强度为 \(\boldsymbol{E}_0\)，电位移为 \(\boldsymbol{D}_0\)，而当两极板间充满相对介电常数为 \(\varepsilon_r\) 的各向同性均匀电介质时，电场强度 \(\boldsymbol{E}\)，电位移为 \(\boldsymbol{D}\)，则（　　）。<br>A、\(\boldsymbol{E}=\boldsymbol{E}_0/\varepsilon_r\)，\(\boldsymbol{D}=\boldsymbol{D}_0/\varepsilon_r\)<br>B、\(\boldsymbol{E}=\boldsymbol{E}_0\)，\(\boldsymbol{D}=\varepsilon_r\boldsymbol{D}_0\)<br>C、\(\boldsymbol{E}=\boldsymbol{E}_0\)，\(\boldsymbol{D}=\boldsymbol{D}_0\)<br>D、\(\boldsymbol{E}=\boldsymbol{E}_0/\varepsilon_r\)，\(\boldsymbol{D}=\boldsymbol{D}_0\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>断开电源后自由电荷不变，\(D\) 不变。\(E=D/(\varepsilon_0\varepsilon_r)\) 变为原来的 \(1/\varepsilon_r\)。</p>
+<p><strong>破题思路</strong></p>
+<p>电荷固定与电压固定要分开。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">\(E=E_0/\varepsilon_r\)，\(D=D_0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-35">
+<h3 class="paper-2022">题 35　2022 试卷 选择 7</h3>
+<p class="stem">在玻璃（\(n=1.52\)）上镀一层膜（\(n=1.42\)），白光从空气中垂直照射在膜上，反射光中红光（\(650\,\mathrm{nm}\)）发生干涉相消，求膜的最小厚度（　　）。<br>A、\(312\,\mathrm{nm}\)<br>B、\(406\,\mathrm{nm}\)<br>C、\(114\,\mathrm{nm}\)<br>D、\(203\,\mathrm{nm}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>空气到膜、膜到玻璃都是从低折射率到高折射率，两次反射都有半波损失，相消条件 \(2ne=\lambda/2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>最小厚度 \(\lambda/(4n)\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(e=650/(4\times 1.42)=114\,\mathrm{nm}\)。</li><li>选项 C，<span class="ans">\(114\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-36">
+<h3 class="paper-2022">题 36　2022 试卷 选择 8</h3>
+<p class="stem">有一电量为 \(q\) 的电荷在一非均匀磁场中运动。在时刻 \(t\)，其速率为 \(v\)，运动方向与磁场方向夹角为 \(\alpha\)，此时测出它所受的磁力的大小为 \(f_m\)。求此时该运动电荷所在处的磁感应强度的大小（　　）<br>A、\(\dfrac{f_m}{qv\cos\alpha}\)<br>B、\(\dfrac{f_m t}{qv\sin\alpha}\)<br>C、\(\dfrac{f_m}{qv}\)<br>D、\(\dfrac{f_m}{qv\sin\alpha}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(f_m=qvB\sin\alpha\)。</p>
+<p><strong>破题思路</strong></p>
+<p>反解 \(B\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">\(B=f_m/(qv\sin\alpha)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-37">
+<h3 class="paper-2022">题 37　2022 试卷 选择 9</h3>
+<p class="stem">一波长为 \(620\,\mathrm{nm}\) 的平行光垂直照射在一直径为 \(7.4\,\mu\mathrm{m}\) 的圆孔上，发生夫琅禾费圆孔衍射，圆孔后的透镜焦距为 \(4.5\,\mathrm{m}\)，观察屏放在透镜的焦平面处，求观察屏上艾里斑的直径（　　）<br>A、\(92\,\mathrm{cm}\)<br>B、\(46\,\mathrm{cm}\)<br>C、\(81\,\mathrm{cm}\)<br>D、\(73\,\mathrm{cm}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>艾里斑半径 \(1.22\lambda f/D\)，直径是半径的两倍。</p>
+<p><strong>破题思路</strong></p>
+<p>题目求直径。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>直径 \(2\times 1.22\lambda f/D=92\,\mathrm{cm}\)。</li><li>选项 A，<span class="ans">\(92\,\mathrm{cm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-38">
+<h3 class="paper-2022">题 38　2022 试卷 选择 10</h3>
+<p class="stem">在一杨氏双缝干涉实验中，观察屏上干涉明纹中心处的光强为 \(I_0\)，在观察屏上某处，两束光线相遇时的位相差为 \(60^\circ\)，求观察屏上该处的光强（　　）<br>A、\(0.250I_0\)<br>B、\(0.750I_0\)<br>C、\(3.00I_0\)<br>D、\(0.125I_0\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(I=I_0\cos^2(\delta/2)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(\delta=60^\circ\)，\(\delta/2=30^\circ\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(I=I_0\cos^2 30^\circ=0.750 I_0\)。</li><li>选项 B，<span class="ans">\(0.750 I_0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-39">
+<h3 class="paper-2022">题 39　2022 试卷 选择 11</h3>
+<p class="stem">一单色平行光垂直入射在一宽度为 \(0.750\,\mathrm{mm}\) 的狭缝上，发生夫琅禾费衍射，衍射屏后的透镜焦距为 \(2.00\,\mathrm{m}\)，观察屏放在透镜的焦平面处，观察屏上中央主极大的中心到第一级极小的距离为 \(1.35\,\mathrm{mm}\)，求单色光的波长（　　）。<br>A、\(400\,\mathrm{nm}\)<br>B、\(506\,\mathrm{nm}\)<br>C、\(600\,\mathrm{nm}\)<br>D、\(800\,\mathrm{nm}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>第一暗纹 \(x=f\lambda/a\)。</p>
+<p><strong>破题思路</strong></p>
+<p>反解 \(\lambda\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\lambda=ax/f=506\,\mathrm{nm}\)。</li><li>选项 B，<span class="ans">\(506\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-40">
+<h3 class="paper-2022">题 40　2022 试卷 选择 12</h3>
+<p class="stem">\(A\)、\(B\) 两个电子都垂直于磁场方向射入一均匀磁场而作圆周运动，\(A\) 电子的速率是 \(B\) 电子速率的三分之一。设 \(R_A\)、\(R_B\) 分别为 \(A\) 电子与 \(B\) 电子的轨道半径，\(T_A\)、\(T_B\) 分别为它们各自的周期。则（　　）。<br>A、\(R_A:R_B=2\)，\(T_A:T_B=\dfrac{1}{2}\)<br>B、\(R_A:R_B=\dfrac{1}{3}\)，\(T_A:T_B=\dfrac{1}{3}\)<br>C、\(R_A:R_B=\dfrac{1}{2}\)，\(T_A:T_B=1\)<br>D、\(R_A:R_B=\dfrac{1}{3}\)，\(T_A:T_B=1\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(R=mv/(qB)\)，\(T=2\pi m/(qB)\)。同种粒子周期与速率无关。</p>
+<p><strong>破题思路</strong></p>
+<p>半径与速率成正比。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(R_A:R_B=1:3\)，\(T_A:T_B=1\)。</li><li>选项 D，<span class="ans">\(R_A:R_B=1/3\)，\(T_A:T_B=1\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-41">
+<h3 class="paper-2022">题 41　2022 试卷 选择 13</h3>
+<p class="stem">一个质子以 \(0.400c\) 的速率作匀速运动时，动量的大小为 \(p_0\)，当质子以速率 \(0.800c\) 做匀速运动时，它的动量的大小为多少（　　）。<br>A、\(4.13p_0\)<br>B、\(1.53p_0\)<br>C、\(3.06p_0\)<br>D、\(2.00p_0\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(p=\gamma mv\)。</p>
+<p><strong>破题思路</strong></p>
+<p>同一粒子，动量比等于 \(\gamma v\) 之比。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>比值 \(3.06\)。</li><li>选项 C，<span class="ans">\(3.06 p_0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-42">
+<h3 class="paper-2022">题 42　2022 试卷 选择 14</h3>
+<p class="stem">一半径为 \(R\) 的均匀带电球面，带有电量 \(Q\)。若规定球面外距离该球面 \(R\) 处的电势值为零，则无限远处的电势等于（　　）。<br>A、\(-\dfrac{Q}{4\pi\varepsilon_0 R}\)<br>B、\(-\dfrac{Q}{8\pi\varepsilon_0 R}\)<br>C、\(\dfrac{Q}{8\pi\varepsilon_0 R}\)<br>D、\(\infty\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>均匀带电球面外，若取无限远处电势为零，电势 \(V=\dfrac{Q}{4\pi\varepsilon_0 r}\)。改换零点时，各点电势减去同一个常数。</p>
+<p><strong>破题思路</strong></p>
+<p>卷面写的是球面外距离该球面 \(R\) 处，这一点到球心的距离是 \(2R\)，不是球面本身。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>取无限远为零时，\(V(2R)=\dfrac{Q}{8\pi\varepsilon_0 R}\)。</li><li>规定该处电势为零，各点电势减去 \(\dfrac{Q}{8\pi\varepsilon_0 R}\)。</li><li>无限远处电势为 \(-\dfrac{Q}{8\pi\varepsilon_0 R}\)。</li><li>选项 B，<span class="ans">\(-\dfrac{Q}{8\pi\varepsilon_0 R}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-43">
+<h3 class="paper-2022">题 43　2022 试卷 选择 15</h3>
+<p class="stem">在空间中某一区域，有一非均匀磁场，该磁场可以表示为 \(z\) 分量和垂直于 \(z\) 轴的径向分量的叠加。\(\boldsymbol{B}=B_z\boldsymbol{e}_z+B_r\boldsymbol{e}_r\)，其中 \(B_z=\beta z\)，\(\beta\) 是一大于零的常数，径向分量 \(B_r\) 仅仅是 \(r\) 的函数，\(r\) 是空间中一点到 \(z\) 轴的距离，\(B_r=B_r(r)\)。求 \(B_r(r)\) 的具体函数形式（　　）。<br>A、\(B_r(r)=-\dfrac{\beta r}{3}\)<br>B、\(B_r(r)=-\dfrac{3\beta r}{2}\)<br>C、\(B_r(r)=-\dfrac{\beta r}{2}\)<br>D、\(B_r(r)=-\beta r\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(\nabla\cdot\boldsymbol{B}=0\)。柱坐标 \(\dfrac{1}{r}\dfrac{\mathrm{d}(r B_r)}{\mathrm{d}r}+\dfrac{\partial B_z}{\partial z}=0\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(\partial B_z/\partial z=\beta\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(B_r=-\beta r/2\)。</li><li>选项 C，<span class="ans">\(-\beta r/2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-44">
+<h3 class="paper-2022">题 44　2022 试卷 选择 16</h3>
+<p class="stem">波长为 \(580\,\mathrm{nm}\) 的平行光线垂直入射在一单缝上，发生夫朗禾费衍射，观察屏上，第一级衍射极小对应的衍射角为 \(\pm 90^\circ\)，单缝的缝宽为多少（　　）。<br>A、\(580\,\mathrm{nm}\)<br>B、\(1160\,\mathrm{nm}\)<br>C、\(290\,\mathrm{nm}\)<br>D、\(600\,\mathrm{nm}\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(a\sin\theta=\lambda\)。\(\theta=90^\circ\) 时 \(a=\lambda\)。</p>
+<p><strong>破题思路</strong></p>
+<p>直接代入。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 A，<span class="ans">\(580\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-45">
+<h3 class="paper-2022">题 45　2022 试卷 选择 17</h3>
+<div class="stem-fig"><p class="stem">如图所示，一根通有电流 \(I\) 的无限长载流导线弯成图中的形状，求图中 \(O\) 处的磁感应强度的大小（　　）<br>A、\(\dfrac{\mu_0 I}{3a}\)<br>B、\(\dfrac{\mu_0 I}{2a}\)<br>C、没有正确答案<br>D、\(\dfrac{\mu_0 I}{4a}\)</p>
+<div class="region-fig"><img src="phy-figs/q045.png" alt="题 45 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>过圆心的直线电流在圆心处磁场为零。半圆电流 \(B=\mu_0 I/(4a)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>两段直线都不贡献，只剩半圆。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">\(\mu_0 I/(4a)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-46">
+<h3 class="paper-2022">题 46　2022 试卷 选择 18</h3>
+<p class="stem">光强为 \(I_0\) 的自然光入射到两块偏振片上，第一块偏振片的偏振化方向和竖直方向的夹角为 \(60^\circ\)，第二块偏振片的偏振化方向是水平方向。求经过两块偏振片后的光强（　　）<br>A、\(0.375I_0\)<br>B、\(0.250I_0\)<br>C、\(0.125I_0\)<br>D、\(0.500I_0\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>两片夹角是 \(30^\circ\)，不是 \(60^\circ\)。</p>
+<p><strong>破题思路</strong></p>
+<p>自然光先过第一片得 \(I_0/2\)，再乘 \(\cos^2 30^\circ\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(I=(I_0/2)\times 3/4=0.375 I_0\)。</li><li>选项 A，<span class="ans">\(0.375 I_0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-47">
+<h3 class="paper-2022">题 47　2022 试卷 选择 19</h3>
+<p class="stem">空气中一束自然光以入射角 \(54.5^\circ\) 照射在一块平板玻璃上，反射光线是完全线偏振光，求玻璃的折射率（　　）<br>A、\(1.30\)<br>B、\(1.40\)<br>C、\(1.50\)<br>D、\(1.60\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>布儒斯特定律 \(\tan i_B=n\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(n=\tan 54.5^\circ\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(n=1.40\)。</li><li>选项 B，<span class="ans">\(1.40\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-48">
+<h3 class="paper-2022">题 48　2022 试卷 选择 20</h3>
+<p class="stem">当一个运动粒子的动能和它的静能量（\(E_0=m_0 c^2\)）相等时，它的运动速度的大小是多少（　　）。<br>A、\(0.500c\)<br>B、\(0.866c\)<br>C、\(0.750c\)<br>D、\(0.986c\)<br>E、没有正确选项</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(E_k=mc^2-m_0c^2=m_0c^2\)，所以 \(\gamma=2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(v=c\sqrt{1-1/\gamma^2}\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(v=0.866c\)。</li><li>选项 B，<span class="ans">\(0.866c\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-49">
+<h3 class="paper-2022">题 49　2022 试卷 判断 1</h3>
+<p class="stem">当一束偏振光照在两种透明介质的分界面上，一定可以观测到反射光（　　）。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>布儒斯特角入射时，振动平行于入射面的偏振光反射光强可以为零。</p>
+<p><strong>破题思路</strong></p>
+<p>“一定”不成立。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">错</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-50">
+<h3 class="paper-2022">题 50　2022 试卷 判断 2</h3>
+<p class="stem">电荷产生的电场是保守场，随时间变化的磁场产生的感生电场也是保守场。（　　）。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>静电场保守。感生电场环量不为零，不是保守场。</p>
+<p><strong>破题思路</strong></p>
+<p>前半句对，后半句错。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">错</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-51">
+<h3 class="paper-2022">题 51　2022 试卷 判断 3</h3>
+<p class="stem">在一静电场中，某一点处的电势为零，则该点处的电场强度一定为零；如果某一点处的电场强度为零，则该点处的电势不一定为零（　　）。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>电势零点可以任意选取，电势为零不说明场强为零。场强为零只说明电势在该点附近变化率为零，电势本身不一定为零。</p>
+<p><strong>破题思路</strong></p>
+<p>前半句错，后半句对，整句按判断题为错。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">错</span>。前半句不成立，后半句成立。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-52">
+<h3 class="paper-2022">题 52　2022 试卷 判断 4</h3>
+<p class="stem">一束单色光在不同介质中在相同时间内走过的光程一定不同（　　）。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>光程 \(n s=n vt=ct\)，同一时间走过的光程都等于 \(ct\)。</p>
+<p><strong>破题思路</strong></p>
+<p>相同时间的光程相同。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">错</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-53">
+<h3 class="paper-2022">题 53　2022 试卷 判断 5</h3>
+<p class="stem">对于一任意磁场，其磁感应强度在一个任意的闭合曲面上的通量不一定为零（　　）。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>磁感线闭合，任意磁场对任意闭合曲面的通量都是零。</p>
+<p><strong>破题思路</strong></p>
+<p>“不一定”不成立。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">错</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-54">
+<h3 class="paper-2022">题 54　2022 试卷 计算 1</h3>
+<div class="stem-fig"><p class="stem">如图所示，一长直导线和一长方形导体线框（长为 \(b\)，宽为 \(a\)）放在同一平面中，长直导线中通有恒定电流 \(I\)，方向向上。在 \(t\) 时刻，线框的左边到长直导线的距离为 \(r\)，并且线框以恒定速率 \(v\) 向右运动。求在 \(t\) 时刻（1）线框中的磁通量；（2）线框每条边中的动生电动势的大小和方向；（3）整个线框中的电动势的大小和方向。</p>
+<div class="region-fig"><img src="phy-figs/q054.png" alt="题 54 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>线框处磁场垂直纸面向里。左右两边切割磁感线，上下两边不切割。</p>
+<p><strong>破题思路</strong></p>
+<p>通量对距离积分。总电动势等于左右两边电动势之差。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\Phi=\dfrac{\mu_0 I b}{2\pi}\ln\dfrac{r+a}{r}\)，方向垂直纸面向里。</li><li>左边 \(\mathcal{E}=\dfrac{\mu_0 I b v}{2\pi r}\)，方向向上；右边 \(\mathcal{E}=\dfrac{\mu_0 I b v}{2\pi(r+a)}\)，方向向上；上下两边电动势为零。</li><li>总电动势 <span class="ans">\(\dfrac{\mu_0 I b v}{2\pi}\left(\dfrac{1}{r}-\dfrac{1}{r+a}\right)\)</span>，线框中电流沿顺时针。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-55">
+<h3 class="paper-2022">题 55　2022 试卷 计算 2</h3>
+<p class="stem">一平行板电容器，平行板为边长 \(8.00\,\mathrm{cm}\) 的正方形，平行板之间的距离为 \(3.80\,\mathrm{mm}\)。平行板之间的空间被两块正方形的电介质充满，边长也为 \(8.00\,\mathrm{cm}\)，厚度均为 \(1.90\,\mathrm{mm}\)。一块电介质是耐热玻璃（相对介电常数 \(\varepsilon_r=4.7\)），另一块是聚苯乙烯（相对介电常数 \(\varepsilon_r=2.6\)）如果两极板间的电压是 \(86.0\,\mathrm{V}\)，求：（1）平行板电容器的电容；（2）极板上的电量；（3）极板间电位移矢量的大小；（4）耐热玻璃和聚苯乙烯中的电场强度的大小；（5）电容器贮存的能量。</p>
+<p class="need-check">卷面没有印真空介电常量，计算取 \(\varepsilon_0=8.85\times 10^{-12}\,\mathrm{F/m}\)。</p>
+
+<p><strong>知识点</strong></p>
+<p>两层介质叠放且厚度之和等于板间距，相当于两个电容串联。自由电荷决定 \(D\)，\(E=D/(\varepsilon_0\varepsilon_r)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先求串联电容。卷面没有印 \(\varepsilon_0\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>取 \(\varepsilon_0=8.85\times 10^{-12}\)，\(S=6.40\times 10^{-3}\,\mathrm{m^2}\)，串联电容 <span class="ans">\(49.9\,\mathrm{pF}\)</span>。</li><li>\(Q=CU=4.29\,\mathrm{nC}\)。</li><li>\(D=Q/S=6.71\times 10^{-7}\,\mathrm{C/m^2}\)。</li><li>耐热玻璃中 \(E=1.61\times 10^4\,\mathrm{V/m}\)，聚苯乙烯中 \(E=2.91\times 10^4\,\mathrm{V/m}\)。</li><li>储能 \(W=\frac12 CU^2=1.85\times 10^{-7}\,\mathrm{J}\)。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-56">
+<h3 class="paper-2022">题 56　2022 试卷 计算 3</h3>
+<div class="stem-fig"><p class="stem">两块玻璃平板放在桌上，一块放在另一块上面，玻璃板的长度为 \(11.0\,\mathrm{cm}\)，折射率均为 \(1.55\)。在两块玻璃板的尾部插入一小片金属薄片，形成一空气劈尖，（如图所示），当你从玻璃板正上方观察反射光线时，在距离两块玻璃板接触处 \(1.15\,\mathrm{mm}\) 处，首次看到干涉加强的紫光（波长为 \(400.0\,\mathrm{nm}\)），并且距离两块玻璃板接触处更近的区域看不到其它干涉加强的可见光。求：（1）在距离两块玻璃板接触处多远处可以首次观察到干涉加强的绿光（波长为 \(550.0\,\mathrm{nm}\)）和黄光（波长为 \(600.0\,\mathrm{nm}\)）；（2）在距离两块玻璃板接触处多远处可以再次看到干涉加强的紫光，绿光，和黄光；（3）金属薄片的厚度。</p>
+<div class="region-fig"><img src="phy-figs/q056.png" alt="题 56 原卷图"></div></div>
+<p class="need-check">玻璃折射率 \(1.55\) 印在卷面上，空气劈尖的光程差由空气厚度决定，这一问的计算不用 \(1.55\)。</p>
+
+<p><strong>知识点</strong></p>
+<p>空气劈尖反射观察，接触处为暗纹。第一明纹 \(e=\lambda/4\)，第二明纹 \(e=3\lambda/4\)。空气中的光程不用玻璃折射率。</p>
+<p><strong>破题思路</strong></p>
+<p>先由紫光第一明纹求劈尖角，再按波长比例求其他位置，最后用板长求薄片厚度。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\theta= (\lambda/4)/x=8.70\times 10^{-5}\)。</li><li>绿光首次 \(1.58\,\mathrm{mm}\)，黄光首次 \(1.73\,\mathrm{mm}\)。</li><li>再次加强：紫光 \(3.45\,\mathrm{mm}\)，绿光 \(4.74\,\mathrm{mm}\)，黄光 \(5.18\,\mathrm{mm}\)。</li><li>薄片厚度 \(L\theta=9.57\,\mu\mathrm{m}\)。</li><li><span class="ans">上述位置和 \(9.57\,\mu\mathrm{m}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-57">
+<h3 class="paper-2017">题 57　2017 A 计算 1</h3>
+<div class="stem-fig"><p class="stem">一半径 \(R=1.0\,\mathrm{cm}\) 的无限长 \(1/4\) 圆柱形金属薄片，沿轴向通有 \(I=10.0\,\mathrm{A}\) 的电流，设电流在金属片上均匀分布，试求圆柱轴线上任意一点 \(P\) 的磁感强度大小和方向。</p>
+<div class="region-fig"><img src="phy-figs/q057.png" alt="题 57 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>无限长直线电流 \(B=\mu_0 I/(2\pi r)\)。电流垂直纸面向里时，磁感线顺时针。</p>
+<p><strong>破题思路</strong></p>
+<p>把四分之一圆柱面分成许多平行轴线的细条，在 \(P\) 点积分。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>线电流密度对应每条细条 \(\mathrm{d}I=2I\,\mathrm{d}\varphi/\pi\)。</li><li>取圆弧位于第二象限 \(\varphi\in[\pi/2,\pi]\)，细条坐标 \((R\cos\varphi,R\sin\varphi)\)，电流垂直纸面向里，在 \(P\) 处产生 \(\mathrm{d}B=\dfrac{\mu_0\,\mathrm{d}I}{2\pi R}\)，方向 \((\sin\varphi,-\cos\varphi)\) 的反向即 \((-\sin\varphi,\cos\varphi)\)；圆弧关于角平分线 \(\varphi=3\pi/4\) 对称，故 \(B_x=B_y\)。积分得 \(B_x=-\dfrac{\mu_0 I}{\pi^2 R}\int_{\pi/2}^{\pi}\sin\varphi\,\mathrm{d}\varphi=-\dfrac{\mu_0 I}{\pi^2 R}\)，\(B_y=\dfrac{\mu_0 I}{\pi^2 R}\int_{\pi/2}^{\pi}\cos\varphi\,\mathrm{d}\varphi=-\dfrac{\mu_0 I}{\pi^2 R}\)。</li><li>积分后 \(B_x=B_y=-\mu_0 I/(\pi^2 R)\)，大小 \(\sqrt{2}\mu_0 I/(\pi^2 R)\)。</li><li>代入 \(I=10.0\,\mathrm{A}\)、\(R=0.010\,\mathrm{m}\)，<span class="ans">\(B=1.80\times 10^{-4}\,\mathrm{T}\)</span>。</li><li>方向沿角平分线指向左下方，与圆弧张开的一侧（左上方）相反。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-58">
+<h3 class="paper-2017">题 58　2017 A 计算 2</h3>
+<div class="stem-fig"><p class="stem">一无限长直导线通有电流 \(I=I_0 e^{-3t}\)，一矩形线圈与长直导线共面放置，其长边与导线平行，位置如图所示.求：<br>（1）矩形线圈中感应电动势的大小及感应电流的方向；<br>（2）导线与线圈的互感系数</p>
+<div class="region-fig"><img src="phy-figs/q058.png" alt="题 58 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>长直导线磁场 \(B=\mu_0 I/(2\pi r)\)。线圈磁通 \(\Phi=\int B\,l\,\mathrm{d}r\)。互感 \(M=\Phi/I\)。</p>
+<p><strong>破题思路</strong></p>
+<p>电流向上时，线圈处磁场垂直纸面向里。电流减小，磁通减小，感应电流维持原磁通。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\Phi=\dfrac{\mu_0 I l}{2\pi}\ln\dfrac{b}{a}\)，方向垂直纸面向里。</li><li>\(\mathcal{E}=\dfrac{3\mu_0 I_0 l}{2\pi}e^{-3t}\ln\dfrac{b}{a}\)。</li><li>感应电流沿顺时针。</li><li>互感 <span class="ans">\(M=\dfrac{\mu_0 l}{2\pi}\ln\dfrac{b}{a}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-59">
+<h3 class="paper-2017">题 59　2017 A 计算 3</h3>
+<p class="stem">用波长 \(\lambda=500\,\mathrm{nm}\)（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)）的单色光垂直照射在由两块玻璃板（一端刚好接触成为劈棱）构成的空气劈形膜上，形成等厚干涉条纹.已知劈尖角 \(\theta=2\times 10^{-4}\,\mathrm{rad}\).现将劈形膜内充满折射率为 \(n=1.40\) 的液体.求：<br>（1）从劈棱数起第五个明条纹在充入液体前后移动的距离<br>（2）干涉条纹中相邻明纹的间距在充入液体前后改变了多少？</p>
+
+
+<p><strong>知识点</strong></p>
+<p>反射观察时棱边为暗纹。第 \(k\) 个明纹满足 \(2ne=(2k-1)\lambda/2\)。条纹间距 \(\lambda/(2n\theta)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>第五个明纹 \(k=5\)，\(2ne=4.5\lambda\)。充液后同一级条纹向棱边移动。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>空气中 \(e=4.5\lambda/2\)，\(x=e/\theta=5.625\,\mathrm{mm}\)。</li><li>液体中 \(x=4.018\,\mathrm{mm}\)，向棱边移动 <span class="ans">\(1.607\,\mathrm{mm}\)</span>。</li><li>间距由 \(1.250\,\mathrm{mm}\) 变为 \(0.893\,\mathrm{mm}\)，减小 <span class="ans">\(0.357\,\mathrm{mm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-60">
+<h3 class="paper-2017">题 60　2017 A 计算 4</h3>
+<p class="stem">观察者甲和乙分别静止于两个惯性系 \(K\) 和 \(K'\) 中（\(K'\) 系相对于 \(K\) 系作平行于 \(x\) 轴的匀速运动）.甲测得在 \(x\) 轴上两点发生的两个事件的空间间隔和时间间隔分别为 \(500\,\mathrm{m}\) 和 \(2\times 10^{-7}\,\mathrm{s}\)，而乙测得这两个事件是同时发生的.问：<br>（1）\(K'\) 系相对于 \(K\) 系以多大速度运动？<br>（2）乙测得两个事件的空间间隔是多少？</p>
+
+<p><strong>知识点</strong></p>
+<p>洛伦兹变换 \(\Delta t'=\gamma(\Delta t-u\Delta x/c^2)\)。同时意味着 \(u=c^2\Delta t/\Delta x\)。</p>
+<p><strong>破题思路</strong></p>
+<p>乙测得同时，用甲的间隔求速度。再用时空间隔不变量求 \(K'\) 中的距离。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>时间间隔为 \(2\times 10^{-7}\,\mathrm{s}\)，\(u=0.12c\)。</li><li>\(\Delta x'=\sqrt{\Delta x^2-c^2\Delta t^2}=496.4\,\mathrm{m}\)。</li><li><span class="ans">\(0.12c\)，\(496.4\,\mathrm{m}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-61">
+<h3 class="paper-2017">题 61　2017 A 填空 1</h3>
+<p class="stem">一半径为 \(R\) 的无限长均匀带电圆柱面，其电荷面密度为 \(\sigma\).现在柱面上沿轴向开一狭缝，缝宽为 \(a\)（\(a\ll R\)），则在圆柱面中心轴线上任意一点 \(P\) 的电场强度大小为______</p>
+
+
+<p><strong>知识点</strong></p>
+<p>完整带电圆柱面轴线上场强为零。狭缝等效为一条电荷线密度 \(-\sigma a\) 的直线。</p>
+<p><strong>破题思路</strong></p>
+<p>轴线上的场强就等于这条等效线电荷的场强。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>等效线密度 \(\lambda=-\sigma a\)。</li><li>\(E=|\lambda|/(2\pi\varepsilon_0 R)=\sigma a/(2\pi\varepsilon_0 R)\)。</li><li><span class="ans">\(\dfrac{\sigma a}{2\pi\varepsilon_0 R}\)</span>，\(\sigma&gt;0\) 时方向指向狭缝。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-62">
+<h3 class="paper-2017">题 62　2017 A 填空 2</h3>
+<p class="stem">真空中一椭球面的内部与外部分别放有点电荷 \(Q\) 和 \(-Q\)，则穿过这一椭球面的电通量为______</p>
+
+
+<p><strong>知识点</strong></p>
+<p>闭合曲面的电通量只由面内电荷决定。</p>
+<p><strong>破题思路</strong></p>
+<p>面外 \(-Q\) 不贡献通量。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\Phi=Q/\varepsilon_0\)。</li><li><span class="ans">\(Q/\varepsilon_0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-63">
+<h3 class="paper-2017">题 63　2017 A 填空 3</h3>
+<div class="stem-fig"><p class="stem">如图所示，一半径为 \(R\) 的带电半圆细环，环上某点的电荷线密度为 \(\lambda=\lambda_0\sin\theta\)（\(\lambda_0\) 为常量，\(\theta\) 是该点到圆心 \(O\) 的连线与半圆弧轴对称线之间的夹角，见图），现将一个点电荷 \(q\) 从半圆环的圆心 \(O\) 移到无穷远处，电场力做功为______</p>
+<div class="region-fig"><img src="phy-figs/q063.png" alt="题 63 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>圆心电势 \(V=\int\lambda\,\mathrm{d}l/(4\pi\varepsilon_0 R)\)。电场力做功 \(q(V_O-V_\infty)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(\theta\) 从对称轴量起，半圆弧两侧 \(\theta\) 都从 \(0\) 到 \(\pi/2\)，\(\sin\theta\) 为正。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(V_O=\dfrac{\lambda_0}{2\pi\varepsilon_0}\)。</li><li>功 <span class="ans">\(\dfrac{q\lambda_0}{2\pi\varepsilon_0}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-64">
+<h3 class="paper-2017">题 64　2017 A 填空 4</h3>
+<p class="stem">一平行板电容器，两板间充满各向同性均匀电介质，已知相对介电常量为 \(\varepsilon_r\)，若极板上的自由电荷面密度为 \(\sigma\)，则介质中电位移矢量的大小 \(D=\)______</p>
+
+
+<p><strong>知识点</strong></p>
+<p>平行板间 \(D=\sigma_0\)，只由自由电荷决定。</p>
+<p><strong>破题思路</strong></p>
+<p>直接用自由电荷面密度。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">\(D=\sigma\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-65">
+<h3 class="paper-2017">题 65　2017 A 填空 5</h3>
+<div class="stem-fig"><p class="stem">一导线被弯成如图所示形状，\(acb\) 为半径为 \(R\) 的四分之三圆弧，直线段 \(Oa\) 长为 \(R\).若此导线放在匀强磁场 \(\boldsymbol{B}\) 中，\(\boldsymbol{B}\) 的方向垂直图面向内.导线以角速度 \(\omega\) 在图面内绕 \(O\) 点匀速转动，则此导线中的动生电动势 \(\varepsilon_i=\)______</p>
+<div class="region-fig"><img src="phy-figs/q065.png" alt="题 65 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>转动半径上 \(\mathcal{E}=\frac12 B\omega R^2\)。圆弧上各点速度沿切线，\(\boldsymbol{v}\times\boldsymbol{B}\) 沿半径，与圆弧垂直，圆弧上电动势为零。</p>
+<p><strong>破题思路</strong></p>
+<p>总电动势只来自直线段 \(Oa\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>圆弧电动势为零。</li><li><span class="ans">\(\varepsilon_i=\dfrac12 B\omega R^2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-66">
+<h3 class="paper-2017">题 66　2017 A 填空 6</h3>
+<p class="stem">用平行的白光垂直入射在平面透射光栅上时，波长为 \(\lambda_1=440\,\mathrm{nm}\) 的第 \(3\) 级光谱线将与波长为 \(\lambda_2=\)______\(\,\mathrm{nm}\) 的第 \(2\) 级光谱线重叠（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)）</p>
+
+
+<p><strong>知识点</strong></p>
+<p>重合条件 \(k_1\lambda_1=k_2\lambda_2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(3\times 440=2\lambda_2\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\lambda_2=660\,\mathrm{nm}\)。</li><li><span class="ans">\(660\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-67">
+<h3 class="paper-2017">题 67　2017 A 填空 7</h3>
+<p class="stem">一束自然光通过两个偏振片，若两偏振片的偏振化方向间夹角由 \(\alpha_1\) 转到 \(\alpha_2\)，则转动前后透射光强度之比为______</p>
+
+
+<p><strong>知识点</strong></p>
+<p>自然光经过两片后 \(I=\frac12 I_0\cos^2\alpha\)。</p>
+<p><strong>破题思路</strong></p>
+<p>光强比等于余弦平方之比。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">\(\cos^2\alpha_1/\cos^2\alpha_2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-68">
+<h3 class="paper-2017">题 68　2017 A 填空 8</h3>
+<div class="stem-fig"><p class="stem">一束线偏振的平行光，在真空中波长为 \(589\,\mathrm{nm}\)（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)），垂直入射到方解石晶体上，晶体的光轴和表面平行如图所示.已知方解石晶体对此单色光的折射率为 \(n_o=1.658\)，\(n_e=1.486\).则此单色光在该晶体中的非寻常光的波长为______\(\,\mathrm{nm}\)</p>
+<div class="region-fig"><img src="phy-figs/q068.png" alt="题 68 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>介质中波长 \(\lambda_n=\lambda/n\)。非常光对应 \(n_e\)。</p>
+<p><strong>破题思路</strong></p>
+<p>图中标出了 o 光和 e 光，非常光用 \(n_e\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\lambda_e=589/1.486=396.4\,\mathrm{nm}\)。</li><li><span class="ans">\(396.4\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-69">
+<h3 class="paper-2017">题 69　2017 A 填空 9</h3>
+<p class="stem">\(\alpha\) 粒子在加速器中被加速，当其质量为静止质量的 \(5\) 倍时，其动能为静止能量的______倍</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(E=mc^2\)，动能 \(E_k=(m-m_0)c^2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>质量 5 倍，总能量 5 倍静能，动能 4 倍静能。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">4 倍</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-70">
+<h3 class="paper-2017">题 70　2017 A 填空 10</h3>
+<div class="stem-fig"><p class="stem">如图，被激发的氢原子跃迁到低能级时（图中 \(E_1\) 不是基态能级），可发出波长为 \(\lambda_1\)、\(\lambda_2\)、\(\lambda_3\) 的辐射，对应的频率 \(v_1\)、\(v_2\) 和 \(v_3\) 之间满足关系式______</p>
+<div class="region-fig"><img src="phy-figs/q070.png" alt="题 70 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>光子频率 \(\nu=(E_i-E_j)/h\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(E_3-E_1=(E_3-E_2)+(E_2-E_1)\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li><span class="ans">\(\nu_3=\nu_1+\nu_2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-71">
+<h3 class="paper-2017">题 71　2017 A 选择 1</h3>
+<p class="stem">一均匀带电细圆环，在过圆心并垂直于圆环平面的直线上各点（圆环中心除外），电势、电场强度大小分别满足<br>（A）\(V=0\)，\(E=0\)<br>（B）\(V=0\)，\(E\neq 0\)<br>（C）\(V\neq 0\)，\(E=0\)<br>（D）\(V\neq 0\)，\(E\neq 0\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>轴线上电势不为零。对称性使场强沿轴线，圆心处场强为零，圆心以外场强不为零。</p>
+<p><strong>破题思路</strong></p>
+<p>不要把圆心的结论用到圆心以外。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">\(V\neq 0\)，\(E\neq 0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-72">
+<h3 class="paper-2017">题 72　2017 A 选择 2</h3>
+<p class="stem">平行板电容器充电后储能为 \(W\)，现切断电源，将两极板间距拉大至原来的两倍，则外力所需做功为<br>（A）\(2W\)<br>（B）\(-2W\)<br>（C）\(W/2\)<br>（D）\(-W/2\)<br>（E）\(W\)<br>（F）\(-W\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>断开电源后电荷不变。间距加倍，电容减半，能量加倍为 \(2W\)。外力做功等于能量增量。</p>
+<p><strong>破题思路</strong></p>
+<p>题目问外力做功，不是问末态能量。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>能量增加 \(W\)。</li><li>选项 E，<span class="ans">\(W\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-73">
+<h3 class="paper-2017">题 73　2017 A 选择 3</h3>
+<p class="stem">在半径为 \(a\)、均匀带电 \(Q\) 的金属球外，同心地罩一个不带电的金属球壳，其内、外半径分别为 \(b\)、\(c\).现将金属球接地，金属球壳的内、外表面带电量分别为<br>（A）\(0\)，\(Q\)；<br>（B）\(0,0\)；<br>（C）\(-Q\)，\(0\)；<br>（D）\(-Q,Q\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>金属球接地后，球的电势为零。球壳原来不带电，内外表面电荷之和仍为零。</p>
+<p><strong>破题思路</strong></p>
+<p>卷面写的是金属球接地，球壳没有接地。设接地后金属球带电 \(q\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>球壳内表面带 \(-q\)，外表面带 \(q\)。</li><li>取无限远电势为零，金属球电势 \(\dfrac{q}{4\pi\varepsilon_0}\left(\dfrac{1}{a}-\dfrac{1}{b}+\dfrac{1}{c}\right)=0\)，所以 \(q=0\)。</li><li>内外表面电荷都是 \(0\)。</li><li>选项 B，<span class="ans">\(0,0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-74">
+<h3 class="paper-2017">题 74　2017 A 选择 4</h3>
+<div class="stem-fig"><p class="stem">两个同心圆线圈，大圆半径为 \(R\)，通有电流 \(I_1\)；小圆半径为 \(r\)，通有电流 \(I_2\)，方向如图.若 \(r\ll R\)（大线圈在小线圈处产生的磁场可近似为均匀磁场），当它们处在同一平面内时小线圈所受磁力矩的大小为<br>（A）\(\dfrac{\mu_0\pi I_1 I_2 r^2}{2R}\)<br>（B）\(\dfrac{\mu_0 I_1 I_2 r^2}{2R}\)<br>（C）\(\dfrac{\mu_0\pi I_1 I_2 R^2}{2r}\)<br>（D）\(0\).</p>
+<div class="region-fig"><img src="phy-figs/q074.png" alt="题 74 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>平面线圈磁力矩 \(\boldsymbol{m}\times\boldsymbol{B}\)。大圈在圆心附近的磁场垂直于线圈平面。</p>
+<p><strong>破题思路</strong></p>
+<p>小圈磁矩垂直于线圈平面，大圈在圆心处的磁场也垂直于线圈平面，两者平行，磁力矩为零。选项 A、B、C 的原式 \(\dfrac{\mu_0\pi I_1 I_2 r^2}{2R}\)、\(\dfrac{\mu_0 I_1 I_2 r^2}{2R}\)、\(\dfrac{\mu_0\pi I_1 I_2 R^2}{2r}\) 量纲均为 N·m，属于力矩量纲（与所求物理量量纲一致），但数值不为零，故均不正确；正确选项是 0。</p>
+<p>大圈在圆心处的磁场由 \(I_1\) 按右手定则沿轴线，小圈磁矩由 \(I_2\) 按右手定则也沿同一轴线；二者要么同向平行、要么反向反平行，都共线，故 \(\boldsymbol{m}\times\boldsymbol{B}=0\) 与两电流的相对绕向无关。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>小圈磁矩与磁场平行。</li><li>选项 D，<span class="ans">\(0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-75">
+<h3 class="paper-2017">题 75　2017 A 选择 5</h3>
+<div class="stem-fig"><p class="stem">如图所示，在磁化强度为 \(\boldsymbol{M}\) 均匀磁化的无限大磁介质中，挖去一半径为 \(r\)、长为 \(h\) 的圆柱形磁介质，当 \(r\ll h\) 时，介质内外靠得很近的 \(a\)、\(b\) 两点处<br>（A）\(B\) 相等、\(H\) 不相等.<br>（B）\(H\) 相等、\(B\) 不相等<br>（C）\(H\)、\(B\) 都相等<br>（D）\(H\)、\(B\) 都不相等</p>
+<div class="region-fig"><img src="phy-figs/q075.png" alt="题 75 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>细长圆柱空腔（轴线平行于 \(\boldsymbol{M}\)）侧壁无磁荷，端面磁荷可忽略，腔内无退磁场，故 \(a\)、\(b\) 两点 \(H\) 相等；而 \(\boldsymbol{B}=\mu_0(\boldsymbol{H}+\boldsymbol{M})\)，腔内 \(M=0\)、腔外 \(M\neq 0\)，所以 \(B\) 不相等。</p>
+<p><strong>破题思路</strong></p>
+<p>\(a\) 在腔外，\(b\) 在腔内。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 B，<span class="ans">\(H\) 相等，\(B\) 不相等</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-76">
+<h3 class="paper-2017">题 76　2017 A 选择 6</h3>
+<div class="stem-fig"><p class="stem">如图所示，平板玻璃和凸透镜构成牛顿环装置，全部浸入 \(n=1.60\) 的液体中，凸透镜可沿 \(OO'\) 移动，用波长 \(\lambda=500\,\mathrm{nm}\) 的单色光垂直入射.从上向下观察，看到中心是一个暗斑，此时凸透镜顶点到平板玻璃的距离最少为<br>（A）\(156.3\,\mathrm{nm}\)<br>（B）\(148.8\,\mathrm{nm}\)<br>（C）\(78.1\,\mathrm{nm}\)<br>（D）\(74.4\,\mathrm{nm}\)<br>（E）\(0\)</p>
+<div class="region-fig"><img src="phy-figs/q076.png" alt="题 76 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>透镜 \(1.68&gt;\) 液体 \(1.60&gt;\) 平板 \(1.58\)。两处反射均为高折射率到低折射率，均无半波损失，接触处本应为亮斑；中心为暗斑说明顶点未接触，最小间隙满足 \(2ne=\lambda/2\)，得 \(78.1\,\mathrm{nm}\)，选项 C。</p>
+<p><strong>破题思路</strong></p>
+<p>液体中暗纹最小间隙 \(\lambda/(4n)\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(e=500/(4\times 1.60)=78.1\,\mathrm{nm}\)。</li><li>选项 C，<span class="ans">\(78.1\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-77">
+<h3 class="paper-2017">题 77　2017 A 选择 7</h3>
+<p class="stem">波长 \(\lambda=500\,\mathrm{nm}\)（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)）的单色光垂直照射到宽度 \(a=0.25\,\mathrm{mm}\) 的单缝上，单缝后面放置一凸透镜，在凸透镜的焦平面上放置一观察屏，用以观测衍射条纹.今测得屏上中央明条纹一侧第三个暗条纹和另一侧第三个暗条纹之间的距离为 \(d=12\,\mathrm{mm}\)，则凸透镜的焦距 \(f\) 为<br>（A）\(2\,\mathrm{m}\)<br>（B）\(1\,\mathrm{m}\)<br>（C）\(0.5\,\mathrm{m}\)<br>（D）\(0.2\,\mathrm{m}\)<br>（E）\(0.1\,\mathrm{m}\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>第 \(k\) 个暗纹 \(a\sin\theta=k\lambda\)。两侧第三个暗纹间距对应 \(6f\lambda/a\)。</p>
+<p><strong>破题思路</strong></p>
+<p>间距 \(12\,\mathrm{mm}\) 是两侧第三条暗纹之间的距离。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(6f\lambda/a=12\,\mathrm{mm}\)。</li><li>\(f=1.0\,\mathrm{m}\)。</li><li>选项 B，<span class="ans">\(1\,\mathrm{m}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-78">
+<h3 class="paper-2017">题 78　2017 A 选择 8</h3>
+<p class="stem">（1）对某观察者来说，发生在某惯性系中同一地点、同一时刻的两个事件，对于相对该惯性系作匀速直线运动的其它惯性系中的观察者来说，它们是否同时发生？<br>（2）在某惯性系中发生于同一时刻、不同地点的两个事件，它们在其它惯性系中是否同时发生？<br>关于上述两个问题的正确答案是：<br>（A）（1）同时，（2）不同时<br>（B）（1）不同时，（2）同时<br>（C）（1）同时，（2）同时<br>（D）（1）不同时，（2）不同时</p>
+
+
+<p><strong>知识点</strong></p>
+<p>同地同时是绝对的。异地同时是相对的。</p>
+<p><strong>破题思路</strong></p>
+<p>分别回答两个小问。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>（1）同时，（2）不同时。</li><li>选项 A，<span class="ans">A</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-79">
+<h3 class="paper-2017">题 79　2017 A 选择 9</h3>
+<p class="stem">用频率为 \(v_1\) 的单色光照射某种金属时，测得饱和光电流为 \(i_{m1}\)，以频率为 \(v_2\) 的单色光照射该金属时，测得饱和光电流为 \(i_{m2}\)，若 \(i_{m1}&gt;i_{m2}\)，则<br>（A）\(v_1&gt;v_2\)<br>（B）\(v_1&lt;v_2\)<br>（C）\(v_1=v_2\)<br>（D）\(v_1\) 与 \(v_2\) 的关系还不能确定</p>
+
+
+<p><strong>知识点</strong></p>
+<p>饱和光电流由光强决定，不由频率单独决定。</p>
+<p><strong>破题思路</strong></p>
+<p>只知道饱和电流大小，不能判断频率高低。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>选项 D，<span class="ans">\(\nu_1\) 与 \(\nu_2\) 的关系不能确定</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-80">
+<h3 class="paper-2017">题 80　2017 A 选择 10</h3>
+<p class="stem">在康普顿效应实验中，若散射光波长是入射光波长的 \(1.2\) 倍，则散射光光子能量 \(\varepsilon\) 与反冲电子动能 \(E_K\) 之比 \(\varepsilon/E_K\) 为<br>（A）\(2\)<br>（B）\(3\)<br>（C）\(4\)<br>（D）\(5\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>光子能量与波长成反比。反冲电子动能等于入射光子能量减去散射光子能量。</p>
+<p><strong>破题思路</strong></p>
+<p>卷面的 \(\varepsilon\) 是散射光子能量，不是入射光子能量。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>入射光子能量 \(\varepsilon_0=1.2\varepsilon\)。</li><li>\(E_k=1.2\varepsilon-\varepsilon=0.2\varepsilon\)。</li><li>\(\varepsilon/E_k=5\)。</li><li>选项 D，<span class="ans">\(5\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-81">
+<h3 class="paper-2014">题 81　2014 A 选择 1</h3>
+<div class="stem-fig"><p class="stem">有一边长为 \(a\) 的正方形平面，在其中垂线上距中心 \(O\) 点 \(\dfrac{a}{2}\) 处，有一电荷为 \(q\) 的正点电荷，如图所示，则通过该平面的电场强度通量为<br>（A）\(\dfrac{q}{3\varepsilon_0}\)<br>（B）\(\dfrac{q}{4\pi\varepsilon_0}\)<br>（C）\(\dfrac{q}{3\pi\varepsilon_0}\)<br>（D）\(\dfrac{q}{6\varepsilon_0}\)</p>
+<div class="region-fig"><img src="phy-figs/q081.png" alt="题 81 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>闭合曲面的电通量只由面内电荷决定。点电荷到正方形中心的距离等于边长的一半时，这个正方形正好是边长为 \(a\) 的正方体的一个面。</p>
+<p><strong>破题思路</strong></p>
+<p>把正方形补成正方体。六个面地位相同，每个面分到总通量的六分之一。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>以 \(q\) 为中心作边长 \(a\) 的正方体，题给正方形是其中一个面。</li><li>总通量 \(q/\varepsilon_0\)，六个面相同，每个面 \(q/(6\varepsilon_0)\)。</li><li>选项 D，<span class="ans">\(q/(6\varepsilon_0)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-82">
+<h3 class="paper-2014">题 82　2014 A 选择 2</h3>
+<div class="stem-fig"><p class="stem">有 \(N\) 个电荷均为 \(q\) 的点电荷，以两种方式分布在相同半径的圆周上:一种是无规则地分布，另一种是均匀分布.比较这两种情况下在过圆心 \(O\) 并垂直于圆面的 \(z\) 轴上任一点 \(P\)（如图所示）的场强与电势，则有<br>（A）场强相等，电势相等<br>（B）场强不等，电势不等<br>（C）场强分量 \(E_z\) 相等，电势相等<br>（D）场强分量 \(E_z\) 相等，电势不等</p>
+<div class="region-fig"><img src="phy-figs/q082.png" alt="题 82 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>电势是标量，只由距离决定。场强是矢量，轴线上只有 \(z\) 分量在两种分布下相同，横向分量在均匀分布时互相抵消。</p>
+<p><strong>破题思路</strong></p>
+<p>每个电荷到 \(P\) 的距离相同，所以电势相同。均匀分布时横向分量抵消，无规则分布时一般不抵消，总场强不同，但 \(E_z\) 相同。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>各电荷到 \(P\) 等距，电势 \(V_P=Nq/(4\pi\varepsilon_0 r)\) 相同。</li><li>每个电荷的 \(E_z\) 相同，总和相同。</li><li>均匀分布的横向分量抵消，无规则分布一般不抵消，总场强大小一般不同。</li><li>选项 C，<span class="ans">场强分量 \(E_z\) 相等，电势相等</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-83">
+<h3 class="paper-2014">题 83　2014 A 选择 3</h3>
+<div class="stem-fig"><p class="stem">一个带电荷为 \(-q\) 的点电荷，位于一原来不带电的金属球外，与球心的距离为 \(d\)，如图所示，则在金属球内，与球心相距为 \(l\) 的 \(P\) 点处，由感生电荷产生的场强为<br>（A）\(0\)<br>（B）\(\dfrac{-\sigma'}{\varepsilon_0}\boldsymbol{i}\)（\(\sigma'\) 为 \(P\) 点附近球面上感生电荷面密度）<br>（C）\(\dfrac{-q}{4\pi\varepsilon_0(d-l)^2}\boldsymbol{i}\)<br>（D）\(\dfrac{q}{4\pi\varepsilon_0(d-l)^2}\boldsymbol{i}\)</p>
+<div class="region-fig"><img src="phy-figs/q083.png" alt="题 83 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>静电平衡时导体内部场强为零。感应电荷的场强与球外电荷的场强等大反向。</p>
+<p><strong>破题思路</strong></p>
+<p>先写球外 \(-q\) 在 \(P\) 的场强，再取反向。\(P\) 到 \(-q\) 的距离是 \(d-l\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(-q\) 在 \(P\) 的场强指向 \(+x\)，大小 \(q/[4\pi\varepsilon_0(d-l)^2]\)。</li><li>内部合场强为零，感应场强指向 \(-x\)。</li><li>选项 C，<span class="ans">\(-\dfrac{q}{4\pi\varepsilon_0(d-l)^2}\,\boldsymbol{i}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-84">
+<h3 class="paper-2014">题 84　2014 A 选择 4</h3>
+<div class="stem-fig"><p class="stem">如图所示，导体棒 \(AB\) 在均匀磁场 \(B\) 中绕通过 \(C\) 点的垂直于棒长且沿磁场方向的轴 \(OO'\) 转动（角速度 \(\boldsymbol{\omega}\) 与 \(\boldsymbol{B}\) 同方向），\(BC\) 的长度为棒长的 \(\dfrac{1}{3}\)，则<br>（A）\(A\) 点比 \(B\) 点电势高<br>（B）\(A\) 点与 \(B\) 点电势相等<br>（C）\(A\) 点比 \(B\) 点电势低<br>（D）有稳恒电流从 \(A\) 点流向 \(B\) 点</p>
+<div class="region-fig"><img src="phy-figs/q084.png" alt="题 84 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>转动导体棒上 \(\mathrm{d}\mathcal{E}=(\boldsymbol{v}\times\boldsymbol{B})\cdot\mathrm{d}\boldsymbol{l}\)。从转轴到端点的电动势大小为 \(\frac12 B\omega r^2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(AC=2L/3\)，\(BC=L/3\)。两端相对 \(C\) 的电势差都与 \(r^2\) 成正比，离轴更远的一端电势更高。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(AC=2L/3\)，\(BC=L/3\)。</li><li>\(U_{AC}=\frac12 B\omega (2L/3)^2\)，\(U_{BC}=\frac12 B\omega (L/3)^2\)。</li><li>两端都高于 \(C\)，且 \(A\) 比 \(B\) 高。棒不构成闭合回路，没有稳恒电流。</li><li>选项 A，<span class="ans">\(A\) 点比 \(B\) 点电势高</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-85">
+<h3 class="paper-2014">题 85　2014 A 选择 5</h3>
+<p class="stem">两个通有电流的平面圆线圈相距不远，如果要使其互感系数近似为零，则应调整线圈的取向使<br>（A）两线圈平面都平行于两圆心连线<br>（B）两线圈平面都垂直于两圆心连线<br>（C）一个线圈平面平行于两圆心连线，另一个线圈平面垂直于两圆心连线<br>（D）两线圈中电流方向相反</p>
+
+
+<p><strong>知识点</strong></p>
+<p>互感取决于一个线圈的磁场穿过另一个线圈的磁通。</p>
+<p><strong>破题思路</strong></p>
+<p>一个线圈平面平行于两圆心连线、另一个垂直于连线时，磁力线几乎不穿过第二个线圈。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>两平面都平行或都垂直于连线时，仍有磁通穿过。</li><li>电流反向不使互感变为零。</li><li>选项 C，<span class="ans">一个线圈平面平行于两圆心连线，另一个垂直于该连线</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-86">
+<h3 class="paper-2014">题 86　2014 A 选择 6</h3>
+<p class="stem">在玻璃（折射率 \(n_3=1.60\)）表面镀一层 \(MgF_2\)（折射率 \(n_2=1.38\)）薄膜作为增透膜，为了使波长为 \(500\,\mathrm{nm}\)（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)）的光从空气（\(n_1=1.00\)）正入射时尽可能少反射，\(MgF_2\) 薄膜的最少厚度应是<br>（A）\(78.1\,\mathrm{nm}\)<br>（B）\(90.6\,\mathrm{nm}\)<br>（C）\(125\,\mathrm{nm}\)<br>（D）\(181\,\mathrm{nm}\)<br>（E）\(250\,\mathrm{nm}\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>增透膜两侧反射都有半波损失时，最小厚度满足 \(2ne=\lambda/2\)，即 \(e=\lambda/(4n)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>空气到膜、膜到玻璃，折射率都升高，两次反射都有半波损失，额外相位差抵消。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(e=\lambda/(4n)=500/(4\times 1.38)=90.6\,\mathrm{nm}\)。</li><li>选项 B，<span class="ans">\(90.6\,\mathrm{nm}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-87">
+<h3 class="paper-2014">题 87　2014 A 选择 7</h3>
+<p class="stem">如果两个偏振片堆叠在一起，且偏振化方向之间夹角为 \(60^\circ\)，光强为 \(I_0\) 的自然光垂直入射在偏振片上，则出射光强为<br>（A）\(I_0/8\)<br>（B）\(I_0/4\)<br>（C）\(3I_0/8\)<br>（D）\(3I_0/4\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>自然光通过第一片后光强变为 \(I_0/2\)。马吕斯定律：\(I=I_1\cos^2\alpha\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先减半，再乘 \(\cos^2 60^\circ=1/4\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>第一片后 \(I_0/2\)。</li><li>第二片后 \((I_0/2)\times(1/4)=I_0/8\)。</li><li>选项 A，<span class="ans">\(I_0/8\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-88">
+<h3 class="paper-2014">题 88　2014 A 选择 8</h3>
+<p class="stem">在狭义相对论中，下列说法中哪些是正确的？<br>（1）一切运动物体相对于观察者的速度都不能大于真空中的光速<br>（2）质量、长度、时间的测量结果都是随物体与观察者的相对运动状态而改变的<br>（3）在一惯性系中发生于同一时刻，不同地点的两个事件在其他一切惯性系中也是同时发生的<br>（4）惯性系中的观察者观察一个与他作匀速相对运动的时钟时，会看到这时钟比与他相对静止的相同的时钟走得慢些<br>（A）（1），（3），（4）<br>（B）（1），（2），（4）<br>（C）（1），（2），（3）<br>（D）（2），（3），（4）</p>
+
+
+<p><strong>知识点</strong></p>
+<p>光速不变。同时性是相对的。长度收缩、时间膨胀和质量随速度变化都来自洛伦兹变换。</p>
+<p><strong>破题思路</strong></p>
+<p>（3）把同时性当成绝对的，这一条错。其余三条符合狭义相对论。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>（1）（2）（4）正确，（3）错误。</li><li>选项 B，<span class="ans">（1）、（2）、（4）</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-89">
+<h3 class="paper-2014">题 89　2014 A 选择 9</h3>
+<p class="stem">\(K\) 系与 \(K'\) 系是坐标轴相互平行的两个惯性系，\(K'\) 系相对于 \(K\) 系沿 \(Ox\) 轴正方向匀速运动.一根刚性尺静止在 \(K'\) 系中，与 \(O'x'\) 轴成 \(30^\circ\) 角.今在 \(K\) 系中观测得该尺与 \(Ox\) 轴成 \(45^\circ\) 角，则 \(K'\) 系相对于 \(K\) 系的速度是<br>（A）\((2/3)c\)<br>（B）\((1/3)c\)<br>（C）\((2/3)^{1/2}c\)<br>（D）\((1/3)^{1/2}c\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>沿运动方向的长度收缩，垂直方向长度不变。</p>
+<p><strong>破题思路</strong></p>
+<p>\(\tan\theta=L_y/L_x\)。\(K\) 系中 \(L_x\) 变短，角度变大。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\tan 45^\circ=\tan 30^\circ/\sqrt{1-\beta^2}\)。</li><li>\(\sqrt{1-\beta^2}=1/\sqrt{3}\)，\(\beta=\sqrt{2/3}\)。</li><li>选项 C，<span class="ans">\(\sqrt{2/3}\,c\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-90">
+<h3 class="paper-2014">题 90　2014 A 选择 10</h3>
+<p class="stem">将波函数在空间各点的振幅同时增大 \(D\) 倍，则粒子在空间的分布概率将<br>（A）增大 \(D^2\) 倍<br>（B）增大 \(2D\) 倍<br>（C）增大 \(D\) 倍<br>（D）不变</p>
+<p class="need-check">题目对“分布概率”存在解释歧义：按波函数必须重新归一化的标准理解，概率分布不变（选项 D）；若把未归一化的 \(|\psi|^2\) 直接当作概率密度，则得 \(D^2\) 倍（选项 A）。</p>
+
+<p><strong>知识点</strong></p>
+<p>物理上可观测的概率密度是归一化后的 \(|\psi|^2/\int|\psi|^2\,\mathrm{d}V\)。波函数整体乘常数 \(D\) 只改变归一化因子，不改变物理状态与概率分布。</p>
+<p><strong>破题思路</strong></p>
+<p>区分未归一化波函数与归一化波函数：\(\psi\to D\psi\) 后重新归一化时 \(D\) 被抵消，分布概率不变。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>振幅乘 \(D\)：未归一化的 \(|\psi|^2\) 乘 \(D^2\)，但归一化因子同乘 \(1/D^2\)，二者抵消。</li><li>归一化概率密度与空间分布概率均不变。</li><li><span class="ans">选项 D，不变</span>（若误把未归一化 \(|\psi|^2\) 当作概率密度才会选 A）。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-91">
+<h3 class="paper-2014">题 91　2014 A 填空 11</h3>
+<div class="stem-fig"><p class="stem">图示 \(BCD\) 是以 \(O\) 点为圆心，以 \(R\) 为半径的半圆弧，在 \(A\) 点有一电荷为 \(+q\) 的点电荷，\(O\) 点有一电荷为 \(-q\) 的点电荷，线段 \(\overline{BA}=R\)，现将一单位正电荷从 \(B\) 点沿半圆弧轨道 \(BCD\) 移到 \(D\) 点，则电场力所作的功为______</p>
+<div class="region-fig"><img src="phy-figs/q091.png" alt="题 91 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>静电场力做功 \(W=q_0(V_{\text{始}}-V_{\text{末}})\)。圆弧上各点到 \(O\) 的距离相同，但到 \(A\) 的距离在起点和终点不同。</p>
+<p><strong>破题思路</strong></p>
+<p>先算 \(B\)、\(D\) 的电势。图上 \(A\)、\(B\)、\(O\)、\(D\) 共线，\(AB=R\)，\(BO=R\)，\(OD=R\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(V_B=\dfrac{q}{4\pi\varepsilon_0 R}-\dfrac{q}{4\pi\varepsilon_0 R}=0\)。</li><li>\(AD=3R\)，\(V_D=\dfrac{q}{4\pi\varepsilon_0\cdot 3R}-\dfrac{q}{4\pi\varepsilon_0 R}=-\dfrac{2q}{12\pi\varepsilon_0 R}\)。</li><li>单位正电荷做功 \(V_B-V_D\)。</li><li><span class="ans">\(\dfrac{q}{6\pi\varepsilon_0 R}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-92">
+<h3 class="paper-2014">题 92　2014 A 填空 12</h3>
+<p class="stem">一平行板电容器，充电后切断电源，然后使两极板间充满相对介电常量为 \(\varepsilon_r\) 的各向同性均匀电介质，此时两极板间的电场强度是原来的______倍；电场能量是原来的______倍</p>
+
+
+<p><strong>知识点</strong></p>
+<p>断开电源后电荷不变。充满电介质后 \(E=E_0/\varepsilon_r\)，能量 \(W=Q^2/(2C)\)，\(C\) 变为 \(\varepsilon_r\) 倍。</p>
+<p><strong>破题思路</strong></p>
+<p>电荷固定，电容增大，能量减小。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(E/E_0=1/\varepsilon_r\)。</li><li>\(W/W_0=1/\varepsilon_r\)。</li><li><span class="ans">\(1/\varepsilon_r\)，\(1/\varepsilon_r\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-93">
+<h3 class="paper-2014">题 93　2014 A 填空 13</h3>
+<div class="stem-fig"><p class="stem">如图所示.电荷 \(q\)（\(q&gt;0\)）均匀地分布在一个半径为 \(R\) 的薄球壳外表面上，若球壳以恒角速度 \(\omega_0\) 绕 \(z\) 轴转动，则沿着 \(z\) 轴从 \(-\infty\) 到 \(+\infty\) 磁感强度的线积分等于______</p>
+<div class="region-fig"><img src="phy-figs/q093.png" alt="题 93 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>旋转带电球壳可分成许多圆电流。每个圆电流对轴线积分 \(\int B_z\,\mathrm{d}z=\mu_0 I\)。</p>
+<p><strong>破题思路</strong></p>
+<p>把球壳按极角切片，求出总等效电流，再乘 \(\mu_0\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>极角 \(\theta\) 处环带电流 \(\mathrm{d}I=(q\omega_0/(4\pi))\sin\theta\,\mathrm{d}\theta\)。</li><li>\(\int_0^\pi\sin\theta\,\mathrm{d}\theta=2\)，总电流 \(q\omega_0/(2\pi)\)。</li><li><span class="ans">\(\dfrac{\mu_0 q\omega_0}{2\pi}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-94">
+<h3 class="paper-2014">题 94　2014 A 填空 14</h3>
+<div class="stem-fig"><p class="stem">如图所示，在真空中有一半径为 \(a\) 的 \(3/4\) 圆弧形的导线，其中通以稳恒电流 \(I\)，导线置于均匀外磁场 \(B\) 中，且 \(B\) 与导线所在平面垂直，则该载流导线 \(bc\) 所受的磁力大小为______</p>
+<div class="region-fig"><img src="phy-figs/q094.png" alt="题 94 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>均匀磁场中弯曲导线的安培力等于连接两端的直线电流所受的力。</p>
+<p><strong>破题思路</strong></p>
+<p>缺口两端是 \(c\) 和 \(b\)，弦长 \(a\sqrt{2}\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>等效直线长 \(a\sqrt{2}\)。</li><li>\(F=I\cdot a\sqrt{2}\cdot B\)。</li><li><span class="ans">\(\sqrt{2}IaB\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-95">
+<h3 class="paper-2014">题 95　2014 A 填空 15</h3>
+<p class="stem">平行板电容器的电容 \(C\) 为 \(20.0\,\mu F\)，两板上的电压变化率为 \(\mathrm{d}U/\mathrm{d}t=1.50\times 10^5\,\mathrm{V\cdot s^{-1}}\)，则该平行板电容器中的位移电流为______</p>
+
+
+<p><strong>知识点</strong></p>
+<p>位移电流 \(I_d=C\,\mathrm{d}U/\mathrm{d}t\)。</p>
+<p><strong>破题思路</strong></p>
+<p>直接代入卷面数据。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(I_d=20.0\times 10^{-6}\times 1.50\times 10^5=3.00\,\mathrm{A}\)。</li><li><span class="ans">\(3.00\,\mathrm{A}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-96">
+<h3 class="paper-2014">题 96　2014 A 填空 16</h3>
+<div class="stem-fig"><p class="stem">如图所示，在双缝干涉实验中 \(SS_1=SS_2\)，用波长为 \(\lambda\) 的光照射双缝 \(S_1\) 和 \(S_2\)，通过空气后在屏幕 \(E\) 上形成干涉条纹，已知 \(P\) 点处为第三级明条纹，则 \(S_1\) 和 \(S_2\) 到 \(P\) 点的光程差为______，若将整个装置放于某种透明液体中，\(P\) 点为第四级明条纹，则该液体的折射率 \(n=\)______</p>
+<div class="region-fig"><img src="phy-figs/q096.png" alt="题 96 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>空气中第 \(k\) 级明纹的光程差为 \(k\lambda\)。整个装置放入液体后，几何路程差不变，光程差乘折射率。</p>
+<p><strong>破题思路</strong></p>
+<p>卷面写明：空气中 \(P\) 为第三级明条纹，放入液体后 \(P\) 为第四级明条纹。先求空气中的光程差，再写液体中的折射率。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>空气中 \(S_1\)、\(S_2\) 到 \(P\) 的光程差为 \(3\lambda\)。</li><li>液体中 \(n\cdot 3\lambda=4\lambda\)。</li><li><span class="ans">\(3\lambda\)，\(n=4/3\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-97">
+<h3 class="paper-2014">题 97　2014 A 填空 17</h3>
+<div class="stem-fig"><p class="stem">由方解石（负晶体）晶体材料制成的渥拉斯顿棱镜，其顶角 \(\alpha=30^\circ\)，棱镜 \(ABC\) 的光轴平行于 \(AB\) 面，棱镜 \(ADC\) 的光轴垂直于图面，一束单色自然光垂直 \(AB\) 面入射，见图，试在图中定性地画出光的传播方向并标出光矢量振动方向</p>
+<div class="region-fig"><img src="phy-figs/q097.png" alt="题 97 原卷图"></div></div>
+
+<div class="region-fig"><svg viewBox="0 0 420 220" role="img" aria-label="渥拉斯顿棱镜光路">
+<rect x="40" y="30" width="150" height="150" fill="none" stroke="#2c3e50" stroke-width="2"/>
+<line x1="40" y1="30" x2="190" y2="180" stroke="#2c3e50" stroke-width="2"/>
+<text x="28" y="28" font-size="14">A</text><text x="28" y="196" font-size="14">B</text>
+<text x="194" y="196" font-size="14">C</text><text x="194" y="28" font-size="14">D</text>
+<line x1="8" y1="105" x2="40" y2="105" stroke="#c0392b" stroke-width="2"/>
+<line x1="40" y1="105" x2="115" y2="105" stroke="#8e44ad" stroke-width="2"/>
+<line x1="115" y1="105" x2="250" y2="78" stroke="#2980b9" stroke-width="2"/>
+<line x1="115" y1="105" x2="250" y2="150" stroke="#16a085" stroke-width="2"/>
+<text x="256" y="74" font-size="13">出射光</text>
+<text x="70" y="98" font-size="12">o、e 重合</text>
+<text x="210" y="40" font-size="12">光轴垂直纸面</text>
+<text x="48" y="168" font-size="12">光轴平行 AB</text>
+</svg><div class="fig-cap">自然光垂直 AB 入射。ABC 内 o 光与 e 光沿同一方向，过 AC 后分开。振动方向互相垂直。</div></div>
+<p><strong>知识点</strong></p>
+<p>负晶体 \(n_o&gt;n_e\)。光轴在入射面内时，o 光振动垂直于主截面，e 光振动平行于主截面。垂直入射且光轴平行表面时，两束光在第一块棱镜内沿同一方向传播，到界面 \(AC\) 后分开。</p>
+<p><strong>破题思路</strong></p>
+<p>先在 \(ABC\) 中标出重合的 o、e 光线，再在 \(AC\) 处按折射率分开，并在第二块棱镜中交换 o、e 的名称。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>垂直 \(AB\) 入射后，o 光和 e 光在 \(ABC\) 内仍沿原方向传到 \(AC\)。</li><li>\(ABC\) 中光轴平行 \(AB\)：纸面内振动的是 e 光，垂直纸面振动的是 o 光。</li><li>主截面由光轴与传播方向决定：\(ABC\) 中光轴平行 \(AB\) 且在纸面内，主截面就是纸面，故垂直纸面振动的是 o 光、纸面内振动的是 e 光；\(ADC\) 中光轴垂直纸面，主截面垂直于纸面，故纸面内振动的是 o 光、垂直纸面振动的是 e 光。</li><li>进入 \(ADC\) 后光轴垂直纸面，原来的 e 光变成 o 光，原来的 o 光变成 e 光，两束光分开。</li><li>出射后仍是两束振动方向互相垂直的线偏振光。<span class="ans">传播方向和振动方向见图</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-98">
+<h3 class="paper-2014">题 98　2014 A 填空 18</h3>
+<p class="stem">质子在加速器中被加速，当其动能为静止能量的 \(3\) 倍时，其质量为静止质量的______倍</p>
+
+
+<p><strong>知识点</strong></p>
+<p>总能量 \(E=mc^2=E_k+m_0c^2\)。</p>
+<p><strong>破题思路</strong></p>
+<p>动能是静能的 3 倍，总能量就是静能的 4 倍。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(E=4m_0c^2\)。</li><li><span class="ans">4 倍</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-99">
+<h3 class="paper-2014">题 99　2014 A 填空 19</h3>
+<p class="stem">欲使氢原子发射赖曼系（由各激发态跃迁到基态所发射的谱线构成）中波长为 \(121.6\,\mathrm{nm}\) 的谱线，应传给基态氢原子的最小能量是______\(\,\mathrm{eV}\)。（普朗克常量 \(h=6.63\times 10^{-34}\,\mathrm{J\cdot s}\)，基本电荷 \(e=1.60\times 10^{-19}\,\mathrm{C}\)）</p>
+<p class="need-check">卷面印了 \(h\) 和 \(e\)，没有印光速。计算取 \(c=3.00\times 10^8\,\mathrm{m/s}\)。</p>
+
+<p><strong>知识点</strong></p>
+<p>光子能量 \(E=hc/\lambda\)。\(121.6\,\mathrm{nm}\) 是赖曼系 \(\alpha\) 线（\(n=2\to 1\)），也是该系最长波长。要使基态氢原子发出该谱线，至少需激发到 \(n=2\)，所需最小能量等于该光子能量 \(hc/\lambda\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先算焦耳，再除以 \(e\) 换成电子伏。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>取 \(c=3.00\times 10^8\,\mathrm{m/s}\)，\(E=hc/\lambda=1.636\times 10^{-18}\,\mathrm{J}\)。</li><li>\(E/e=10.2\,\mathrm{eV}\)。</li><li><span class="ans">\(10.2\,\mathrm{eV}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-100">
+<h3 class="paper-2014">题 100　2014 A 计算 20</h3>
+<div class="stem-fig"><p class="stem">一无限长圆柱形铜导体（磁导率 \(\mu_0\)），半径为 \(R\)，通有均匀分布的电流 \(I\).今取一矩形平面 \(S\)（长为 \(1\,\mathrm{m}\)，宽为 \(2R\)），位置如右图中画斜线部分所示，求通过该矩形平面的磁通量.</p>
+<div class="region-fig"><img src="phy-figs/q100.png" alt="题 100 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>柱内 \(B=\mu_0 I r/(2\pi R^2)\)，柱外 \(B=\mu_0 I/(2\pi r)\)。通量 \(\Phi=\int B\,\mathrm{d}S\)。</p>
+<p><strong>破题思路</strong></p>
+<p>矩形从 \(r=0\) 到 \(r=2R\)，长度 \(1\,\mathrm{m}\)。分段积分。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>柱内 \(\Phi_1=\int_0^R \dfrac{\mu_0 I r}{2\pi R^2}\,\mathrm{d}r=\dfrac{\mu_0 I}{4\pi}\)。</li><li>柱外 \(\Phi_2=\int_R^{2R}\dfrac{\mu_0 I}{2\pi r}\,\mathrm{d}r=\dfrac{\mu_0 I}{2\pi}\ln 2\)。</li><li><span class="ans">\(\Phi=\dfrac{\mu_0 I}{4\pi}(1+2\ln 2)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-101">
+<h3 class="paper-2014">题 101　2014 A 计算 21</h3>
+<div class="stem-fig"><p class="stem">均匀磁场 \(\boldsymbol{B}\) 被限制在半径 \(R=10\,\mathrm{cm}\) 的无限长圆柱空间内，方向垂直纸面向里.取一固定的等腰梯形回路 \(abcd\)，梯形所在平面的法向与圆柱空间的轴平行，位置如图所示.设磁感强度以 \(\mathrm{d}B/\mathrm{d}t=1\,\mathrm{T/s}\) 的匀速率增加，已知 \(\theta=\dfrac{1}{3}\pi\)，\(\overline{Oa}=\overline{Ob}=6\,\mathrm{cm}\)，求：（1）\(cd\) 导线中感生电动势的大小和方向。（2）等腰梯形回路中感生电动势的大小和方向。</p>
+<div class="region-fig"><img src="phy-figs/q101.png" alt="题 101 原卷图"></div></div>
+<p><strong>知识点</strong></p>
+<p>变化磁场产生感生电场。径向路径上感生电场与导线垂直，该段电动势为零。一段导线的电动势是沿该段的 \(\int\boldsymbol{E}\cdot\mathrm{d}\boldsymbol{l}\)，回路电动势等于回路所围面积内的磁通变化率。</p>
+<p><strong>破题思路</strong></p>
+<p>按图，\(ad\)、\(bc\) 沿径向，这两段积分为零。\(cd\) 在圆外，把 \(Od\)、\(dc\)、\(cO\) 围成回路，圆内磁通面积就是扇形 \(\frac12 R^2\theta\)，与 \(c\)、\(d\) 到圆心的距离无关。回路 \(abcd\) 的磁通面积是同一扇形减去三角形 \(Oab\)。\(ab\) 段可由三角形 \(Oab\) 单独求出。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>扇形面积 \(\frac12 R^2\theta=\pi/600\,\mathrm{m^2}\)。\(\mathrm{d}B/\mathrm{d}t=1\,\mathrm{T/s}\)，故 \(\int_d^c\boldsymbol{E}\cdot\mathrm{d}\boldsymbol{l}=\dfrac12 R^2\theta=5.24\times 10^{-3}\,\mathrm{V}\)。圆外右侧感生电场沿逆时针，\(cd\) 上由 \(d\) 指向 \(c\)。</li><li>三角形 \(Oab\) 面积 \(0.0009\sqrt{3}\,\mathrm{m^2}\)，\(ab\) 段电动势大小 \(1.56\times 10^{-3}\,\mathrm{V}\)。径向边 \(ad\)、\(bc\) 上电动势为零。</li><li>回路磁通面积 \(\pi/600-0.0009\sqrt{3}=3.677\times 10^{-3}\,\mathrm{m^2}\)，回路电动势大小 \(3.68\times 10^{-3}\,\mathrm{V}\)。\(5.24\times 10^{-3}-1.56\times 10^{-3}=3.68\times 10^{-3}\)，与回路结果一致。</li><li>\(B\) 向里且增大，回路中感应电动势沿逆时针。</li><li>（1）<span class="ans">\(5.24\times 10^{-3}\,\mathrm{V}\)，方向 \(d\to c\)</span>；（2）<span class="ans">\(3.68\times 10^{-3}\,\mathrm{V}\)，逆时针</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-102">
+<h3 class="paper-2014">题 102　2014 A 计算 22</h3>
+<p class="stem">一衍射光栅，每条透光缝宽为 \(a=2\times 10^{-3}\,\mathrm{cm}\)，在光栅后放置一焦距 \(f=1\,\mathrm{m}\) 的会聚透镜.现以波长 \(\lambda=600\,\mathrm{nm}\) 的单色平行光垂直照射光栅，求：<br>（1）透光缝 \(a\) 的单缝衍射中央明纹宽度为多少？<br>（2）若在该宽度内，包含有 \(5\) 条光栅衍射主极大，则光栅常数是多少？<br>（3）相邻两条主极大之间的间距是多少？</p>
+<p class="need-check">卷面只说中央宽度内有 5 条主极大，没有单独写出缺级，因此只能确定 \(2&lt;d/a\le 3\)，光栅常数与第（3）问间距均不能唯一确定；下文同时给出补充“第 3 级缺级”假设下的特例。</p>
+
+<p><strong>知识点</strong></p>
+<p>单缝衍射中央明纹宽度 \(2f\lambda/a\)，第一暗纹在 \(\sin\theta=\lambda/a\)。光栅主极大满足 \(d\sin\theta=k\lambda\)。中央包络内主极大数由 \(|k|&lt;d/a\) 决定。</p>
+<p><strong>破题思路</strong></p>
+<p>先算中央宽度，再由“中央宽度内恰有 5 条主极大”给出 \(d/a\) 的取值范围。注意原题没有说明第 3 级恰好缺级，故 \(d\) 不能唯一确定。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(a=2.0\times 10^{-5}\,\mathrm{m}\)，中央宽度 \(2f\lambda/a=0.060\,\mathrm{m}=60\,\mathrm{mm}\)。</li><li>中央包络内主极大为 \(k=0,\pm 1,\pm 2\) 共 5 条，要求 \(2&lt;d/a\le 3\)，即 \(4.0\times 10^{-5}\,\mathrm{m}&lt;d\le 6.0\times 10^{-5}\,\mathrm{m}\)，原题条件不足以唯一确定光栅常数。</li><li>相邻主极大间距 \(\Delta x=f\lambda/d\)，故 \(10\,\mathrm{mm}\le\Delta x&lt;15\,\mathrm{mm}\)，同样不唯一。若额外补充“第 3 级主极大恰与单缝第一暗纹重合（缺级）”这一条件，则 \(d=3a=6.0\times 10^{-5}\,\mathrm{m}\)，\(\Delta x=10\,\mathrm{mm}\)。</li><li><span class="ans">\(60\,\mathrm{mm}\)；\(4.0\times 10^{-5}\,\mathrm{m}&lt;d\le 6.0\times 10^{-5}\,\mathrm{m}\)（条件不足；补充第 3 级缺级时 \(d=6.0\times 10^{-5}\,\mathrm{m}\)）；\(10\,\mathrm{mm}\le\Delta x&lt;15\,\mathrm{mm}\)（该特例下 \(10\,\mathrm{mm}\)）</span></li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-103">
+<h3 class="paper-2014">题 103　2014 A 计算 23</h3>
+<p class="stem">设康普顿效应中入射 \(X\) 射线（伦琴射线）波长 \(\lambda=0.070\,\mathrm{nm}\)，散射的 \(X\) 射线与入射的 \(X\) 射线垂直，求：<br>（1）反冲电子的动能 \(E_K\)。<br>（2）反冲电子运动的方向与入射的 \(X\) 射线之间的夹角 \(\theta\)。<br>（普朗克常量 \(h=6.63\times 10^{-34}\,\mathrm{J\cdot s}\)，电子静止质量 \(m=9.11\times 10^{-31}\,\mathrm{kg}\)）</p>
+<p class="need-check">卷面没有印光速，计算取 \(c=3.00\times 10^8\,\mathrm{m/s}\)。</p>
+
+<p><strong>知识点</strong></p>
+<p>康普顿波长改变 \(\Delta\lambda=h/(mc)(1-\cos\theta)\)。电子动能等于光子损失的能量。动量守恒给出反冲角。</p>
+<p><strong>破题思路</strong></p>
+<p>\(\theta=90^\circ\)，\(\Delta\lambda=h/(mc)\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>取 \(c=3.00\times 10^8\,\mathrm{m/s}\)，\(\Delta\lambda=0.00243\,\mathrm{nm}\)，\(\lambda'=0.07243\,\mathrm{nm}\)。</li><li>\(E_k=hc(1/\lambda-1/\lambda')=595\,\mathrm{eV}\)。</li><li>\(\tan\varphi=\lambda/\lambda'=0.9665\)，\(\varphi=44.0^\circ\)。</li><li><span class="ans">\(595\,\mathrm{eV}\)，\(44.0^\circ\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-104">
+<h3 class="paper-2011">题 104　2011 A 选择 1</h3>
+<div class="stem-fig"><p class="stem">一个带负电荷的质点，在电场力作用下从 \(A\) 点经 \(C\) 点运动到 \(B\) 点，其运动轨迹如图所示，已知质点运动的速率是递减的，下面关于 \(C\) 点场强方向的四个图示中正确的是（　　）。</p>
+<div class="region-fig"><img src="phy-figs/q104.png" alt="题 104 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>负电荷受力方向与场强方向相反。速率减小要求力有与速度相反的分量；轨迹弯曲要求力指向凹侧。</p>
+<p><strong>破题思路</strong></p>
+<p>图中 \(A\) 的场强沿切线向前，负电荷受力沿切线向后，能减速但不能解释弯曲。\(B\) 的场强向后下方，负电荷受力向前上方，速率会增大。\(C\) 的场强向下，负电荷受力向上，指向轨迹凸侧。\(D\) 的场强竖直向上，负电荷受力竖直向下，既有与速度相反的分量，也指向凹侧。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>轨迹凹侧在曲线下方，负电荷所受合力应指向下方。</li><li>场强方向与合力相反，所以场强应指向上方。</li><li>选项 D，<span class="ans">场强竖直向上</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-105">
+<h3 class="paper-2011">题 105　2011 A 选择 2</h3>
+<div class="stem-fig"><p class="stem">一个未带电的空腔导体球壳，内半径为 \(R\)。在腔内离球心的距离为 \(d\) 处（\(d&lt;R\)），固定一点电荷 \(+q\)，如图所示，用导线把球壳接地后，再把地线撤去，选无穷远处为电势零点，则球心 \(O\) 处的电势为（　　）。<br>（A）\(0\)<br>（B）\(\dfrac{q}{4\pi\varepsilon_0 d}\)<br>（C）\(-\dfrac{q}{4\pi\varepsilon_0 R}\)<br>（D）\(\dfrac{q}{4\pi\varepsilon_0}\left(\dfrac{1}{d}-\dfrac{1}{R}\right)\)</p>
+<div class="region-fig"><img src="phy-figs/q105.png" alt="题 105 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>接地时球壳电势为零，内表面感应 \(-q\)。撤去接地线后球壳净电荷保持 \(-q\)，外表面电荷为零。</p>
+<p><strong>破题思路</strong></p>
+<p>球心电势等于点电荷、内表面电荷和外表面电荷的电势之和。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>撤线后内表面 \(-q\)，外表面 \(0\)。</li><li>\(V_O=\dfrac{q}{4\pi\varepsilon_0 d}-\dfrac{q}{4\pi\varepsilon_0 R}\)。</li><li>选项 D，<span class="ans">\(\dfrac{q}{4\pi\varepsilon_0}\left(\dfrac{1}{d}-\dfrac{1}{R}\right)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-106">
+<h3 class="paper-2011">题 106　2011 A 选择 3</h3>
+<div class="stem-fig"><p class="stem">将一空气平行板电容器接到电源上充电到一定电压后，断开电源。再将一块与极板面积相同的各向同性均匀电介质板平行地插入两极板之间，如图所示。则由于介质板的插入及其所放位置的不同，对电容器储能的影响为（　　）。<br>（A）储能减少，但与介质板相对极板的位置无关<br>（B）储能减少，且与介质板相对极板的位置有关<br>（C）储能增加，但与介质板相对极板的位置无关<br>（D）储能增加，且与介质板相对极板的位置有关</p>
+<div class="region-fig"><img src="phy-figs/q106.png" alt="题 106 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>断开电源后电荷不变。插入介质后电容增大，\(W=Q^2/(2C)\) 减小。</p>
+<p><strong>破题思路</strong></p>
+<p>介质板与极板面积相同且平行插入，介质板厚度小于板间距、未填满间隙；无论介质板在间隙中处于什么位置，串联的介质层厚度都相同，电容不依赖其上下位置。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>电荷固定，电容增大，储能减少。</li><li>介质层厚度与空气层厚度都不随介质板位置改变，故结果与介质板贴哪一块极板无关。</li><li>选项 A，<span class="ans">储能减少，且与介质板相对极板的位置无关</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-107">
+<h3 class="paper-2011">题 107　2011 A 选择 4</h3>
+<div class="stem-fig"><p class="stem">如图，一个电荷为 \(+q\)、质量为 \(m\) 的质点，以速度 \(\boldsymbol{v}\) 沿 \(x\) 轴射入磁感强度为 \(B\) 的均匀磁场中，磁场方向垂直纸面向里，其范围从 \(x=0\) 延伸到无限远，如果质点在 \(x=0\) 和 \(y=0\) 处进入磁场，则它将以速度 \(-\boldsymbol{v}\) 从磁场中某一点出来，这点坐标是 \(x=0\) 和（　　）。<br>（A）\(y=+\dfrac{mv}{qB}\)<br>（B）\(y=+\dfrac{2mv}{qB}\)<br>（C）\(y=-\dfrac{2mv}{qB}\)<br>（D）\(y=-\dfrac{mv}{qB}\)</p>
+<div class="region-fig"><img src="phy-figs/q107.png" alt="题 107 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>垂直磁场中带电粒子做圆周运动，半径 \(R=mv/(qB)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>正电荷、速度向右、磁场向里，初始力向上。转过半周后速度反向，穿出点在 \(y=+2R\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(R=mv/(qB)\)。</li><li>半圆直径 \(2R\)，出射点 \(x=0\)，\(y=+2mv/(qB)\)。</li><li>选项 B，<span class="ans">\(y=+2mv/(qB)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-108">
+<h3 class="paper-2011">题 108　2011 A 选择 5</h3>
+<div class="stem-fig"><p class="stem">在均匀磁化的磁化强度为 \(\boldsymbol{M}\)、半径为 \(R\) 的长直永磁棒中，沿 \(\boldsymbol{M}\) 方向挖去一半径为 \(r\) 的长圆柱，此时空洞中心 \(O_1\) 处的磁感强度为 \(B_1\)，磁场强度为 \(H_1\)（如图①所示）；另有一相同半径的长直载流螺线管，在管内磁介质中沿轴向挖去一与上面相同的圆柱，此时空洞中心 \(O_2\) 处的磁感强度为 \(B_2\)，磁场强度为 \(H_2\)（如图②所示）。若永磁棒中的 \(\boldsymbol{M}\) 与螺线管中磁介质的磁化强度相等，则在 \(O_1\)，\(O_2\) 处有（　　）。<br>（A）\(B_1=B_2\)，\(H_1=H_2\)<br>（B）\(B_1=0\)，\(B_2\neq 0\)<br>（C）\(B_1\neq 0\)，\(B_2=0\)<br>（D）\(H_1=0\)，\(H_2=0\)</p>
+<div class="region-fig"><img src="phy-figs/q108.png" alt="题 108 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>细长空腔轴线与磁化方向平行时，永磁棒空腔中 \(B\) 接近零。螺线管内 \(H=nI\)，空腔不改变传导电流决定的 \(H\)。</p>
+<p><strong>破题思路</strong></p>
+<p>永磁棒没有传导电流，细长空腔中 \(B_1\approx 0\)。螺线管空腔中 \(H_2=nI\neq 0\)，\(B_2=\mu_0 H_2\neq 0\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>图①空腔 \(B_1=0\)。</li><li>图②空腔 \(B_2\neq 0\)。</li><li>选项 B，<span class="ans">\(B_1=0\)，\(B_2\neq 0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-109">
+<h3 class="paper-2011">题 109　2011 A 选择 6</h3>
+<p class="stem">一束波长为 \(\lambda\) 的单色光由空气垂直入射到折射率为 \(n\) 的透明薄膜上，透明薄膜放在空气中，要使反射光得到干涉加强，则薄膜最小的厚度为（　　）。<br>（A）\(\lambda/4\)<br>（B）\(\lambda/(4n)\)<br>（C）\(\lambda/2\)<br>（D）\(\lambda/(2n)\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>从空气入射到薄膜，上表面反射有半波损失，下表面反射没有。反射加强对应最小厚度 \(\lambda/(4n)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>一次半波损失使反射加强条件变成 \(2ne=\lambda/2\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(e=\lambda/(4n)\)。</li><li>选项 B，<span class="ans">\(\lambda/(4n)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-110">
+<h3 class="paper-2011">题 110　2011 A 选择 7</h3>
+<p class="stem">一束光强为 \(I_0\) 的自然光，相继通过三个偏振片 \(P_1\)、\(P_2\)、\(P_3\) 后，出射光的光强为 \(I=I_0/8\)。已知 \(P_1\) 和 \(P_3\) 的偏振化方向相互垂直，若以入射光线为轴，旋转 \(P_2\)，要使出射光的光强为零，\(P_2\) 最少要转过的角度是（　　）。<br>（A）\(30^\circ\)<br>（B）\(45^\circ\)<br>（C）\(60^\circ\)<br>（D）\(90^\circ\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>三片偏振片，首尾垂直。出射为零时，\(P_2\) 与 \(P_1\) 或 \(P_3\) 平行。</p>
+<p><strong>破题思路</strong></p>
+<p>卷面给出 \(I=I_0/8\)，并且 \(P_1\) 与 \(P_3\) 垂直。由此定出 \(P_2\) 与 \(P_1\) 的初始夹角。出射为零时，\(P_2\) 与 \(P_1\) 或 \(P_3\) 平行。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>自然光经 \(P_1\) 后光强为 \(I_0/2\)。设 \(P_2\) 与 \(P_1\) 夹角为 \(\alpha\)，则 \(P_2\) 与 \(P_3\) 夹角为 \(90^\circ-\alpha\)。</li><li>\(I=(I_0/2)\cos^2\alpha\cos^2(90^\circ-\alpha)=I_0/8\)，得 \(\sin^2(2\alpha)=1\)，\(\alpha=45^\circ\)。</li><li>转到 \(P_2\parallel P_1\) 或 \(P_2\parallel P_3\) 时出射为零，最少转 \(45^\circ\)。</li><li>选项 B，<span class="ans">\(45^\circ\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-111">
+<h3 class="paper-2011">题 111　2011 A 选择 8</h3>
+<p class="stem">一火箭的固有长度为 \(L\)，相对于地面作匀速直线运动的速度为 \(v_1\)，火箭上有一个人从火箭的后端向火箭前端上的一个靶子发射一颗相对于火箭的速度为 \(v_2\) 的子弹。在火箭上测得子弹从射出到击中靶的时间间隔是（\(c\) 表示真空中光速）（　　）。<br>（A）\(\dfrac{L}{v_1+v_2}\)<br>（B）\(\dfrac{L}{v_2}\)<br>（C）\(\dfrac{L}{v_2-v_1}\)<br>（D）\(\dfrac{L}{v_1\sqrt{1-(v_1/c)^2}}\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>过程的起止都在火箭上测量，用火箭的固有长度和相对火箭的速度。</p>
+<p><strong>破题思路</strong></p>
+<p>火箭参考系中长度是 \(L\)，子弹速度是 \(v_2\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\Delta t=L/v_2\)。</li><li>选项 B，<span class="ans">\(L/v_2\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-112">
+<h3 class="paper-2011">题 112　2011 A 选择 9</h3>
+<p class="stem">康普顿效应的主要特点是（　　）。<br>（A）散射光的波长均比入射光的波长短，且随散射角增大而减小，但与散射体的性质无关<br>（B）散射光的波长均与入射光的波长相同，与散射角、散射体性质无关<br>（C）散射光中既有与入射光波长相同的，也有比入射光波长长的和比入射光波长短的，这与散射体性质有关<br>（D）散射光中有些波长比入射光的波长长，且随散射角增大而增大，有些散射光波长与入射光波长相同。这都与散射体的性质无关</p>
+
+
+<p><strong>知识点</strong></p>
+<p>散射光中有波长变长的成分，波长增量随散射角增大，并有波长不变的成分。波长改变量与散射体材料无关。</p>
+<p><strong>破题思路</strong></p>
+<p>逐条对照。A 把增减方向说反了。B 否认波长改变。C 说波长可以变短。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>正确表述是：有些波长变长，增量随角度增大，有些波长不变，且与散射体无关。</li><li>选项 D，<span class="ans">D</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-113">
+<h3 class="paper-2011">题 113　2011 A 选择 10</h3>
+<p class="stem">氢原子光谱的巴耳末系中波长最大的谱线用 \(\lambda_1\) 表示，其次波长用 \(\lambda_2\) 表示，则它们的比值 \(\lambda_1/\lambda_2\) 为（　　）。<br>（A）\(20/27\)<br>（B）\(9/8\)<br>（C）\(27/20\)<br>（D）\(16/9\)</p>
+
+
+<p><strong>知识点</strong></p>
+<p>巴耳末系 \(1/\lambda=R(1/2^2-1/n^2)\)。最长对应 \(n=3\)，次长对应 \(n=4\)。</p>
+<p><strong>破题思路</strong></p>
+<p>分别写出两个波长再相比。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(1/\lambda_1=R(1/4-1/9)=5R/36\)。</li><li>\(1/\lambda_2=R(1/4-1/16)=3R/16\)。</li><li>\(\lambda_1/\lambda_2=(3R/16)/(5R/36)=27/20\)。</li><li>选项 C，<span class="ans">\(27/20\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-114">
+<h3 class="paper-2011">题 114　2011 A 填空 11</h3>
+<div class="stem-fig"><p class="stem">两个平行的“无限大”均匀带电平面，其电荷面密度分别为 \(+\sigma\) 和 \(+2\sigma\)，如图所示，则 \(A\)、\(B\)、\(C\) 三个区域的电场强度分别为：\(E_A=\)______，\(E_B=\)______，\(E_C=\)______（设方向向右为正）。</p>
+<div class="region-fig"><img src="phy-figs/q114.png" alt="题 114 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>无限大带电平面场强大小 \(\sigma/(2\varepsilon_0)\)，正电荷两侧场强背离平面。</p>
+<p><strong>破题思路</strong></p>
+<p>分区叠加，注意正方向向右。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(A\) 在两板左侧，两场都向左，\(E_A=-3\sigma/(2\varepsilon_0)\)。</li><li>\(B\) 在两板之间，左板向右、右板向左，\(E_B=-\sigma/(2\varepsilon_0)\)。</li><li>\(C\) 在右侧，两场都向右，\(E_C=+3\sigma/(2\varepsilon_0)\)。</li><li><span class="ans">\(-3\sigma/(2\varepsilon_0)\)，\(-\sigma/(2\varepsilon_0)\)，\(+3\sigma/(2\varepsilon_0)\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-115">
+<h3 class="paper-2011">题 115　2011 A 填空 12</h3>
+<div class="stem-fig"><p class="stem">半径分别为 \(R_1\) 和 \(R_2\) 的两个半圆弧与直径的两小段构成的通电线圈 \(abcda\)（如图所示），放在磁感强度为 \(\boldsymbol{B}\) 的均匀磁场中，\(\boldsymbol{B}\) 平行线圈所在平面。则线圈的磁矩为______，线圈受到的磁力矩为______。</p>
+<div class="region-fig"><img src="phy-figs/q115.png" alt="题 115 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>平面线圈磁矩 \(m=IS\)，方向由右手螺旋确定。磁力矩 \(\boldsymbol{M}=\boldsymbol{m}\times\boldsymbol{B}\)。</p>
+<p><strong>破题思路</strong></p>
+<p>面积是两个半圆面积之差。外弧 \(R_2\) 电流向左（\(d\to a\)）、内弧 \(R_1\) 电流向右（\(b\to c\)），回路绕向为逆时针（以外弧为准），磁矩垂直纸面向外，与向右的 \(\boldsymbol{B}\) 垂直。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>面积 \(S=\dfrac{\pi}{2}(R_2^2-R_1^2)\)。</li><li>磁矩大小 <span class="ans">\(\dfrac{\pi I}{2}(R_2^2-R_1^2)\)</span>，方向垂直纸面向外。</li><li>磁力矩 \(\boldsymbol{M}=\boldsymbol{m}\times\boldsymbol{B}\)，大小 <span class="ans">\(\dfrac{\pi I B}{2}(R_2^2-R_1^2)\)</span>，按图 \(\boldsymbol{m}\) 向外、\(\boldsymbol{B}\) 向右，故 \(\boldsymbol{M}\) 在线圈平面内竖直向上（垂直于 \(\boldsymbol{B}\) 向上），使磁矩转向与 \(\boldsymbol{B}\) 一致。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-116">
+<h3 class="paper-2011">题 116　2011 A 填空 13</h3>
+<div class="stem-fig"><p class="stem">如图所示，电荷 \(Q\) 均匀分布在一半径为 \(R\)，长为 \(L\)（\(L\ge R\)）的绝缘长圆筒上，一静止的单匝矩形线圈的一个边与圆筒的轴线重合。若筒以角速度 \(\omega=\omega_0(1-\alpha t)\) 减速旋转，则线圈中的感应电流为______。</p>
+<div class="region-fig"><img src="phy-figs/q116.png" alt="题 116 原卷图"></div></div>
+<p class="need-check">卷面要求感应电流，但没有给出线圈电阻，也没有写出 \(Q\) 的正负，电流的大小和方向都不能由已知数据确定。上面只写出长筒近似下的电动势大小。</p>
+
+<p><strong>知识点</strong></p>
+<p>旋转带电圆筒相当于螺线管。长圆筒内部 \(B\) 近似均匀，外部近似为零。感应电动势 \(\mathcal{E}=-\mathrm{d}\Phi/\mathrm{d}t\)，电流还需要电阻。</p>
+<p>注意 \(L\ge R\) 只说明圆筒较长，并不能保证无限长螺线管近似成立；上述 \(B\)、\(\Phi\) 与电动势公式均依赖长圆筒近似（忽略端部效应、筒外场近似为零）。</p>
+<p><strong>破题思路</strong></p>
+<p>先求表面电流和磁通。卷面没有给出线圈电阻，也没有给出 \(Q\) 的正负。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>表面电流线密度 \(K=Q\omega/(2\pi L)\)。长筒近似下 \(B=\mu_0 Q\omega/(2\pi L)\)。</li><li>线圈在筒内的面积按 \(R L\) 计，\(\Phi=\mu_0 Q\omega R/(2\pi)\)。</li><li>\(|\mathrm{d}\omega/\mathrm{d}t|=\omega_0\alpha\)，电动势大小 \(\mu_0 |Q| R\omega_0\alpha/(2\pi)\)。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-117">
+<h3 class="paper-2011">题 117　2011 A 填空 14</h3>
+<p class="stem">在一根铁芯上，同时绕有两个线圈。初级线圈的自感应系数为 \(L_1\)，次级线圈的自感应系数为 \(L_2\)。设两个线圈通以电流时，各自产生的磁通量全部穿过两个线圈，若初级线圈中通入变化电流 \(i_1(t)\)，次级线圈断开，则次级线圈中的感应电动势为 \(\varepsilon_2=\)______。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>完全耦合时 \(M=\sqrt{L_1 L_2}\)。次级电动势 \(\varepsilon_2=-M\,\mathrm{d}i_1/\mathrm{d}t\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先由完全耦合写出互感，再用法拉第电磁感应定律写出次级电动势。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(M=\sqrt{L_1 L_2}\)。</li><li><span class="ans">\(\varepsilon_2=-\sqrt{L_1 L_2}\,\dfrac{\mathrm{d}i_1}{\mathrm{d}t}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-118">
+<h3 class="paper-2011">题 118　2011 A 填空 15</h3>
+<div class="stem-fig"><p class="stem">如图，在双缝干涉实验中，若把一厚度为 \(e\)、折射率为 \(n\) 的薄云母片覆盖在 \(S_1\) 缝上，中央明条纹将向______移动；覆盖云母片后，两束相干光至原中央明纹 \(O\) 处的光程差为______。</p>
+<div class="region-fig"><img src="phy-figs/q118.png" alt="题 118 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>光程增加的一侧，中央明纹向该侧移动。原中央处几何路程相等，光程差等于附加光程 \((n-1)e\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(S_1\) 是上缝。中央明纹向上移动。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>上缝光程增加，中央明纹向 \(S_1\) 一侧移动。</li><li>原 \(O\) 处光程差 <span class="ans">\((n-1)e\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-119">
+<h3 class="paper-2011">题 119　2011 A 填空 16</h3>
+<div class="stem-fig"><p class="stem">用方解石晶体（\(n_o&gt;n_e\)）切成一个顶角 \(A=30^\circ\) 的三棱镜，其光轴方向如图，若单色自然光垂直 \(AB\) 面入射（见图），试定性地画出三棱镜内外折射光的光路，并画出光矢量的振动方向。</p>
+<div class="region-fig"><img src="phy-figs/q119.png" alt="题 119 原卷图"></div></div>
+
+<div class="region-fig"><svg viewBox="0 0 420 250" role="img" aria-label="方解石棱镜双折射">
+<polygon points="150,28 104,200 196,200" fill="none" stroke="#2c3e50" stroke-width="2"/>
+<text x="146" y="22" font-size="14">A</text><text x="86" y="214" font-size="14">B</text><text x="200" y="214" font-size="14">C</text>
+<line x1="17" y1="59" x2="133" y2="90" stroke="#c0392b" stroke-width="2"/>
+<line x1="133" y1="90" x2="169" y2="100" stroke="#8e44ad" stroke-width="2"/>
+<line x1="169" y1="100" x2="290" y2="179" stroke="#16a085" stroke-width="2"/>
+<line x1="169" y1="100" x2="290" y2="205" stroke="#2980b9" stroke-width="2"/>
+<text x="296" y="181" font-size="12">e 光，振动垂直纸面</text>
+<text x="296" y="207" font-size="12">o 光，振动在纸面内</text>
+<circle cx="150" cy="140" r="8" fill="none" stroke="#2c3e50"/><circle cx="150" cy="140" r="2" fill="#2c3e50"/>
+<text x="138" y="165" font-size="12">光轴</text>
+</svg><div class="fig-cap">光轴垂直纸面。垂直 AB 入射后两光先重合，从 AC 出射时因折射率不同而分开。</div></div>
+<p><strong>知识点</strong></p>
+<p>光轴垂直纸面时，主截面（含光轴与传播方向）垂直于纸面，故 o 光振动垂直于主截面、在纸面内，e 光振动在主截面内、垂直纸面。垂直入射时两束光在 \(AB\) 面不分开，在 \(AC\) 面因折射率不同而分开。</p>
+<p><strong>破题思路</strong></p>
+<p>先画出入射后重合的光线，再在出射面按 \(n_o\)、\(n_e\) 分开，并标振动方向。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>垂直 \(AB\) 入射，o 光和 e 光在棱镜内沿同一方向前进。</li><li>o 光振动方向在纸面内，用短线表示；e 光振动垂直纸面，用圆点表示。</li><li>到达 \(AC\) 后，\(n_o&gt;n_e\)，两束光折射角不同，出射后分开。<span class="ans">光路和振动方向见图</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-120">
+<h3 class="paper-2011">题 120　2011 A 填空 17</h3>
+<p class="stem">\(\pi^+\) 介子是不稳定的粒子，在它自己的参照系中测得平均寿命是 \(2.6\times 10^{-8}\,\mathrm{s}\)，如果它相对实验室以 \(0.8c\)（\(c\) 为真空中光速）的速率运动，那么实验室坐标系中测得的 \(\pi^+\) 介子的寿命是______\(\,\mathrm{s}\)。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>时间膨胀 \(\Delta t=\Delta t_0/\sqrt{1-v^2/c^2}\)。</p>
+<p><strong>破题思路</strong></p>
+<p>\(v=0.8c\) 时 \(\sqrt{1-0.64}=0.6\)。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(\Delta t=2.6\times 10^{-8}/0.6=4.33\times 10^{-8}\,\mathrm{s}\)。</li><li><span class="ans">\(4.33\times 10^{-8}\,\mathrm{s}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-121">
+<h3 class="paper-2011">题 121　2011 A 填空 18</h3>
+<p class="stem">某金属产生光电效应的红限为 \(\nu_0\)，当用频率为 \(\nu\)（\(\nu&gt;\nu_0\)）的单色光照射该金属时，从金属中逸出的光电子（质量为 \(m\)）的德布罗意波长为______。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>\(h\nu=h\nu_0+p^2/(2m)\)，\(\lambda=h/p\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先由光电方程求动量。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(p=\sqrt{2m h(\nu-\nu_0)}\)。</li><li><span class="ans">\(\dfrac{h}{\sqrt{2mh(\nu-\nu_0)}}\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-122">
+<h3 class="paper-2011">题 122　2011 A 计算 19</h3>
+<div class="stem-fig"><p class="stem">一球体内均匀分布着电荷体密度为 \(\rho\) 的正电荷，若保持电荷分布不变，在该球体挖去半径为 \(r\) 的一个小球体，球心为 \(O'\)，两球心间距离 \(\overline{OO'}=d\)，如图所示。求在球体内 \(P\) 点处的电场强度 \(\boldsymbol{E}\)。设 \(O'\)、\(O\)、\(P\) 三点在同一直径上，且 \(\overline{OP}=d\)。</p>
+<div class="region-fig"><img src="phy-figs/q122.png" alt="题 122 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>用叠加法：带空腔的球体等于完整大球（密度 \(\rho\)、球心 \(O\)）减去被挖小球（等效密度 \(-\rho\)、球心 \(O'\)）。均匀带电球体内部距球心 \(s\) 处 \(E=\rho s/(3\varepsilon_0)\)，半径 \(r\)、总电荷 \(q=\frac{4}{3}\pi r^3\rho\) 的球在球外距心 \(s\) 处 \(E=\rho r^3/(3\varepsilon_0 s^2)\)。</p>
+<p><strong>破题思路</strong></p>
+<p>按题干与 phy-figs/q122.png：大球心为 \(O\)，空腔心为 \(O'\)，\(OO'=d\)，\(P\) 在 \(O\) 左侧且 \(OP=d\)，故 \(P\) 距 \(O\) 为 \(d\)（在完整大球内），距 \(O'\) 为 \(2d&gt;r\)（在空腔外）。完整大球在 \(P\) 的场强向左，空腔等效负电荷小球在 \(P\) 的场强向右，两者相减。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>完整大球在 \(P\)：距 \(O\) 为 \(d\)，处于球内，场强向左，大小 \(\dfrac{\rho d}{3\varepsilon_0}\)。</li><li>空腔等效负电荷小球（球心 \(O'\)，半径 \(r\)，总电荷 \(-\frac{4}{3}\pi r^3\rho\)）在 \(P\)：距 \(O'\) 为 \(2d&gt;r\)，处于球外，场强向右（指向负电荷），大小 \(\dfrac{\rho r^3}{12\varepsilon_0 d^2}\)。</li><li>合场强（向左为正）\(E=\dfrac{\rho d}{3\varepsilon_0}-\dfrac{\rho r^3}{12\varepsilon_0 d^2}=\dfrac{\rho}{3\varepsilon_0}\left(d-\dfrac{r^3}{4d^2}\right)\)。</li><li><span class="ans">\(E=\dfrac{\rho}{3\varepsilon_0}\left(d-\dfrac{r^3}{4d^2}\right)\)</span>，方向向左（背离 \(O\)）。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-123">
+<h3 class="paper-2011">题 123　2011 A 计算 20</h3>
+<div class="stem-fig"><p class="stem">如图所示，一长直导线中通有电流 \(I\)，有一垂直于导线、长度为 \(l\) 的金属棒 \(AB\) 在包含导线的平面内，以恒定的速度 \(\boldsymbol{v}\) 沿与棒成 \(\theta\) 角的方向移动。开始时，棒的 \(A\) 端到导线的距离为 \(a\)，求任意时刻金属棒中的动生电动势，并指出棒哪端的电势高。</p>
+<div class="region-fig"><img src="phy-figs/q123.png" alt="题 123 原卷图"></div></div>
+
+
+<p><strong>知识点</strong></p>
+<p>只有垂直于棒的速度分量切割磁感线。\(B=\mu_0 I/(2\pi x)\)，方向在棒所在一侧垂直纸面向里。</p>
+<p><strong>破题思路</strong></p>
+<p>速度的垂直分量是 \(v\sin\theta\)。水平分量使 \(A\) 端距离随时间增加。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(t\) 时刻 \(A\) 端距离 \(a+vt\cos\theta\)，\(B\) 端距离再加 \(l\)。</li><li>\(\mathcal{E}_{A\to B}=\int_{a+vt\cos\theta}^{a+vt\cos\theta+l}(\boldsymbol{v}\times\boldsymbol{B})\cdot\mathrm{d}\boldsymbol{l}=-\int_{a+vt\cos\theta}^{a+vt\cos\theta+l}\dfrac{\mu_0 I}{2\pi x}v\sin\theta\,\mathrm{d}x\)，积分沿 \(A\to B\)（\(x\) 为到导线的距离，\(\mathrm{d}\boldsymbol{l}\) 由 \(A\) 指向 \(B\)）。</li><li>正电荷被驱向 \(A\)，\(A\) 端电势高。</li><li><span class="ans">\(\mathcal{E}=\dfrac{\mu_0 I v\sin\theta}{2\pi}\ln\dfrac{a+l+vt\cos\theta}{a+vt\cos\theta}\)，\(A\) 端高</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-124">
+<h3 class="paper-2011">题 124　2011 A 计算 21</h3>
+<p class="stem">一衍射光栅，每厘米 \(200\) 条透光缝，每条透光缝宽为 \(a=2\times 10^{-3}\,\mathrm{cm}\)，在光栅后放一焦距 \(f=1\,\mathrm{m}\) 的凸透镜，现以 \(\lambda=600\,\mathrm{nm}\)（\(1\,\mathrm{nm}=10^{-9}\,\mathrm{m}\)）的单色平行光垂直照射光栅，求：<br>（1）透光缝 \(a\) 的单缝衍射中央明条纹宽度为多少？<br>（2）在该宽度内，有几个光栅衍射主极大？</p>
+
+
+<p><strong>知识点</strong></p>
+<p>光栅常数 \(d=1/N\)。单缝第一极小 \(\sin\theta=\lambda/a\)。主极大满足 \(d\sin\theta=k\lambda\)。</p>
+<p><strong>破题思路</strong></p>
+<p>先算 \(d/a\)，看哪些级次落在中央包络内。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>\(d=5.0\times 10^{-5}\,\mathrm{m}\)，\(a=2.0\times 10^{-5}\,\mathrm{m}\)，\(d/a=2.5\)。</li><li>中央宽度 \(2f\lambda/a=60\,\mathrm{mm}\)。</li><li>\(|k|&lt;2.5\)，可见 \(k=0,\pm 1,\pm 2\)，共 5 条。</li><li><span class="ans">\(60\,\mathrm{mm}\)，5 条</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section><section class="explain-box" id="explain-125">
+<h3 class="paper-2011">题 125　2011 A 计算 22</h3>
+<p class="stem">两个质点 \(A\) 和 \(B\)，静止质量均为 \(m_0\)。质点 \(A\) 静止，质点 \(B\) 的动能为 \(6m_0 c^2\)。设 \(A\)、\(B\) 两质点相撞并结合成为一个复合质点，求复合质点的静止质量。</p>
+
+
+<p><strong>知识点</strong></p>
+<p>碰撞中总能量和总动量守恒。复合质点静止质量由 \(M^2 c^4=E^2-p^2 c^2\) 求出。</p>
+<p><strong>破题思路</strong></p>
+<p>\(B\) 的总能量 \(7m_0 c^2\)，动量由 \(E^2=p^2c^2+m_0^2c^4\) 求出。</p>
+<p><strong>解题步骤</strong></p>
+<ol><li>总能量 \(8m_0 c^2\)。</li><li>\(B\) 的动量 \(p=\sqrt{48}m_0 c=4\sqrt{3}m_0 c\)。</li><li>\(M c^2=\sqrt{64-48}m_0 c^2=4m_0 c^2\)。</li><li><span class="ans">\(4m_0\)</span>。</li></ol>
+<p><a href="#problem-cover-table">回到统计表</a></p>
+</section>
+      </div>
+    </main>
+    <!-- JavaScript 交互逻辑 -->
+
+    <script src="courses.js?v=phy1"></script>
+
+    <script>
+        (function () {
+            var table = document.getElementById('problem-cover-table');
+            if (!table) return;
+            var headers = table.querySelectorAll('thead th');
+            var sortState = { index: -1, dir: 1 };
+
+            function cellText(row, index) {
+                return (row.children[index].innerText || '').replace(/\s+/g, ' ').trim();
+            }
+
+            function sortValue(text, index) {
+                if (index === 0) return { kind: 'num', value: parseInt(text, 10) || 0 };
+                if (index === 3) {
+                    var frac = text.match(/^(\d+)\s*\/\s*(\d+)/);
+                    return { kind: 'num', value: frac ? parseInt(frac[1], 10) : 0 };
+                }
+                if (index === 5) {
+                    if (text.indexOf('无') === 0) return { kind: 'num', value: 9999 };
+                    var date = text.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+                    if (!date) return { kind: 'text', value: text };
+                    var month = parseInt(date[1], 10);
+                    var day = parseInt(date[2], 10);
+                    if (month === 1) month = 13;
+                    return { kind: 'num', value: month * 100 + day };
+                }
+                return { kind: 'text', value: text };
+            }
+
+            function compareRows(a, b, index, dir) {
+                var av = sortValue(cellText(a, index), index);
+                var bv = sortValue(cellText(b, index), index);
+                var cmp = 0;
+                if (av.kind === 'num' && bv.kind === 'num') cmp = av.value - bv.value;
+                else cmp = String(av.value).localeCompare(String(bv.value), 'zh-CN');
+                if (cmp === 0) cmp = (parseInt(cellText(a, 0), 10) || 0) - (parseInt(cellText(b, 0), 10) || 0);
+                return cmp * dir;
+            }
+
+            headers.forEach(function (th, index) {
+                th.setAttribute('aria-sort', 'none');
+                th.title = '点击排序';
+                th.addEventListener('click', function () {
+                    var dir = (sortState.index === index && sortState.dir === 1) ? -1 : 1;
+                    sortState = { index: index, dir: dir };
+                    headers.forEach(function (other) { other.setAttribute('aria-sort', 'none'); });
+                    th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+                    var body = table.tBodies[0];
+                    var rows = Array.prototype.slice.call(body.rows);
+                    rows.sort(function (a, b) { return compareRows(a, b, index, dir); });
+                    rows.forEach(function (row) { body.appendChild(row); });
+                });
+            });
+        })();
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            var available = {};
+            var statusMap = {};
+            var gradedMap = {};
+            var pageCourse = window.fxCourseFromLocation();
+            var course = pageCourse;
+            var toggle = document.getElementById('date-toggle');
+            var panel = document.getElementById('date-panel');
+            var wrap = toggle.parentElement;
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function currentKey() {
+                var fromAttr = document.documentElement.getAttribute('data-page-date') ||
+                    toggle.getAttribute('data-page-date');
+                if (fromAttr && /^\d{8}$/.test(fromAttr)) return fromAttr;
+
+                var parts = (location.pathname || '').split('/').filter(Boolean);
+                var last = parts.length ? parts[parts.length - 1] : '';
+                var m = last.match(/^(?:ode|dm|phy)?(\d{8})(?:\.html)?$/i);
+                if (m) return m[1];
+
+                // 兜底：从标题里取
+                var t = (document.title || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+                return t ? (t[1] + t[2] + t[3]) : null;
+            }
+
+            function formatLabel(key) {
+                return key.slice(0, 4) + '-' + key.slice(4, 6) + '-' + key.slice(6);
+            }
+
+            function fileOf(key) { return window.fxCourseFile(course, key); }
+
+            function syncToggleLabel(key) {
+                if (!key) return;
+                toggle.setAttribute('data-page-date', key);
+                document.documentElement.setAttribute('data-page-date', key);
+                toggle.textContent = formatLabel(key) + ' ▾';
+                if (course.id === pageCourse.id) available[key] = true;
+            }
+
+            var pageKey = currentKey();
+            syncToggleLabel(pageKey);
+
+            var view = new Date();
+            if (pageKey) {
+                view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+            } else {
+                view.setDate(1);
+            }
+            view.setHours(0, 0, 0, 0);
+
+            function markKey(name) {
+                var key = String(name).replace(/\.html$/i, '');
+                if (/^\d{8}$/.test(key)) available[key] = true;
+            }
+
+            function loadDaysManifest() {
+                return fetch(window.fxCourseDaysUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) return false;
+                        list.forEach(markKey);
+                        return true;
+                    })
+                    .catch(function () { return false; });
+            }
+            function loadStatus() {
+                return fetch(window.fxCourseStatusUrl(course), { cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : {}; })
+                    .then(function (obj) {
+                        statusMap = {};
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+                        Object.keys(obj).forEach(function (k) {
+                            if (k.charAt(0) === '_') return;
+                            if (/^\d{8}$/.test(k)) statusMap[k] = !!obj[k];
+                        });
+                    })
+                    .catch(function () { statusMap = {}; });
+            }
+
+            function loadGraded() {
+                return window.fxLoadGraded(course).then(function (map) {
+                    gradedMap = map || {};
+                });
+            }
+
+            function loadFromGitHub() {
+                return fetch('https://api.github.com/repos/qulily718/fx/contents/')
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (files) {
+                        if (!Array.isArray(files)) return;
+                        files.forEach(function (f) {
+                            if (f && f.name) markKey(f.name);
+                        });
+                    })
+                    .catch(function () {});
+            }
+
+            function checkExists(key) {
+                return fetch(fileOf(key), { method: 'GET', cache: 'no-store' })
+                    .then(function (res) {
+                        available[key] = res.ok;
+                        return res.ok ? 'ok' : 'missing';
+                    })
+                    .catch(function () { return 'fail'; });
+            }
+
+            var manifestPromise = null;
+            var probed = {};
+
+            function ensureManifest() {
+                if (!manifestPromise) manifestPromise = loadDaysManifest();
+                return manifestPromise;
+            }
+
+            function probeMonth(year, monthIndex) {
+                var last = new Date(year, monthIndex + 1, 0).getDate();
+                return Promise.all([ensureManifest(), loadStatus(), loadGraded()]).then(function (r) {
+                    if (r[0]) return; // days.json 可用：直接使用，不再逐日请求页面
+                    var tasks = [];
+                    for (var d = 1; d <= last; d++) {
+                        var key = year + pad(monthIndex + 1) + pad(d);
+                        if (!probed[key]) {
+                            probed[key] = true;
+                            tasks.push(checkExists(key));
+                        }
+                    }
+                    return Promise.all(tasks).then(function (results) {
+                        var allFailed = results.length && results.every(function (x) { return x === 'fail'; });
+                        if (allFailed) return loadFromGitHub();
+                    });
+                });
+            }
+
+            function renderPanel() {
+                syncToggleLabel(pageKey);
+
+                var year = view.getFullYear();
+                var month = view.getMonth();
+                var firstDow = new Date(year, month, 1).getDay();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var cells = [];
+                for (var i = 0; i < firstDow; i++) {
+                    cells.push('<div class="cal-day empty"></div>');
+                }
+                for (var day = 1; day <= daysInMonth; day++) {
+                    var key = year + pad(month + 1) + pad(day);
+                    var enabled = !!available[key];
+                    var cls = 'cal-day ';
+                    if (enabled) {
+                        if (gradedMap[key]) {
+                            cls += 'graded';
+                        } else {
+                            cls += statusMap[key] === true ? 'done' : 'todo';
+                        }
+                    } else {
+                        cls += 'disabled';
+                    }
+                    if (pageKey && key === pageKey && course.id === pageCourse.id) cls += ' current';
+                    if (enabled) {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" data-key="' + key + '">' + day + '</button>'
+                        );
+                    } else {
+                        cells.push(
+                            '<button type="button" class="' + cls + '" disabled>' + day + '</button>'
+                        );
+                    }
+                }
+
+                var courseButtons = '<div class="fx-courses">' + window.FX_COURSES.map(function (c) {
+                    var on = c.id === course.id ? ' is-on' : '';
+                    return '<button type="button" class="fx-course' + on + '" data-course="' + c.id + '">' + c.name + '</button>';
+                }).join('') + '</div>';
+
+                panel.innerHTML =
+                    courseButtons +
+                    '<div class="cal-nav">' +
+                    '<button type="button" id="cal-prev" aria-label="上个月">‹</button>' +
+                    '<h3>' + year + '年' + (month + 1) + '月</h3>' +
+                    '<button type="button" id="cal-next" aria-label="下个月">›</button>' +
+                    '</div>' +
+                    '<div class="cal-dow">' + WEEK.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+                    '<div class="cal-days">' + cells.join('') + '</div>' +
+                    '<div class="cal-legend">' +
+                    '<span><i class="done"></i>已完成</span>' +
+                    '<span><i class="todo"></i>未完成</span>' +
+                    '<span><i class="graded"></i>已批改</span>' +
+                    '<span><i class="off"></i>无页面</span>' +
+                    '</div>';
+
+                document.getElementById('cal-prev').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() - 1);
+                    showMonth();
+                };
+                document.getElementById('cal-next').onclick = function (e) {
+                    e.stopPropagation();
+                    view.setMonth(view.getMonth() + 1);
+                    showMonth();
+                };
+                panel.querySelectorAll('.fx-course').forEach(function (btn) {
+                    btn.onclick = function (e) {
+                        e.stopPropagation();
+                        course = window.fxCourseById(btn.getAttribute('data-course'));
+                        available = {};
+                        statusMap = {};
+                        gradedMap = {};
+                        manifestPromise = null;
+                        probed = {};
+                        if (course.id === pageCourse.id && pageKey) available[pageKey] = true;
+                        showMonth();
+                    };
+                });
+                panel.querySelectorAll('.cal-day.done, .cal-day.todo, .cal-day.graded').forEach(function (btn) {
+                    btn.onclick = function () {
+                        var key = btn.getAttribute('data-key');
+                        if (course.id === pageCourse.id && key === pageKey) {
+                            panel.classList.remove('show');
+                            return;
+                        }
+                        location.href = fileOf(key);
+                    };
+                });
+            }
+
+            function showMonth() {
+                panel.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;font-size:0.9em;">加载中…</div>';
+                return probeMonth(view.getFullYear(), view.getMonth()).then(renderPanel);
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var willShow = !panel.classList.contains('show');
+                panel.classList.toggle('show', willShow);
+                if (willShow) {
+                    // 打开时回到当前网页对应的月份，并高亮该日
+                    if (pageKey) {
+                        view = new Date(+pageKey.slice(0, 4), +pageKey.slice(4, 6) - 1, 1);
+                        view.setHours(0, 0, 0, 0);
+                    }
+                    syncToggleLabel(pageKey);
+                    showMonth();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    panel.classList.remove('show');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
+
